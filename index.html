@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نموذج تسجيل بيانات النازحين</title>
+  <title>منظومة حصر وتسجيل النازحين</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f3f6fa;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --primary: #0f766e;
       --primary-dark: #115e59;
@@ -31,20 +31,20 @@
 
     body {
       font-family: 'Cairo', sans-serif;
-      background: linear-gradient(180deg, #eef4f8 0%, var(--bg) 100%);
+      background: linear-gradient(180deg, #e8eff5 0%, var(--bg) 100%);
       color: var(--text);
       line-height: 1.6;
-      padding: 24px 16px 70px;
+      padding: 24px 16px 80px;
     }
 
     .container {
-      max-width: 680px;
+      max-width: 740px;
       margin: 0 auto;
       transition: max-width 0.25s ease;
     }
 
-    .container.admin-mode {
-      max-width: 1100px;
+    .container.wide-mode {
+      max-width: 1140px;
     }
 
     header {
@@ -58,11 +58,11 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 16px;
     }
 
     header h1 {
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       font-weight: 800;
       margin-bottom: 4px;
     }
@@ -72,10 +72,10 @@
       opacity: 0.92;
     }
 
-    .header-actions {
+    .header-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
@@ -85,7 +85,7 @@
       flex-wrap: wrap;
     }
 
-    .admin-mode .stats {
+    .wide-mode .stats {
       display: flex;
     }
 
@@ -94,7 +94,7 @@
       padding: 10px 18px;
       border-radius: 12px;
       text-align: center;
-      min-width: 125px;
+      min-width: 130px;
     }
 
     .stat-box span {
@@ -108,28 +108,41 @@
       opacity: 0.92;
     }
 
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 22px;
       box-shadow: var(--shadow);
-    }
-
-    .user-panel {
-      display: block;
-    }
-
-    .admin-mode .user-panel {
-      display: none;
-    }
-
-    .admin-panel {
-      display: none;
-    }
-
-    .admin-mode .admin-panel {
-      display: block;
+      margin-bottom: 18px;
     }
 
     .card h2 {
@@ -140,16 +153,17 @@
       padding-bottom: 10px;
     }
 
-    .setup-notice {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
-      padding: 11px 14px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      font-size: 0.86rem;
-      font-weight: 600;
+    .view-section {
       display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .login-card {
+      max-width: 440px;
+      margin: 12px auto;
     }
 
     .form-group {
@@ -173,7 +187,6 @@
       font-size: 0.9rem;
       font-weight: 700;
       margin-bottom: 6px;
-      color: var(--text);
     }
 
     input, select, textarea {
@@ -195,7 +208,7 @@
 
     textarea {
       resize: vertical;
-      min-height: 76px;
+      min-height: 70px;
     }
 
     .btn {
@@ -218,15 +231,23 @@
     }
 
     .btn-primary {
-      width: 100%;
       background: var(--primary);
       color: #fff;
-      padding: 12px 18px;
-      font-size: 0.96rem;
     }
 
     .btn-primary:hover:not(:disabled) {
       background: var(--primary-dark);
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 12px 18px;
+      font-size: 0.96rem;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
     }
 
     .btn-export {
@@ -234,23 +255,17 @@
       color: #fff;
     }
 
-    .btn-refresh {
-      background: var(--accent);
+    .btn-pass-change {
+      background: #0f172a;
       color: #fff;
     }
 
-    .btn-header-action {
+    .btn-logout {
       background: rgba(255, 255, 255, 0.22);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.4);
       padding: 8px 14px;
       font-size: 0.88rem;
-      border-radius: 10px;
-    }
-
-    .btn-pass-change {
-      background: #0f172a;
-      color: #fff;
     }
 
     .btn-danger-sm {
@@ -266,119 +281,64 @@
       color: var(--text);
     }
 
-    .inline-login-box {
+    .feedback-msg {
       display: none;
-      background: #f8fafc;
-      border: 1.5px solid var(--accent);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 18px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
     }
 
-    .inline-login-box.open {
+    .feedback-msg.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .feedback-msg.success {
+      display: block;
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .setup-notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .panel-box {
+      display: none;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-box.open {
       display: block;
     }
 
-    .inline-verify-box {
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 2px dashed #e2e8f0;
-    }
-
-    .inline-verify-box h3 {
-      font-size: 1.05rem;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    .inline-verify-bar {
+    .verify-bar {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
       margin-top: 10px;
     }
 
-    .inline-verify-bar input {
+    .verify-bar input {
       flex: 1;
       min-width: 190px;
-    }
-
-    .btn-check {
-      background: var(--accent);
-      color: #fff;
-      padding: 11px 18px;
-      white-space: nowrap;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .search-box {
-      flex: 1;
-      min-width: 220px;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-      min-width: 760px;
-    }
-
-    th {
-      background: #f8fafc;
-      color: var(--muted);
-      font-weight: 700;
-      text-align: right;
-      padding: 12px;
-      border-bottom: 1.5px solid var(--border);
-    }
-
-    td {
-      padding: 11px 12px;
-      border-bottom: 1px solid #f1f5f9;
-      vertical-align: middle;
-    }
-
-    .badge {
-      display: inline-block;
-      background: #e0f2fe;
-      color: #0369a1;
-      font-weight: 700;
-      font-size: 0.8rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 32px 16px;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .success-banner {
-      display: none;
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #bbf7d0;
-      padding: 12px 14px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      font-weight: 700;
-      font-size: 0.92rem;
     }
 
     .verify-result {
@@ -425,28 +385,74 @@
       border-radius: 999px;
     }
 
-    .inline-change-pass {
-      display: none;
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
       margin-bottom: 16px;
     }
 
-    .inline-change-pass.open {
-      display: block;
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 780px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: right;
+      padding: 12px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
     }
   </style>
 </head>
 <body>
-  <div id="appContainer" class="container">
+  <div id="appRoot" class="container">
     <header>
       <div>
-        <h1 id="headerTitle">نموذج تسجيل بيانات النازحين</h1>
-        <p id="headerSubtitle">يرجى تعبئة البيانات بدقة ثم الضغط على زر إرسال البيانات</p>
+        <h1 id="mainTitle">منظومة حصر وتسجيل النازحين</h1>
+        <p id="mainSubtitle">تسجيل الأسر، التحقق برقم الهوية، ولوحة الإدارة الكاملة</p>
       </div>
-      <div class="header-actions">
+      <div class="header-left">
         <div class="stats">
           <div class="stat-box">
             <span id="totalFamilies">0</span>
@@ -457,176 +463,232 @@
             <small>إجمالي الأفراد</small>
           </div>
         </div>
-        <button type="button" id="adminBtn" class="btn btn-header-action" onclick="nazihinToggleAdmin()">دخول الإدارة</button>
+        <button type="button" id="logoutBtn" class="btn btn-logout" style="display:none;" onclick="appLogout()">خروج من الإدارة</button>
       </div>
     </header>
 
-    <section class="card user-panel">
-      <h2>بيانات رب الأسرة</h2>
+    <div class="nav-tabs">
+      <button type="button" id="tabRegister" class="tab-btn active" onclick="switchTab('register')">تسجيل أسرة</button>
+      <button type="button" id="tabVerify" class="tab-btn" onclick="switchTab('verify')">تحقق برقم الهوية</button>
+      <button type="button" id="tabAdmin" class="tab-btn" onclick="switchTab('admin')">لوحة الإدارة</button>
+    </div>
 
-      <div id="inlineLoginBox" class="inline-login-box">
-        <h3 style="font-size: 1rem; color: var(--primary-dark); margin-bottom: 6px;">تسجيل دخول الإدارة</h3>
-        <p style="font-size: 0.84rem; color: #64748b; margin-bottom: 10px;">
-          أدخل كلمة مرور الإدارة (الافتراضية: <strong>admin</strong>) لعرض كشف البيانات المسجلة.
-        </p>
-        <div class="inline-verify-bar" style="margin-top: 0;">
-          <input type="password" id="inlineAdminPassInput" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter'){event.preventDefault();nazihinSubmitLogin();}" />
-          <button type="button" class="btn btn-primary" style="width: auto; padding: 10px 18px;" onclick="nazihinSubmitLogin()">دخول</button>
-          <button type="button" class="btn btn-secondary" style="padding: 10px 14px;" onclick="nazihinCloseLogin()">إلغاء</button>
-        </div>
+    <div id="setupNotice" class="setup-notice">
+      يتم الحفظ حالياً على هذا المتصفح فقط. عند إضافة رابط ومفتاح Supabase في الكود سيظهر الكشف الموحد من أي جهاز.
+    </div>
+
+    <!-- تبويب 1: تسجيل أسرة -->
+    <section id="sectionRegister" class="view-section active">
+      <div class="card">
+        <h2>بيانات رب الأسرة</h2>
+        <div id="regMsg" class="feedback-msg"></div>
+
+        <form id="registerForm" onsubmit="return appHandleRegister(event);">
+          <div class="form-group">
+            <label for="regFullName">الاسم الرباعي لرب الأسرة *</label>
+            <input type="text" id="regFullName" required placeholder="مثال: محمد أحمد علي محمود" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="regIdNumber">رقم الهوية *</label>
+              <input type="text" id="regIdNumber" required placeholder="مثال: 901234567" />
+            </div>
+            <div class="form-group">
+              <label for="regPhone">رقم الجوال *</label>
+              <input type="tel" id="regPhone" required placeholder="مثال: 0590000000" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="regMembersCount">عدد الأفراد *</label>
+              <input type="number" id="regMembersCount" min="1" max="50" value="1" required />
+            </div>
+            <div class="form-group">
+              <label for="regHousingType">نوع السكن الحالي</label>
+              <select id="regHousingType">
+                <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option>
+                <option value="خيمة">خيمة</option>
+                <option value="عند أقارب">عند أقارب</option>
+                <option value="شقة مستأجرة">شقة مستأجرة</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="regLocation">المنطقة / مكان النزوح الحالي *</label>
+            <input type="text" id="regLocation" required placeholder="مثال: الزوايدة" />
+          </div>
+
+          <div class="form-group">
+            <label for="regNotes">ملاحظات أو احتياجات خاصة</label>
+            <textarea id="regNotes" placeholder="مثال: وجود طفل رضيع، حالة مرضية، نقص بطانيات..."></textarea>
+          </div>
+
+          <button type="submit" id="regSubmitBtn" class="btn btn-primary btn-full">إرسال وحفظ البيانات</button>
+        </form>
       </div>
+    </section>
 
-      <div id="setupNoticeUser" class="setup-notice">
-        ملاحظة: يتم الحفظ حالياً في متصفح هذا الجهاز فقط. عند إضافة رابط ومفتاح Supabase في الكود سيظهر الكشف من أي جهاز.
-      </div>
-      <div id="successBanner" class="success-banner">
-        تم تسجيل بياناتك بنجاح. شكراً لك.
-      </div>
-
-      <form id="displacedForm" onsubmit="return nazihinHandleSubmit(event);">
-        <div class="form-group">
-          <label for="fullName">الاسم الرباعي لرب الأسرة *</label>
-          <input type="text" id="fullName" required placeholder="مثال: محمد أحمد علي محمود" />
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="idNumber">رقم الهوية *</label>
-            <input type="text" id="idNumber" required placeholder="مثال: 901234567" />
-          </div>
-          <div class="form-group">
-            <label for="phone">رقم الجوال *</label>
-            <input type="tel" id="phone" required placeholder="مثال: 0590000000" />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="membersCount">عدد الأفراد *</label>
-            <input type="number" id="membersCount" min="1" max="50" value="1" required />
-          </div>
-          <div class="form-group">
-            <label for="housingType">نوع السكن الحالي</label>
-            <select id="housingType">
-              <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option>
-              <option value="خيمة">خيمة</option>
-              <option value="عند أقارب">عند أقارب</option>
-              <option value="شقة مستأجرة">شقة مستأجرة</option>
-              <option value="أخرى">أخرى</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="location">المنطقة / مكان النزوح الحالي *</label>
-          <input type="text" id="location" required placeholder="مثال: دير البلح - بلوك كذا" />
-        </div>
-
-        <div class="form-group">
-          <label for="notes">ملاحظات أو احتياجات خاصة</label>
-          <textarea id="notes" placeholder="مثال: وجود طفل رضيع، حالة مرضية، نقص بطانيات..."></textarea>
-        </div>
-
-        <button type="submit" id="submitBtn" class="btn btn-primary">إرسال وحفظ البيانات</button>
-      </form>
-
-      <div class="inline-verify-box">
-        <h3>تأكيد حالة التسجيل برقم الهوية</h3>
-        <p style="font-size: 0.86rem; color: #64748b;">
+    <!-- تبويب 2: تحقق برقم الهوية -->
+    <section id="sectionVerify" class="view-section">
+      <div class="card">
+        <h2>تأكيد حالة التسجيل برقم الهوية</h2>
+        <p style="font-size:0.9rem;color:#64748b;margin-bottom:8px;">
           أدخل رقم الهوية للتحقق مباشرة من وصول بياناتك وتأكيد تسجيل الأسرة.
         </p>
-        <div class="inline-verify-bar">
-          <input type="text" id="verifyIdInput" placeholder="أدخل رقم الهوية (مثال: 901234567)" onkeydown="if(event.key==='Enter'){event.preventDefault();nazihinVerify();}" />
-          <button type="button" id="checkVerifyBtn" class="btn btn-check" onclick="nazihinVerify()">تحقق الآن</button>
+        <div class="verify-bar">
+          <input type="text" id="verifyIdInput" placeholder="أدخل رقم الهوية (مثال: 901234567)" onkeydown="if(event.key==='Enter'){event.preventDefault();appVerifyId();}" />
+          <button type="button" id="verifyBtn" class="btn btn-accent" onclick="appVerifyId()">تحقق الآن</button>
         </div>
         <div id="verifyResultBox" class="verify-result"></div>
       </div>
     </section>
 
-    <section class="card admin-panel">
-      <h2>كشف البيانات المسجلة</h2>
-      <div id="setupNoticeAdmin" class="setup-notice">
-        أنت تعرض حالياً البيانات المحفوظة على هذا المتصفح فقط. بعد ضبط بيانات Supabase سيظهر الكشف الموحد من أي هاتف.
-      </div>
-
-      <div id="inlineChangePassBox" class="inline-change-pass">
-        <h3 style="font-size: 1rem; color: var(--primary-dark); margin-bottom: 10px;">تغيير كلمة مرور الإدارة</h3>
+    <!-- تبويب 3: لوحة الإدارة -->
+    <section id="sectionAdmin" class="view-section">
+      <div id="adminLoginCard" class="card login-card">
+        <h2>دخول الإدارة</h2>
+        <div id="loginMsg" class="feedback-msg"></div>
         <div class="form-group">
-          <label for="currentPassInput">كلمة المرور الحالية *</label>
-          <input type="password" id="currentPassInput" placeholder="أدخل كلمة المرور الحالية" />
+          <label for="adminPassInput">كلمة المرور (الافتراضية: admin)</label>
+          <input type="password" id="adminPassInput" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter'){event.preventDefault();appLogin();}" />
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="newPassInput">كلمة المرور الجديدة *</label>
-            <input type="password" id="newPassInput" placeholder="4 أحرف على الأقل" />
-          </div>
-          <div class="form-group">
-            <label for="confirmNewPassInput">تأكيد كلمة المرور الجديدة *</label>
-            <input type="password" id="confirmNewPassInput" placeholder="أعد كتابة كلمة المرور" />
-          </div>
-        </div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <button type="button" class="btn btn-primary" style="width: auto; padding: 10px 18px;" onclick="nazihinSaveNewPass()">حفظ التغيير</button>
-          <button type="button" class="btn btn-secondary" onclick="nazihinCloseChangePass()">إلغاء</button>
-        </div>
+        <button type="button" class="btn btn-primary btn-full" onclick="appLogin()">دخول إلى لوحة الإدارة</button>
       </div>
 
-      <div class="toolbar">
-        <div class="search-box">
-          <input type="search" id="searchInput" placeholder="ابحث بالاسم، رقم الهوية، أو المنطقة..." oninput="nazihinRenderTable()" />
-        </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" id="refreshBtn" class="btn btn-refresh" onclick="nazihinRefresh()">تحديث الكشف</button>
-          <button type="button" id="openChangePassBtn" class="btn btn-pass-change" onclick="nazihinOpenChangePass()">تغيير كلمة المرور</button>
-          <button type="button" id="exportBtn" class="btn btn-export" onclick="nazihinExportCSV()">تصدير CSV</button>
-        </div>
-      </div>
+      <div id="adminDashboardCard" class="card" style="display:none;">
+        <h2>كشف البيانات المسجلة</h2>
+        <div id="dashMsg" class="feedback-msg"></div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>الاسم الرباعي</th>
-              <th>رقم الهوية</th>
-              <th>رقم الجوال</th>
-              <th>الأفراد</th>
-              <th>المكان والسكن</th>
-              <th>ملاحظات</th>
-              <th>إجراء</th>
-            </tr>
-          </thead>
-          <tbody id="recordsBody" onclick="nazihinTableClick(event)"></tbody>
-        </table>
-      </div>
-      <div id="emptyState" class="empty-state" style="display: none;">
-        لا توجد بيانات مسجلة حتى الآن.
+        <div id="addRecordBox" class="panel-box">
+          <h3 style="font-size:1rem;color:var(--primary-dark);margin-bottom:12px;">إضافة أسرة جديدة يدوياً</h3>
+          <form id="manualAddForm" onsubmit="return appSaveManual(event);">
+            <div class="form-group">
+              <label for="mFullName">الاسم الرباعي لرب الأسرة *</label>
+              <input type="text" id="mFullName" required placeholder="مثال: محمد أحمد علي محمود" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="mIdNumber">رقم الهوية *</label>
+                <input type="text" id="mIdNumber" required placeholder="مثال: 901234567" />
+              </div>
+              <div class="form-group">
+                <label for="mPhone">رقم الجوال *</label>
+                <input type="tel" id="mPhone" required placeholder="مثال: 0590000000" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="mMembersCount">عدد الأفراد *</label>
+                <input type="number" id="mMembersCount" min="1" max="50" value="1" required />
+              </div>
+              <div class="form-group">
+                <label for="mHousingType">نوع السكن الحالي</label>
+                <select id="mHousingType">
+                  <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option>
+                  <option value="خيمة">خيمة</option>
+                  <option value="عند أقارب">عند أقارب</option>
+                  <option value="شقة مستأجرة">شقة مستأجرة</option>
+                  <option value="أخرى">أخرى</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="mLocation">المنطقة / مكان النزوح *</label>
+              <input type="text" id="mLocation" required placeholder="مثال: الزوايدة" />
+            </div>
+            <div class="form-group">
+              <label for="mNotes">ملاحظات</label>
+              <textarea id="mNotes" placeholder="أو اتركه فارغاً"></textarea>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">حفظ السجل</button>
+              <button type="button" class="btn btn-secondary" onclick="appToggleBox('addRecordBox', false)">إلغاء</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="changePassBox" class="panel-box">
+          <h3 style="font-size:1rem;color:var(--primary-dark);margin-bottom:12px;">تغيير كلمة مرور الإدارة</h3>
+          <div class="form-group">
+            <label for="curPass">كلمة المرور الحالية *</label>
+            <input type="password" id="curPass" placeholder="أدخل كلمة المرور الحالية" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="newPass">كلمة المرور الجديدة *</label>
+              <input type="password" id="newPass" placeholder="4 أحرف على الأقل" />
+            </div>
+            <div class="form-group">
+              <label for="confPass">تأكيد كلمة المرور الجديدة *</label>
+              <input type="password" id="confPass" placeholder="أعد كتابة كلمة المرور" />
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="appSavePassword()">حفظ كلمة المرور</button>
+            <button type="button" class="btn btn-secondary" onclick="appToggleBox('changePassBox', false)">إلغاء</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="search" id="searchInput" placeholder="ابحث بالاسم، رقم الهوية، الجوال، أو المنطقة..." oninput="appRenderTable()" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="appToggleBox('addRecordBox')">+ إضافة سجل</button>
+            <button type="button" id="refreshBtn" class="btn btn-accent" onclick="appRefresh()">تحديث</button>
+            <button type="button" class="btn btn-pass-change" onclick="appToggleBox('changePassBox')">كلمة المرور</button>
+            <button type="button" class="btn btn-export" onclick="appExportCSV()">تصدير CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الاسم الرباعي</th>
+                <th>رقم الهوية</th>
+                <th>رقم الجوال</th>
+                <th>الأفراد</th>
+                <th>المكان والسكن</th>
+                <th>ملاحظات</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody" onclick="appTableClick(event)"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="empty-state" style="display:none;">
+          لا توجد بيانات مسجلة حتى الآن.
+        </div>
       </div>
     </section>
   </div>
 
   <script>
-    // =========================================================================
-    // إعدادات Supabase — استبدل القيمتين عند جاهزية المشروع
-    // =========================================================================
     var SUPABASE_URL = 'YOUR_SUPABASE_URL';
     var SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
     var SUPABASE_TABLE = 'displaced_records';
 
-    var DEFAULT_ADMIN_PASSWORD = 'admin';
-    var PASS_STORAGE_KEY = 'admin_password_v1';
-    var LOCAL_STORAGE_KEY = 'displaced_records_v1';
-    var SESSION_KEY = 'is_admin_logged_in';
+    var DEFAULT_PASS = 'admin';
+    var PASS_KEY = 'admin_password_v1';
+    var DATA_KEY = 'displaced_records_v1';
+    var AUTH_KEY = 'nazihin_admin_auth_v1';
 
-    var nazihinRecords = [];
-    var nazihinIsAdmin = false;
+    var activeTab = 'register';
+    var recordsList = [];
+    var isAuthenticated = false;
     try {
-      nazihinIsAdmin = sessionStorage.getItem(SESSION_KEY) === 'true';
+      isAuthenticated = sessionStorage.getItem(AUTH_KEY) === '1';
     } catch (e) {
-      nazihinIsAdmin = false;
+      isAuthenticated = false;
     }
 
-    function isCloudConfigured() {
+    function isCloudReady() {
       return (
         typeof SUPABASE_URL === 'string' &&
         typeof SUPABASE_ANON_KEY === 'string' &&
@@ -637,33 +699,33 @@
       );
     }
 
-    function getAdminPassword() {
+    function getPass() {
       try {
-        return localStorage.getItem(PASS_STORAGE_KEY) || DEFAULT_ADMIN_PASSWORD;
+        return localStorage.getItem(PASS_KEY) || DEFAULT_PASS;
       } catch (e) {
-        return DEFAULT_ADMIN_PASSWORD;
+        return DEFAULT_PASS;
       }
     }
 
-    function setAdminPassword(newPass) {
+    function savePass(val) {
       try {
-        localStorage.setItem(PASS_STORAGE_KEY, newPass);
+        localStorage.setItem(PASS_KEY, val);
       } catch (e) {}
     }
 
-    function getLocalRecords() {
+    function getLocalData() {
       try {
-        var raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        var parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        var raw = localStorage.getItem(DATA_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
       } catch (e) {
         return [];
       }
     }
 
-    function saveLocalRecords(list) {
+    function saveLocalData(arr) {
       try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+        localStorage.setItem(DATA_KEY, JSON.stringify(arr));
       } catch (e) {}
     }
 
@@ -675,7 +737,23 @@
         .replace(/"/g, '&quot;');
     }
 
-    function normalizeRecord(row) {
+    function showMsg(elId, text, type) {
+      var el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'feedback-msg ' + (type || 'success');
+      el.style.display = 'block';
+    }
+
+    function hideMsg(elId) {
+      var el = document.getElementById(elId);
+      if (el) {
+        el.style.display = 'none';
+        el.textContent = '';
+      }
+    }
+
+    function normalizeRow(row) {
       return {
         id: String(row.id != null ? row.id : Date.now()),
         fullName: row.full_name != null ? row.full_name : (row.fullName || ''),
@@ -689,51 +767,42 @@
       };
     }
 
-    function cloudFetchRecords() {
-      var baseUrl = SUPABASE_URL.trim().replace(/\/+$/, '');
-      var endpoint = baseUrl + '/rest/v1/' + SUPABASE_TABLE + '?select=*&order=id.desc';
-      return fetch(endpoint, {
+    function fetchCloud() {
+      var base = SUPABASE_URL.trim().replace(/\/+$/, '');
+      var url = base + '/rest/v1/' + SUPABASE_TABLE + '?select=*&order=id.desc';
+      return fetch(url, {
         headers: {
           'apikey': SUPABASE_ANON_KEY.trim(),
           'Authorization': 'Bearer ' + SUPABASE_ANON_KEY.trim()
         }
       }).then(function (res) {
-        if (!res.ok) throw new Error('Cloud fetch failed');
+        if (!res.ok) throw new Error('fetch error');
         return res.json();
-      }).then(function (data) {
-        return Array.isArray(data) ? data.map(normalizeRecord) : [];
+      }).then(function (rows) {
+        return Array.isArray(rows) ? rows.map(normalizeRow) : [];
       });
     }
 
-    function cloudFindByIdNumber(idNum) {
-      var baseUrl = SUPABASE_URL.trim().replace(/\/+$/, '');
-      var endpoint = baseUrl + '/rest/v1/' + SUPABASE_TABLE + '?id_number=eq.' + encodeURIComponent(idNum) + '&select=*&order=id.desc';
-      return fetch(endpoint, {
+    function findCloudById(idNum) {
+      var base = SUPABASE_URL.trim().replace(/\/+$/, '');
+      var url = base + '/rest/v1/' + SUPABASE_TABLE + '?id_number=eq.' + encodeURIComponent(idNum) + '&select=*&order=id.desc';
+      return fetch(url, {
         headers: {
           'apikey': SUPABASE_ANON_KEY.trim(),
           'Authorization': 'Bearer ' + SUPABASE_ANON_KEY.trim()
         }
       }).then(function (res) {
-        if (!res.ok) throw new Error('Cloud lookup failed');
+        if (!res.ok) throw new Error('lookup error');
         return res.json();
-      }).then(function (data) {
-        return Array.isArray(data) ? data.map(normalizeRecord) : [];
+      }).then(function (rows) {
+        return Array.isArray(rows) ? rows.map(normalizeRow) : [];
       });
     }
 
-    function cloudInsertRecord(rec) {
-      var baseUrl = SUPABASE_URL.trim().replace(/\/+$/, '');
-      var endpoint = baseUrl + '/rest/v1/' + SUPABASE_TABLE;
-      var payload = {
-        full_name: rec.fullName,
-        id_number: rec.idNumber,
-        phone: rec.phone,
-        members_count: rec.membersCount,
-        housing_type: rec.housingType,
-        location: rec.location,
-        notes: rec.notes
-      };
-      return fetch(endpoint, {
+    function insertCloud(rec) {
+      var base = SUPABASE_URL.trim().replace(/\/+$/, '');
+      var url = base + '/rest/v1/' + SUPABASE_TABLE;
+      return fetch(url, {
         method: 'POST',
         headers: {
           'apikey': SUPABASE_ANON_KEY.trim(),
@@ -741,19 +810,27 @@
           'Content-Type': 'application/json',
           'Prefer': 'return=representation'
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          full_name: rec.fullName,
+          id_number: rec.idNumber,
+          phone: rec.phone,
+          members_count: rec.membersCount,
+          housing_type: rec.housingType,
+          location: rec.location,
+          notes: rec.notes
+        })
       }).then(function (res) {
-        if (!res.ok) throw new Error('Cloud insert failed');
+        if (!res.ok) throw new Error('insert error');
         return res.json();
-      }).then(function (inserted) {
-        return Array.isArray(inserted) && inserted[0] ? normalizeRecord(inserted[0]) : rec;
+      }).then(function (out) {
+        return Array.isArray(out) && out[0] ? normalizeRow(out[0]) : rec;
       });
     }
 
-    function cloudDeleteRecord(id) {
-      var baseUrl = SUPABASE_URL.trim().replace(/\/+$/, '');
-      var endpoint = baseUrl + '/rest/v1/' + SUPABASE_TABLE + '?id=eq.' + encodeURIComponent(id);
-      return fetch(endpoint, {
+    function deleteCloud(id) {
+      var base = SUPABASE_URL.trim().replace(/\/+$/, '');
+      var url = base + '/rest/v1/' + SUPABASE_TABLE + '?id=eq.' + encodeURIComponent(id);
+      return fetch(url, {
         method: 'DELETE',
         headers: {
           'apikey': SUPABASE_ANON_KEY.trim(),
@@ -762,40 +839,31 @@
       });
     }
 
-    function updateSetupNotices() {
-      var configured = isCloudConfigured();
-      var u = document.getElementById('setupNoticeUser');
-      var a = document.getElementById('setupNoticeAdmin');
-      if (u) u.style.display = configured ? 'none' : 'block';
-      if (a) a.style.display = configured ? 'none' : 'block';
-    }
-
-    function updateStats(list) {
+    function updateStats(arr) {
       var famEl = document.getElementById('totalFamilies');
       var memEl = document.getElementById('totalMembers');
-      if (famEl) famEl.textContent = String(list.length);
-      var sum = 0;
-      for (var i = 0; i < list.length; i++) {
-        sum += Number(list[i].membersCount || 0);
+      if (famEl) famEl.textContent = String(arr.length);
+      var total = 0;
+      for (var i = 0; i < arr.length; i++) {
+        total += Number(arr[i].membersCount || 0);
       }
-      if (memEl) memEl.textContent = String(sum);
+      if (memEl) memEl.textContent = String(total);
     }
 
-    function nazihinRenderTable() {
-      if (!nazihinIsAdmin) return;
-      var searchEl = document.getElementById('searchInput');
-      var query = searchEl ? searchEl.value.trim().toLowerCase() : '';
-      var filtered = nazihinRecords.filter(function (r) {
+    function appRenderTable() {
+      var qEl = document.getElementById('searchInput');
+      var q = qEl ? qEl.value.trim().toLowerCase() : '';
+      var filtered = recordsList.filter(function (r) {
         return (
-          String(r.fullName).toLowerCase().indexOf(query) !== -1 ||
-          String(r.idNumber).toLowerCase().indexOf(query) !== -1 ||
-          String(r.phone).toLowerCase().indexOf(query) !== -1 ||
-          String(r.location).toLowerCase().indexOf(query) !== -1 ||
-          String(r.housingType).toLowerCase().indexOf(query) !== -1
+          String(r.fullName).toLowerCase().indexOf(q) !== -1 ||
+          String(r.idNumber).toLowerCase().indexOf(q) !== -1 ||
+          String(r.phone).toLowerCase().indexOf(q) !== -1 ||
+          String(r.location).toLowerCase().indexOf(q) !== -1 ||
+          String(r.housingType).toLowerCase().indexOf(q) !== -1
         );
       });
 
-      updateStats(nazihinRecords);
+      updateStats(recordsList);
       var tbody = document.getElementById('recordsBody');
       var emptyEl = document.getElementById('emptyState');
       if (!tbody) return;
@@ -808,96 +876,157 @@
       if (emptyEl) emptyEl.style.display = 'none';
 
       for (var i = 0; i < filtered.length; i++) {
-        var rec = filtered[i];
+        var r = filtered[i];
         var tr = document.createElement('tr');
         tr.innerHTML =
           '<td>' + (i + 1) + '</td>' +
-          '<td><strong>' + escapeHTML(rec.fullName) + '</strong></td>' +
-          '<td>' + escapeHTML(rec.idNumber) + '</td>' +
-          '<td>' + escapeHTML(rec.phone) + '</td>' +
-          '<td><span class="badge">' + Number(rec.membersCount) + ' أفراد</span></td>' +
-          '<td>' + escapeHTML(rec.location) + '<br><small style="color:#64748b">' + escapeHTML(rec.housingType) + '</small></td>' +
-          '<td>' + escapeHTML(rec.notes || '-') + '</td>' +
-          '<td><button type="button" class="btn btn-danger-sm" data-delete-id="' + escapeHTML(rec.id) + '">حذف</button></td>';
+          '<td><strong>' + escapeHTML(r.fullName) + '</strong></td>' +
+          '<td>' + escapeHTML(r.idNumber) + '</td>' +
+          '<td>' + escapeHTML(r.phone) + '</td>' +
+          '<td><span class="badge">' + Number(r.membersCount) + ' أفراد</span></td>' +
+          '<td>' + escapeHTML(r.location) + '<br><small style="color:#64748b">' + escapeHTML(r.housingType) + '</small></td>' +
+          '<td>' + escapeHTML(r.notes || '-') + '</td>' +
+          '<td><button type="button" class="btn btn-danger-sm" data-del-id="' + escapeHTML(r.id) + '">حذف</button></td>';
         tbody.appendChild(tr);
       }
     }
 
-    function applyAdminUI() {
-      updateSetupNotices();
-      var container = document.getElementById('appContainer');
-      var adminBtn = document.getElementById('adminBtn');
-      var titleEl = document.getElementById('headerTitle');
-      var subEl = document.getElementById('headerSubtitle');
-      var loginBox = document.getElementById('inlineLoginBox');
+    function syncAllUI() {
+      var root = document.getElementById('appRoot');
+      var notice = document.getElementById('setupNotice');
+      if (notice) notice.style.display = isCloudReady() ? 'none' : 'block';
 
-      if (nazihinIsAdmin) {
-        if (loginBox) loginBox.classList.remove('open');
-        if (container) container.classList.add('admin-mode');
-        if (adminBtn) adminBtn.textContent = 'خروج من الإدارة';
-        if (titleEl) titleEl.textContent = 'لوحة الإدارة - حصر النازحين';
-        if (subEl) subEl.textContent = 'متابعة إجمالي الأسر والأفراد وكشف البيانات المسجلة';
-        nazihinRecords = getLocalRecords();
-        nazihinRenderTable();
-        if (isCloudConfigured()) {
-          cloudFetchRecords().then(function (cloudList) {
-            nazihinRecords = cloudList;
-            nazihinRenderTable();
-          }).catch(function () {});
-        }
-      } else {
-        if (container) container.classList.remove('admin-mode');
-        if (adminBtn) adminBtn.textContent = 'دخول الإدارة';
-        if (titleEl) titleEl.textContent = 'نموذج تسجيل بيانات النازحين';
-        if (subEl) subEl.textContent = 'يرجى تعبئة البيانات بدقة ثم الضغط على زر إرسال البيانات';
-      }
-    }
+      document.getElementById('sectionRegister').classList.toggle('active', activeTab === 'register');
+      document.getElementById('sectionVerify').classList.toggle('active', activeTab === 'verify');
+      document.getElementById('sectionAdmin').classList.toggle('active', activeTab === 'admin');
 
-    function nazihinToggleAdmin() {
-      if (nazihinIsAdmin) {
-        nazihinIsAdmin = false;
-        try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
-        applyAdminUI();
-        return;
-      }
-      var loginBox = document.getElementById('inlineLoginBox');
-      var passInput = document.getElementById('inlineAdminPassInput');
-      if (loginBox) {
-        var willOpen = !loginBox.classList.contains('open');
-        if (willOpen) {
-          loginBox.classList.add('open');
-          if (passInput) {
-            passInput.value = '';
-            passInput.focus();
+      document.getElementById('tabRegister').classList.toggle('active', activeTab === 'register');
+      document.getElementById('tabVerify').classList.toggle('active', activeTab === 'verify');
+      document.getElementById('tabAdmin').classList.toggle('active', activeTab === 'admin');
+
+      var showWide = activeTab === 'admin' && isAuthenticated;
+      if (root) root.classList.toggle('wide-mode', showWide);
+
+      var logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) logoutBtn.style.display = isAuthenticated ? 'inline-flex' : 'none';
+
+      if (activeTab === 'admin') {
+        document.getElementById('adminLoginCard').style.display = isAuthenticated ? 'none' : 'block';
+        document.getElementById('adminDashboardCard').style.display = isAuthenticated ? 'block' : 'none';
+        if (isAuthenticated) {
+          recordsList = getLocalData();
+          appRenderTable();
+          if (isCloudReady()) {
+            fetchCloud().then(function (rows) {
+              recordsList = rows;
+              appRenderTable();
+            }).catch(function () {});
           }
-        } else {
-          loginBox.classList.remove('open');
         }
       }
     }
 
-    function nazihinCloseLogin() {
-      var loginBox = document.getElementById('inlineLoginBox');
-      var passInput = document.getElementById('inlineAdminPassInput');
-      if (loginBox) loginBox.classList.remove('open');
-      if (passInput) passInput.value = '';
+    function switchTab(tabName) {
+      activeTab = tabName;
+      syncAllUI();
     }
 
-    function nazihinSubmitLogin() {
-      var passInput = document.getElementById('inlineAdminPassInput');
-      var entered = passInput ? passInput.value.trim() : '';
-      var savedPass = getAdminPassword();
-      if (entered === savedPass) {
-        nazihinIsAdmin = true;
-        try { sessionStorage.setItem(SESSION_KEY, 'true'); } catch (e) {}
-        if (passInput) passInput.value = '';
-        applyAdminUI();
+    function appLogin() {
+      var inp = document.getElementById('adminPassInput');
+      var val = inp ? inp.value.trim() : '';
+      if (val === getPass()) {
+        isAuthenticated = true;
+        try { sessionStorage.setItem(AUTH_KEY, '1'); } catch (e) {}
+        if (inp) inp.value = '';
+        hideMsg('loginMsg');
+        syncAllUI();
       } else {
-        alert('كلمة المرور غير صحيحة (الافتراضية: admin)');
+        showMsg('loginMsg', 'كلمة المرور غير صحيحة (الافتراضية: admin)', 'error');
       }
     }
 
-    function renderVerifyMatch(item) {
+    function appLogout() {
+      isAuthenticated = false;
+      try { sessionStorage.removeItem(AUTH_KEY); } catch (e) {}
+      syncAllUI();
+    }
+
+    function appToggleBox(boxId, forceState) {
+      var box = document.getElementById(boxId);
+      if (!box) return;
+      var otherId = boxId === 'addRecordBox' ? 'changePassBox' : 'addRecordBox';
+      var other = document.getElementById(otherId);
+      if (other) other.classList.remove('open');
+
+      if (typeof forceState === 'boolean') {
+        box.classList.toggle('open', forceState);
+      } else {
+        box.classList.toggle('open');
+      }
+    }
+
+    function addRecordToStore(rec, msgTargetId, msgText) {
+      var localArr = getLocalData();
+      localArr.unshift(rec);
+      saveLocalData(localArr);
+      recordsList = localArr;
+      if (isAuthenticated) appRenderTable();
+      if (msgTargetId) showMsg(msgTargetId, msgText, 'success');
+
+      if (isCloudReady()) {
+        insertCloud(rec).then(function (saved) {
+          recordsList[0] = saved;
+          if (isAuthenticated) appRenderTable();
+        }).catch(function () {});
+      }
+    }
+
+    function appHandleRegister(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      var btn = document.getElementById('regSubmitBtn');
+      if (btn) btn.disabled = true;
+
+      var rec = {
+        id: String(Date.now()),
+        fullName: document.getElementById('regFullName').value.trim(),
+        idNumber: document.getElementById('regIdNumber').value.trim(),
+        phone: document.getElementById('regPhone').value.trim(),
+        membersCount: Number(document.getElementById('regMembersCount').value) || 1,
+        housingType: document.getElementById('regHousingType').value,
+        location: document.getElementById('regLocation').value.trim(),
+        notes: document.getElementById('regNotes').value.trim(),
+        createdAt: new Date().toLocaleString('ar-EG')
+      };
+
+      addRecordToStore(rec, 'regMsg', 'تم تسجيل بياناتك بنجاح. شكراً لك.');
+      document.getElementById('registerForm').reset();
+      document.getElementById('regMembersCount').value = '1';
+      if (btn) btn.disabled = false;
+      return false;
+    }
+
+    function appSaveManual(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      var rec = {
+        id: String(Date.now()),
+        fullName: document.getElementById('mFullName').value.trim(),
+        idNumber: document.getElementById('mIdNumber').value.trim(),
+        phone: document.getElementById('mPhone').value.trim(),
+        membersCount: Number(document.getElementById('mMembersCount').value) || 1,
+        housingType: document.getElementById('mHousingType').value,
+        location: document.getElementById('mLocation').value.trim(),
+        notes: document.getElementById('mNotes').value.trim(),
+        createdAt: new Date().toLocaleString('ar-EG')
+      };
+
+      addRecordToStore(rec, 'dashMsg', 'تم حفظ السجل بنجاح.');
+      document.getElementById('manualAddForm').reset();
+      document.getElementById('mMembersCount').value = '1';
+      appToggleBox('addRecordBox', false);
+      return false;
+    }
+
+    function renderVerifyCard(item) {
       return (
         '<div class="verify-row"><span>حالة التسجيل:</span><span class="status-pill">تم التأكيد</span></div>' +
         '<div class="verify-row"><span>الاسم:</span><strong>' + escapeHTML(item.fullName) + '</strong></div>' +
@@ -907,13 +1036,13 @@
       );
     }
 
-    function nazihinVerify() {
-      var inputEl = document.getElementById('verifyIdInput');
-      var btnEl = document.getElementById('checkVerifyBtn');
+    function appVerifyId() {
+      var inp = document.getElementById('verifyIdInput');
+      var btn = document.getElementById('verifyBtn');
       var resBox = document.getElementById('verifyResultBox');
-      var targetId = inputEl ? inputEl.value.trim() : '';
+      var target = inp ? inp.value.trim() : '';
 
-      if (!targetId) {
+      if (!target) {
         if (resBox) {
           resBox.style.display = 'block';
           resBox.className = 'verify-result not-found';
@@ -922,175 +1051,116 @@
         return;
       }
 
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.textContent = 'جاري البحث...';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'جاري البحث...';
       }
 
-      var localMatches = getLocalRecords().filter(function (r) {
-        return String(r.idNumber).trim() === targetId;
+      var localMatch = getLocalData().filter(function (r) {
+        return String(r.idNumber).trim() === target;
       });
 
-      function finishLookup(matches) {
+      function done(matches) {
         if (resBox) {
           resBox.style.display = 'block';
           if (matches && matches.length > 0) {
             resBox.className = 'verify-result found';
-            resBox.innerHTML = renderVerifyMatch(matches[0]);
+            resBox.innerHTML = renderVerifyCard(matches[0]);
           } else {
             resBox.className = 'verify-result not-found';
-            resBox.innerHTML = '<strong>لم يتم العثور على تسجيل بهذا الرقم</strong><p style="margin-top:4px;font-size:0.85rem;">تأكد من كتابة رقم الهوية بشكل صحيح أو قم بتعبئة نموذج التسجيل أعلاه.</p>';
+            resBox.innerHTML = '<strong>لم يتم العثور على تسجيل بهذا الرقم</strong><p style="margin-top:4px;font-size:0.85rem;">تأكد من كتابة رقم الهوية بشكل صحيح أو قم بتعبئة نموذج التسجيل.</p>';
           }
         }
-        if (btnEl) {
-          btnEl.disabled = false;
-          btnEl.textContent = 'تحقق الآن';
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'تحقق الآن';
         }
       }
 
-      if (isCloudConfigured()) {
-        cloudFindByIdNumber(targetId).then(function (cloudMatches) {
-          finishLookup(cloudMatches.length > 0 ? cloudMatches : localMatches);
+      if (isCloudReady()) {
+        findCloudById(target).then(function (cloudMatches) {
+          done(cloudMatches.length > 0 ? cloudMatches : localMatch);
         }).catch(function () {
-          finishLookup(localMatches);
+          done(localMatch);
         });
       } else {
-        finishLookup(localMatches);
+        done(localMatch);
       }
     }
 
-    function nazihinHandleSubmit(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      var submitBtn = document.getElementById('submitBtn');
-      var banner = document.getElementById('successBanner');
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'جاري الإرسال...';
-      }
-
-      var newRecord = {
-        id: String(Date.now()),
-        fullName: document.getElementById('fullName').value.trim(),
-        idNumber: document.getElementById('idNumber').value.trim(),
-        phone: document.getElementById('phone').value.trim(),
-        membersCount: Number(document.getElementById('membersCount').value) || 1,
-        housingType: document.getElementById('housingType').value,
-        location: document.getElementById('location').value.trim(),
-        notes: document.getElementById('notes').value.trim(),
-        createdAt: new Date().toLocaleString('ar-EG')
-      };
-
-      var localList = getLocalRecords();
-      localList.unshift(newRecord);
-      saveLocalRecords(localList);
-      nazihinRecords = localList;
-
-      function completeSave() {
-        document.getElementById('displacedForm').reset();
-        document.getElementById('membersCount').value = '1';
-        if (banner) banner.style.display = 'block';
-        if (nazihinIsAdmin) nazihinRenderTable();
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'إرسال وحفظ البيانات';
-        }
-      }
-
-      if (isCloudConfigured()) {
-        cloudInsertRecord(newRecord).then(function (saved) {
-          nazihinRecords[0] = saved;
-          completeSave();
-        }).catch(function () {
-          completeSave();
-        });
-      } else {
-        completeSave();
-      }
-      return false;
-    }
-
-    function nazihinTableClick(e) {
-      if (!nazihinIsAdmin || !e || !e.target) return;
-      var btn = e.target.closest ? e.target.closest('[data-delete-id]') : null;
+    function appTableClick(e) {
+      if (!isAuthenticated || !e || !e.target) return;
+      var btn = e.target.closest ? e.target.closest('[data-del-id]') : null;
       if (!btn) return;
-      var id = btn.getAttribute('data-delete-id');
-      var localList = getLocalRecords().filter(function (r) { return String(r.id) !== String(id); });
-      saveLocalRecords(localList);
-      nazihinRecords = nazihinRecords.filter(function (r) { return String(r.id) !== String(id); });
-      nazihinRenderTable();
-      if (isCloudConfigured()) {
-        cloudDeleteRecord(id).catch(function () {});
+      var id = btn.getAttribute('data-del-id');
+      var localArr = getLocalData().filter(function (r) { return String(r.id) !== String(id); });
+      saveLocalData(localArr);
+      recordsList = recordsList.filter(function (r) { return String(r.id) !== String(id); });
+      appRenderTable();
+      showMsg('dashMsg', 'تم حذف السجل.', 'success');
+      if (isCloudReady()) {
+        deleteCloud(id).catch(function () {});
       }
     }
 
-    function nazihinRefresh() {
+    function appRefresh() {
       var btn = document.getElementById('refreshBtn');
       if (btn) btn.disabled = true;
-      if (isCloudConfigured()) {
-        cloudFetchRecords().then(function (list) {
-          nazihinRecords = list;
-          nazihinRenderTable();
+      if (isCloudReady()) {
+        fetchCloud().then(function (rows) {
+          recordsList = rows;
+          appRenderTable();
+          showMsg('dashMsg', 'تم تحديث الكشف من السحابة.', 'success');
           if (btn) btn.disabled = false;
         }).catch(function () {
-          nazihinRecords = getLocalRecords();
-          nazihinRenderTable();
+          recordsList = getLocalData();
+          appRenderTable();
+          showMsg('dashMsg', 'تعذر الاتصال بالسحابة؛ تم عرض البيانات المحلية.', 'error');
           if (btn) btn.disabled = false;
         });
       } else {
-        nazihinRecords = getLocalRecords();
-        nazihinRenderTable();
+        recordsList = getLocalData();
+        appRenderTable();
+        showMsg('dashMsg', 'تم تحديث البيانات المحلية.', 'success');
         if (btn) btn.disabled = false;
       }
     }
 
-    function nazihinOpenChangePass() {
-      if (!nazihinIsAdmin) return;
-      var box = document.getElementById('inlineChangePassBox');
-      if (box) box.classList.toggle('open');
-    }
+    function appSavePassword() {
+      var curVal = document.getElementById('curPass').value.trim();
+      var newVal = document.getElementById('newPass').value.trim();
+      var confVal = document.getElementById('confPass').value.trim();
 
-    function nazihinCloseChangePass() {
-      var box = document.getElementById('inlineChangePassBox');
-      if (box) box.classList.remove('open');
-    }
-
-    function nazihinSaveNewPass() {
-      if (!nazihinIsAdmin) return;
-      var curVal = document.getElementById('currentPassInput').value.trim();
-      var newVal = document.getElementById('newPassInput').value.trim();
-      var confVal = document.getElementById('confirmNewPassInput').value.trim();
-
-      if (curVal !== getAdminPassword()) {
-        alert('كلمة المرور الحالية غير صحيحة');
+      if (curVal !== getPass()) {
+        showMsg('dashMsg', 'كلمة المرور الحالية غير صحيحة.', 'error');
         return;
       }
       if (newVal.length < 4) {
-        alert('كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل');
+        showMsg('dashMsg', 'كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل.', 'error');
         return;
       }
       if (newVal !== confVal) {
-        alert('تأكيد كلمة المرور غير متطابق');
+        showMsg('dashMsg', 'تأكيد كلمة المرور غير متطابق.', 'error');
         return;
       }
 
-      setAdminPassword(newVal);
-      document.getElementById('currentPassInput').value = '';
-      document.getElementById('newPassInput').value = '';
-      document.getElementById('confirmNewPassInput').value = '';
-      nazihinCloseChangePass();
-      alert('تم تغيير كلمة مرور الإدارة بنجاح');
+      savePass(newVal);
+      document.getElementById('curPass').value = '';
+      document.getElementById('newPass').value = '';
+      document.getElementById('confPass').value = '';
+      appToggleBox('changePassBox', false);
+      showMsg('dashMsg', 'تم تغيير كلمة المرور بنجاح.', 'success');
     }
 
-    function nazihinExportCSV() {
-      if (!nazihinIsAdmin) return;
-      if (!nazihinRecords || nazihinRecords.length === 0) {
-        alert('لا توجد بيانات لتصديرها');
+    function appExportCSV() {
+      if (!recordsList || recordsList.length === 0) {
+        showMsg('dashMsg', 'لا توجد بيانات لتصديرها.', 'error');
         return;
       }
       var headers = ['الاسم الرباعي', 'رقم الهوية', 'رقم الجوال', 'عدد الأفراد', 'نوع السكن', 'مكان النزوح', 'ملاحظات', 'تاريخ الإدخال'];
       var lines = [headers.join(',')];
-      for (var i = 0; i < nazihinRecords.length; i++) {
-        var r = nazihinRecords[i];
+      for (var i = 0; i < recordsList.length; i++) {
+        var r = recordsList[i];
         var row = [r.fullName, r.idNumber, r.phone, r.membersCount, r.housingType, r.location, r.notes, r.createdAt]
           .map(function (cell) {
             return '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"';
@@ -1107,9 +1177,8 @@
       URL.revokeObjectURL(url);
     }
 
-    updateSetupNotices();
-    nazihinRecords = getLocalRecords();
-    applyAdminUI();
+    recordsList = getLocalData();
+    syncAllUI();
   </script>
 </body>
 </html>
