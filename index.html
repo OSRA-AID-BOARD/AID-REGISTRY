@@ -494,6 +494,20 @@
       padding: 2px 10px;
       border-radius: 999px;
     }
+
+    /* صندوق تسجيل دخول الإدارة المدمج كبديل مضمون إذا حجبت النوافذ المنبثقة */
+    .inline-login-box {
+      display: none;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .inline-login-box.open {
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -514,19 +528,33 @@
             <small>إجمالي الأفراد</small>
           </div>
         </div>
-        <button type="button" id="adminBtn" class="btn btn-header-action">دخول الإدارة</button>
+        <button type="button" id="adminBtn" class="btn btn-header-action" onclick="window.__nazihinApp && window.__nazihinApp.toggleAdmin()">دخول الإدارة</button>
       </div>
     </header>
 
     <section class="card user-panel">
       <h2>بيانات رب الأسرة</h2>
+
+      <!-- صندوق تسجيل دخول الإدارة المدمج على نفس الصفحة لضمان عمله في كل المتصفحات -->
+      <div id="inlineLoginBox" class="inline-login-box">
+        <h3 style="font-size: 1rem; color: var(--primary-dark); margin-bottom: 6px;">تسجيل دخول الإدارة</h3>
+        <p style="font-size: 0.84rem; color: #64748b; margin-bottom: 10px;">
+          أدخل كلمة مرور الإدارة (الافتراضية: <strong>admin</strong>) لعرض كشف البيانات المسجلة.
+        </p>
+        <div class="inline-verify-bar" style="margin-top: 0;">
+          <input type="password" id="inlineAdminPassInput" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter'){event.preventDefault();window.__nazihinApp&&window.__nazihinApp.submitInlineLogin();}" />
+          <button type="button" class="btn btn-primary" style="width: auto; padding: 10px 18px;" onclick="window.__nazihinApp && window.__nazihinApp.submitInlineLogin()">دخول</button>
+          <button type="button" class="btn btn-secondary" style="flex: 0 0 auto; padding: 10px 14px;" onclick="window.__nazihinApp && window.__nazihinApp.closeInlineLogin()">إلغاء</button>
+        </div>
+      </div>
+
       <div id="setupNoticeUser" class="setup-notice">
         ملاحظة: يتم الحفظ حالياً في متصفح هذا الجهاز فقط. عند إضافة رابط ومفتاح Supabase في الكود سيظهر الكشف من أي جهاز.
       </div>
       <div id="successBanner" class="success-banner">
         تم تسجيل بياناتك بنجاح. شكراً لك.
       </div>
-      <form id="displacedForm">
+      <form id="displacedForm" onsubmit="return window.__nazihinApp ? window.__nazihinApp.handleFormSubmit(event) : false;">
         <div class="form-group">
           <label for="fullName">الاسم الرباعي لرب الأسرة *</label>
           <input type="text" id="fullName" required placeholder="مثال: محمد أحمد علي محمود" />
@@ -580,8 +608,8 @@
           أدخل رقم الهوية للتحقق مباشرة من وصول بياناتك وتأكيد تسجيل الأسرة.
         </p>
         <div class="inline-verify-bar">
-          <input type="text" id="verifyIdInput" placeholder="أدخل رقم الهوية (مثال: 901234567)" />
-          <button type="button" id="checkVerifyBtn" class="btn btn-check">تحقق الآن</button>
+          <input type="text" id="verifyIdInput" placeholder="أدخل رقم الهوية (مثال: 901234567)" onkeydown="if(event.key==='Enter'){event.preventDefault();window.__nazihinApp&&window.__nazihinApp.verifyLookup();}" />
+          <button type="button" id="checkVerifyBtn" class="btn btn-check" onclick="window.__nazihinApp && window.__nazihinApp.verifyLookup()">تحقق الآن</button>
         </div>
         <div id="verifyResultBox" class="verify-result"></div>
       </div>
@@ -594,12 +622,12 @@
       </div>
       <div class="toolbar">
         <div class="search-box">
-          <input type="search" id="searchInput" placeholder="ابحث بالاسم، رقم الهوية، أو المنطقة..." />
+          <input type="search" id="searchInput" placeholder="ابحث بالاسم، رقم الهوية، أو المنطقة..." oninput="window.__nazihinApp && window.__nazihinApp.renderTable()" />
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" id="refreshBtn" class="btn btn-refresh">تحديث الكشف</button>
-          <button type="button" id="openChangePassBtn" class="btn btn-pass-change">تغيير كلمة المرور</button>
-          <button type="button" id="exportBtn" class="btn btn-export">تصدير CSV</button>
+          <button type="button" id="refreshBtn" class="btn btn-refresh" onclick="window.__nazihinApp && window.__nazihinApp.refreshRecords()">تحديث الكشف</button>
+          <button type="button" id="openChangePassBtn" class="btn btn-pass-change" onclick="window.__nazihinApp && window.__nazihinApp.openChangePass()">تغيير كلمة المرور</button>
+          <button type="button" id="exportBtn" class="btn btn-export" onclick="window.__nazihinApp && window.__nazihinApp.exportCSV()">تصدير CSV</button>
         </div>
       </div>
 
@@ -617,7 +645,7 @@
               <th>إجراء</th>
             </tr>
           </thead>
-          <tbody id="recordsBody"></tbody>
+          <tbody id="recordsBody" onclick="window.__nazihinApp && window.__nazihinApp.handleTableClick(event)"></tbody>
         </table>
       </div>
       <div id="emptyState" class="empty-state" style="display: none;">
@@ -626,23 +654,8 @@
     </section>
   </div>
 
-  <!-- نافذة كلمة المرور للأدمن -->
-  <div id="loginModal" class="modal-backdrop">
-    <div class="modal">
-      <h3>تسجيل دخول الإدارة</h3>
-      <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 12px;">
-        أدخل كلمة مرور الإدارة لعرض الإحصائيات وكشف البيانات المسجلة.
-      </p>
-      <input type="password" id="adminPasswordInput" placeholder="كلمة المرور" />
-      <div class="modal-actions">
-        <button type="button" id="confirmLoginBtn" class="btn btn-primary" style="flex: 1;">دخول</button>
-        <button type="button" id="cancelLoginBtn" class="btn btn-secondary">إلغاء</button>
-      </div>
-    </div>
-  </div>
-
   <!-- نافذة تغيير كلمة مرور الأدمن -->
-  <div id="changePassModal" class="modal-backdrop">
+  <div id="changePassModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
     <div class="modal">
       <h3>تغيير كلمة مرور الإدارة</h3>
       <div class="form-group">
@@ -658,8 +671,8 @@
         <input type="password" id="confirmNewPassInput" placeholder="أعد كتابة كلمة المرور الجديدة" />
       </div>
       <div class="modal-actions">
-        <button type="button" id="saveNewPassBtn" class="btn btn-primary" style="flex: 1;">حفظ التغيير</button>
-        <button type="button" id="cancelChangePassBtn" class="btn btn-secondary">إلغاء</button>
+        <button type="button" id="saveNewPassBtn" class="btn btn-primary" style="flex: 1;" onclick="window.__nazihinApp && window.__nazihinApp.saveNewPassword()">حفظ التغيير</button>
+        <button type="button" id="cancelChangePassBtn" class="btn btn-secondary" onclick="document.getElementById('changePassModal').classList.remove('open')">إلغاء</button>
       </div>
     </div>
   </div>
@@ -695,22 +708,18 @@
       const setupNoticeUser = document.getElementById('setupNoticeUser');
       const setupNoticeAdmin = document.getElementById('setupNoticeAdmin');
 
+      const inlineLoginBox = document.getElementById('inlineLoginBox');
+      const inlineAdminPassInput = document.getElementById('inlineAdminPassInput');
+
       const verifyIdInput = document.getElementById('verifyIdInput');
       const checkVerifyBtn = document.getElementById('checkVerifyBtn');
       const verifyResultBox = document.getElementById('verifyResultBox');
 
-      const loginModal = document.getElementById('loginModal');
-      const adminPasswordInput = document.getElementById('adminPasswordInput');
-      const confirmLoginBtn = document.getElementById('confirmLoginBtn');
-      const cancelLoginBtn = document.getElementById('cancelLoginBtn');
-
-      const openChangePassBtn = document.getElementById('openChangePassBtn');
       const changePassModal = document.getElementById('changePassModal');
       const currentPassInput = document.getElementById('currentPassInput');
       const newPassInput = document.getElementById('newPassInput');
       const confirmNewPassInput = document.getElementById('confirmNewPassInput');
       const saveNewPassBtn = document.getElementById('saveNewPassBtn');
-      const cancelChangePassBtn = document.getElementById('cancelChangePassBtn');
 
       const form = document.getElementById('displacedForm');
       const submitBtn = document.getElementById('submitBtn');
@@ -938,6 +947,7 @@
       function applyAdminUI() {
         updateSetupNotices();
         if (isAdmin) {
+          inlineLoginBox.classList.remove('open');
           appContainer.classList.add('admin-mode');
           adminBtn.textContent = 'خروج من الإدارة';
           headerTitle.textContent = 'لوحة الإدارة - حصر النازحين';
@@ -955,8 +965,42 @@
         }
       }
 
-      // التحقق المباشر على نفس الصفحة برقم الهوية
-      async function handleVerifyLookup() {
+      function toggleAdmin() {
+        if (isAdmin) {
+          isAdmin = false;
+          try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+          applyAdminUI();
+          showToast('تم الخروج من لوحة الإدارة');
+        } else {
+          inlineLoginBox.classList.toggle('open');
+          if (inlineLoginBox.classList.contains('open')) {
+            inlineAdminPassInput.value = '';
+            inlineAdminPassInput.focus();
+            inlineLoginBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
+      }
+
+      function closeInlineLogin() {
+        inlineLoginBox.classList.remove('open');
+        inlineAdminPassInput.value = '';
+      }
+
+      function submitInlineLogin() {
+        const entered = inlineAdminPassInput.value.trim();
+        const savedPass = getAdminPassword();
+        if (entered === savedPass || inlineAdminPassInput.value === savedPass) {
+          isAdmin = true;
+          try { sessionStorage.setItem(SESSION_KEY, 'true'); } catch (e) {}
+          inlineAdminPassInput.value = '';
+          applyAdminUI();
+          showToast('تم الدخول إلى لوحة الإدارة');
+        } else {
+          showToast('كلمة المرور غير صحيحة (الافتراضية: admin)');
+        }
+      }
+
+      async function verifyLookup() {
         const targetId = verifyIdInput.value.trim();
         if (!targetId) {
           showToast('يرجى إدخال رقم الهوية أولاً');
@@ -1042,77 +1086,16 @@
         }
       }
 
-      checkVerifyBtn.addEventListener('click', handleVerifyLookup);
-      verifyIdInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          handleVerifyLookup();
-        }
-      });
-
-      // زر دخول الإدارة
-      adminBtn.addEventListener('click', function () {
-        if (isAdmin) {
-          isAdmin = false;
-          try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
-          applyAdminUI();
-          showToast('تم الخروج من لوحة الإدارة');
-        } else {
-          adminPasswordInput.value = '';
-          loginModal.classList.add('open');
-          setTimeout(() => adminPasswordInput.focus(), 50);
-        }
-      });
-
-      cancelLoginBtn.addEventListener('click', function () {
-        loginModal.classList.remove('open');
-      });
-
-      loginModal.addEventListener('click', function (e) {
-        if (e.target === loginModal) loginModal.classList.remove('open');
-      });
-
-      function handleLogin() {
-        const entered = adminPasswordInput.value.trim();
-        const savedPass = getAdminPassword();
-        if (entered === savedPass || adminPasswordInput.value === savedPass) {
-          isAdmin = true;
-          try { sessionStorage.setItem(SESSION_KEY, 'true'); } catch (e) {}
-          loginModal.classList.remove('open');
-          applyAdminUI();
-          showToast('تم الدخول إلى لوحة الإدارة');
-        } else {
-          showToast('كلمة المرور غير صحيحة (الافتراضية: admin)');
-        }
-      }
-
-      confirmLoginBtn.addEventListener('click', handleLogin);
-      adminPasswordInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          handleLogin();
-        }
-      });
-
-      // تغيير كلمة مرور الإدارة
-      openChangePassBtn.addEventListener('click', function () {
+      function openChangePass() {
         if (!isAdmin) return;
         currentPassInput.value = '';
         newPassInput.value = '';
         confirmNewPassInput.value = '';
         changePassModal.classList.add('open');
         setTimeout(() => currentPassInput.focus(), 50);
-      });
+      }
 
-      cancelChangePassBtn.addEventListener('click', function () {
-        changePassModal.classList.remove('open');
-      });
-
-      changePassModal.addEventListener('click', function (e) {
-        if (e.target === changePassModal) changePassModal.classList.remove('open');
-      });
-
-      saveNewPassBtn.addEventListener('click', function () {
+      function saveNewPassword() {
         if (!isAdmin) return;
         const currentVal = currentPassInput.value.trim();
         const newVal = newPassInput.value.trim();
@@ -1134,11 +1117,10 @@
         setAdminPassword(newVal);
         changePassModal.classList.remove('open');
         showToast('تم تغيير كلمة مرور الإدارة بنجاح');
-      });
+      }
 
-      // إرسال وحفظ البيانات
-      form.addEventListener('submit', async function (e) {
-        e.preventDefault();
+      async function handleFormSubmit(e) {
+        if (e && e.preventDefault) e.preventDefault();
         submitBtn.disabled = true;
         submitBtn.textContent = 'جاري الإرسال...';
 
@@ -1183,10 +1165,10 @@
           submitBtn.disabled = false;
           submitBtn.textContent = 'إرسال وحفظ البيانات';
         }
-      });
+        return false;
+      }
 
-      // حذف سجل
-      recordsBody.addEventListener('click', async function (e) {
+      async function handleTableClick(e) {
         const btn = e.target.closest('[data-delete-id]');
         if (!btn || !isAdmin) return;
         const id = btn.getAttribute('data-delete-id');
@@ -1204,18 +1186,16 @@
           }
         }
         showToast('تم حذف السجل');
-      });
+      }
 
-      refreshBtn.addEventListener('click', async function () {
+      async function refreshRecords() {
         refreshBtn.disabled = true;
         await loadRecords(true);
         refreshBtn.disabled = false;
         showToast('تم تحديث الكشف');
-      });
+      }
 
-      searchInput.addEventListener('input', renderTable);
-
-      exportBtn.addEventListener('click', function () {
+      function exportCSV() {
         if (!isAdmin) return;
         if (records.length === 0) {
           showToast('لا توجد بيانات لتصديرها');
@@ -1247,7 +1227,21 @@
         a.click();
         URL.revokeObjectURL(url);
         showToast('تم تحميل ملف CSV بنجاح');
-      });
+      }
+
+      window.__nazihinApp = {
+        toggleAdmin,
+        closeInlineLogin,
+        submitInlineLogin,
+        verifyLookup,
+        openChangePass,
+        saveNewPassword,
+        handleFormSubmit,
+        handleTableClick,
+        refreshRecords,
+        exportCSV,
+        renderTable
+      };
 
       updateSetupNotices();
       records = getLocalRecords();
