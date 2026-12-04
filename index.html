@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نموذج تسجيل بيانات النازحين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #0284c7;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #15803d;
+      --warn: #b45309;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(180deg, #eef4f8 0%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 70px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      transition: max-width 0.25s ease;
+    }
+
+    .container.admin-mode {
+      max-width: 1100px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      color: #fff;
+      padding: 26px 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.93rem;
+      opacity: 0.92;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      display: none;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .admin-mode .stats {
+      display: flex;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      padding: 10px 18px;
+      border-radius: 12px;
+      text-align: center;
+      min-width: 125px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .stat-box small {
+      font-size: 0.82rem;
+      opacity: 0.92;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .admin-mode .user-panel {
+      display: none;
+    }
+
+    .admin-panel {
+      display: none;
+    }
+
+    .admin-mode .admin-panel {
+      display: block;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+      color: var(--primary-dark);
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 10px;
+    }
+
+    .setup-notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fafcff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.2s, background 0.2s;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-export {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-export:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn-refresh {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      border-radius: 10px;
+    }
+
+    .btn-refresh:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn-header-action {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      border-radius: 10px;
+    }
+
+    .btn-header-action:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-pass-change {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      border-radius: 10px;
+    }
+
+    .btn-pass-change:hover {
+      opacity: 0.92;
+    }
+
+    .btn-danger-sm {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .btn-danger-sm:hover:not(:disabled) {
+      background: #fecaca;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 760px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: right;
+      padding: 12px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .success-banner {
+      display: none;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--text);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 1100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h3 {
+      margin-bottom: 10px;
+      color: var(--primary-dark);
+      font-size: 1.15rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .verify-result {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .verify-result.found {
+      display: block;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+
+    .verify-result.not-found {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .verify-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(20, 83, 45, 0.18);
+    }
+
+    .verify-row:last-child {
+      border-bottom: none;
+    }
+
+    .status-pill {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div id="appContainer" class="container">
+    <header>
+      <div>
+        <h1 id="headerTitle">نموذج تسجيل بيانات النازحين</h1>
+        <p id="headerSubtitle">يرجى تعبئة البيانات بدقة ثم الضغط على زر إرسال البيانات</p>
+      </div>
+      <div class="header-actions">
+        <div class="stats">
+          <div class="stat-box">
+            <span id="totalFamilies">0</span>
+            <small>عدد الأسر المسجلة</small>
+          </div>
+          <div class="stat-box">
+            <span id="totalMembers">0</span>
+            <small>إجمالي الأفراد</small>
+          </div>
+        </div>
+        <button type="button" id="verifyBtn" class="btn btn-header-action">تأكيد التسجيل</button>
+        <button type="button" id="adminBtn" class="btn btn-header-action">دخول الإدارة</button>
+      </div>
+    </header>
+
+    <section class="card user-panel">
+      <h2>بيانات رب الأسرة</h2>
+      <div id="setupNoticeUser" class="setup-notice">
+        تنبيه: لم يتم إدخال بيانات Supabase بعد داخل الكود، لذلك يتم الحفظ مؤقتاً في هذا المتصفح فقط حتى تربط قاعدة البيانات السحابية.
+      </div>
+      <div id="successBanner" class="success-banner">
+        تم تسجيل بياناتك بنجاح. شكراً لك.
+      </div>
+      <form id="displacedForm">
+        <div class="form-group">
+          <label for="fullName">الاسم الرباعي لرب الأسرة *</label>
+          <input type="text" id="fullName" required placeholder="مثال: محمد أحمد علي محمود" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="idNumber">رقم الهوية *</label>
+            <input type="text" id="idNumber" required placeholder="مثال: 901234567" />
+          </div>
+          <div class="form-group">
+            <label for="phone">رقم الجوال *</label>
+            <input type="tel" id="phone" required placeholder="مثال: 0590000000" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="membersCount">عدد الأفراد *</label>
+            <input type="number" id="membersCount" min="1" max="50" value="1" required />
+          </div>
+          <div class="form-group">
+            <label for="housingType">نوع السكن الحالي</label>
+            <select id="housingType">
+              <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option>
+              <option value="خيمة">خيمة</option>
+              <option value="عند أقارب">عند أقارب</option>
+              <option value="شقة مستأجرة">شقة مستأجرة</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="location">المنطقة / مكان النزوح الحالي *</label>
+          <input type="text" id="location" required placeholder="مثال: دير البلح - بلوك كذا" />
+        </div>
+
+        <div class="form-group">
+          <label for="notes">ملاحظات أو احتياجات خاصة</label>
+          <textarea id="notes" placeholder="مثال: وجود طفل رضيع، حالة مرضية، نقص بطانيات..."></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn btn-primary">إرسال وحفظ البيانات</button>
+      </form>
+    </section>
+
+    <section class="card admin-panel">
+      <h2>كشف البيانات المسجلة</h2>
+      <div id="setupNoticeAdmin" class="setup-notice">
+        أنت تعرض حالياً البيانات المحلية لهذا المتصفح فقط لأن بيانات Supabase لم تُضبط بعد في الكود. بعد ضبط Supabase سيظهر الكشف الموحد من أي هاتف.
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="search" id="searchInput" placeholder="ابحث بالاسم، رقم الهوية، أو المنطقة..." />
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="refreshBtn" class="btn btn-refresh">تحديث الكشف</button>
+          <button type="button" id="openChangePassBtn" class="btn btn-pass-change">تغيير كلمة المرور</button>
+          <button type="button" id="exportBtn" class="btn btn-export">تصدير CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الاسم الرباعي</th>
+              <th>رقم الهوية</th>
+              <th>رقم الجوال</th>
+              <th>الأفراد</th>
+              <th>المكان والسكن</th>
+              <th>ملاحظات</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty-state" style="display: none;">
+        لا توجد بيانات مسجلة حتى الآن.
+      </div>
+    </section>
+  </div>
+
+  <!-- نافذة تأكيد التسجيل برقم الهوية للمسجلين -->
+  <div id="verifyModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>تأكيد حالة التسجيل</h3>
+      <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 12px;">
+        أدخل رقم الهوية للتحقق من وصول بياناتك وتأكيد تسجيل الأسرة.
+      </p>
+      <input type="text" id="verifyIdInput" placeholder="أدخل رقم الهوية (مثال: 901234567)" />
+      <div class="modal-actions">
+        <button type="button" id="checkVerifyBtn" class="btn btn-primary" style="flex: 1;">تحقق الآن</button>
+        <button type="button" id="closeVerifyBtn" class="btn btn-secondary">إغلاق</button>
+      </div>
+      <div id="verifyResultBox" class="verify-result"></div>
+    </div>
+  </div>
+
+  <!-- نافذة كلمة المرور للأدمن -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>تسجيل دخول الإدارة</h3>
+      <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 12px;">
+        أدخل كلمة مرور الإدارة لعرض الإحصائيات وكشف البيانات المسجلة.
+      </p>
+      <input type="password" id="adminPasswordInput" placeholder="كلمة المرور" />
+      <div class="modal-actions">
+        <button type="button" id="confirmLoginBtn" class="btn btn-primary" style="flex: 1;">دخول</button>
+        <button type="button" id="cancelLoginBtn" class="btn btn-secondary">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تغيير كلمة مرور الأدمن -->
+  <div id="changePassModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>تغيير كلمة مرور الإدارة</h3>
+      <div class="form-group">
+        <label for="currentPassInput">كلمة المرور الحالية *</label>
+        <input type="password" id="currentPassInput" placeholder="أدخل كلمة المرور الحالية" />
+      </div>
+      <div class="form-group">
+        <label for="newPassInput">كلمة المرور الجديدة *</label>
+        <input type="password" id="newPassInput" placeholder="أدخل كلمة المرور الجديدة" />
+      </div>
+      <div class="form-group">
+        <label for="confirmNewPassInput">تأكيد كلمة المرور الجديدة *</label>
+        <input type="password" id="confirmNewPassInput" placeholder="أعد كتابة كلمة المرور الجديدة" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="saveNewPassBtn" class="btn btn-primary" style="flex: 1;">حفظ التغيير</button>
+        <button type="button" id="cancelChangePassBtn" class="btn btn-secondary">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // إعدادات قاعدة البيانات السحابية (Supabase) — غيّر القيمتين بالأسفل بعد إنشاء المشروع
+    // =========================================================================
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';         // مثال: https://xyzcompany.supabase.co
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY'; // مفتاح anon public من إعدادات API في Supabase
+    const SUPABASE_TABLE = 'displaced_records';
+
+    const DEFAULT_ADMIN_PASSWORD = 'admin';
+    const PASS_STORAGE_KEY = 'admin_password_v1';
+    const LOCAL_STORAGE_KEY = 'displaced_records_v1';
+    const SESSION_KEY = 'is_admin_logged_in';
+
+    function isCloudConfigured() {
+      return (
+        SUPABASE_URL &&
+        SUPABASE_ANON_KEY &&
+        !SUPABASE_URL.includes('YOUR_SUPABASE_URL') &&
+        !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY')
+      );
+    }
+
+    function getAdminPassword() {
+      return localStorage.getItem(PASS_STORAGE_KEY) || DEFAULT_ADMIN_PASSWORD;
+    }
+
+    function setAdminPassword(newPass) {
+      localStorage.setItem(PASS_STORAGE_KEY, newPass);
+    }
+
+    let records = [];
+    let isAdmin = sessionStorage.getItem(SESSION_KEY) === 'true';
+
+    const appContainer = document.getElementById('appContainer');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const adminBtn = document.getElementById('adminBtn');
+    const headerTitle = document.getElementById('headerTitle');
+    const headerSubtitle = document.getElementById('headerSubtitle');
+    const setupNoticeUser = document.getElementById('setupNoticeUser');
+    const setupNoticeAdmin = document.getElementById('setupNoticeAdmin');
+
+    const verifyModal = document.getElementById('verifyModal');
+    const verifyIdInput = document.getElementById('verifyIdInput');
+    const checkVerifyBtn = document.getElementById('checkVerifyBtn');
+    const closeVerifyBtn = document.getElementById('closeVerifyBtn');
+    const verifyResultBox = document.getElementById('verifyResultBox');
+
+    const loginModal = document.getElementById('loginModal');
+    const adminPasswordInput = document.getElementById('adminPasswordInput');
+    const confirmLoginBtn = document.getElementById('confirmLoginBtn');
+    const cancelLoginBtn = document.getElementById('cancelLoginBtn');
+
+    const openChangePassBtn = document.getElementById('openChangePassBtn');
+    const changePassModal = document.getElementById('changePassModal');
+    const currentPassInput = document.getElementById('currentPassInput');
+    const newPassInput = document.getElementById('newPassInput');
+    const confirmNewPassInput = document.getElementById('confirmNewPassInput');
+    const saveNewPassBtn = document.getElementById('saveNewPassBtn');
+    const cancelChangePassBtn = document.getElementById('cancelChangePassBtn');
+
+    const form = document.getElementById('displacedForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const successBanner = document.getElementById('successBanner');
+    const recordsBody = document.getElementById('recordsBody');
+    const emptyState = document.getElementById('emptyState');
+    const searchInput = document.getElementById('searchInput');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const totalFamiliesEl = document.getElementById('totalFamilies');
+    const totalMembersEl = document.getElementById('totalMembers');
+    const toastEl = document.getElementById('toast');
+
+    function updateSetupNotices() {
+      const configured = isCloudConfigured();
+      setupNoticeUser.style.display = configured ? 'none' : 'block';
+      setupNoticeAdmin.style.display = configured ? 'none' : 'block';
+    }
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    function getLocalRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalRecords(list) {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function normalizeRecord(row) {
+      return {
+        id: String(row.id ?? Date.now()),
+        fullName: row.full_name ?? row.fullName ?? '',
+        idNumber: row.id_number ?? row.idNumber ?? '',
+        phone: row.phone ?? '',
+        membersCount: Number(row.members_count ?? row.membersCount ?? 1),
+        housingType: row.housing_type ?? row.housingType ?? '',
+        location: row.location ?? '',
+        notes: row.notes ?? '',
+        createdAt: row.created_at ?? row.createdAt ?? ''
+      };
+    }
+
+    async function cloudFetchRecords() {
+      const baseUrl = SUPABASE_URL.replace(/\/+$/, '');
+      const endpoint = `${baseUrl}/rest/v1/${SUPABASE_TABLE}?select=*&order=id.desc`;
+      const res = await fetch(endpoint, {
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      return Array.isArray(data) ? data.map(normalizeRecord) : [];
+    }
+
+    async function cloudFindByIdNumber(idNum) {
+      const baseUrl = SUPABASE_URL.replace(/\/+$/, '');
+      const endpoint = `${baseUrl}/rest/v1/${SUPABASE_TABLE}?id_number=eq.${encodeURIComponent(idNum)}&select=*&order=id.desc`;
+      const res = await fetch(endpoint, {
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      return Array.isArray(data) ? data.map(normalizeRecord) : [];
+    }
+
+    async function cloudInsertRecord(rec) {
+      const baseUrl = SUPABASE_URL.replace(/\/+$/, '');
+      const endpoint = `${baseUrl}/rest/v1/${SUPABASE_TABLE}`;
+      const payload = {
+        full_name: rec.fullName,
+        id_number: rec.idNumber,
+        phone: rec.phone,
+        members_count: rec.membersCount,
+        housing_type: rec.housingType,
+        location: rec.location,
+        notes: rec.notes
+      };
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || `HTTP ${res.status}`);
+      }
+      const inserted = await res.json();
+      return Array.isArray(inserted) && inserted[0] ? normalizeRecord(inserted[0]) : rec;
+    }
+
+    async function cloudDeleteRecord(id) {
+      const baseUrl = SUPABASE_URL.replace(/\/+$/, '');
+      const endpoint = `${baseUrl}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodeURIComponent(id)}`;
+      const res = await fetch(endpoint, {
+        method: 'DELETE',
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || `HTTP ${res.status}`);
+      }
+    }
+
+    async function loadRecords(showErrorToast = false) {
+      if (!isCloudConfigured()) {
+        records = getLocalRecords();
+        if (isAdmin) renderTable();
+        return;
+      }
+      try {
+        records = await cloudFetchRecords();
+        if (isAdmin) renderTable();
+      } catch (err) {
+        console.error(err);
+        if (showErrorToast) {
+          showToast('تعذر جلب البيانات من السحابة، تحقق من إعدادات Supabase');
+        }
+      }
+    }
+
+    function applyAdminUI() {
+      updateSetupNotices();
+      if (isAdmin) {
+        appContainer.classList.add('admin-mode');
+        adminBtn.textContent = 'خروج من الإدارة';
+        headerTitle.textContent = 'لوحة الإدارة - حصر النازحين';
+        headerSubtitle.textContent = 'متابعة إجمالي الأسر والأفراد وكشف البيانات المسجلة';
+        loadRecords(true).then(() => renderTable());
+      } else {
+        appContainer.classList.remove('admin-mode');
+        adminBtn.textContent = 'دخول الإدارة';
+        headerTitle.textContent = 'نموذج تسجيل بيانات النازحين';
+        headerSubtitle.textContent = 'يرجى تعبئة البيانات بدقة ثم الضغط على زر إرسال البيانات';
+      }
+    }
+
+    // نافذة تأكيد التسجيل للمسجل برقم الهوية
+    verifyBtn.addEventListener('click', function () {
+      verifyIdInput.value = '';
+      verifyResultBox.className = 'verify-result';
+      verifyResultBox.style.display = 'none';
+      verifyResultBox.innerHTML = '';
+      verifyModal.classList.add('open');
+      verifyIdInput.focus();
+    });
+
+    closeVerifyBtn.addEventListener('click', function () {
+      verifyModal.classList.remove('open');
+    });
+
+    async function handleVerifyLookup() {
+      const targetId = verifyIdInput.value.trim();
+      if (!targetId) {
+        showToast('يرجى إدخال رقم الهوية أولاً');
+        return;
+      }
+
+      checkVerifyBtn.disabled = true;
+      checkVerifyBtn.textContent = 'جاري البحث...';
+
+      try {
+        let matches = [];
+        if (isCloudConfigured()) {
+          matches = await cloudFindByIdNumber(targetId);
+        } else {
+          matches = getLocalRecords().filter(r => String(r.idNumber).trim() === targetId);
+        }
+
+        verifyResultBox.style.display = 'block';
+        if (matches.length > 0) {
+          const item = matches[0];
+          verifyResultBox.className = 'verify-result found';
+          verifyResultBox.innerHTML = `
+            <div class="verify-row">
+              <span>حالة التسجيل:</span>
+              <span class="status-pill">تم التأكيد</span>
+            </div>
+            <div class="verify-row">
+              <span>الاسم:</span>
+              <strong>${escapeHTML(item.fullName)}</strong>
+            </div>
+            <div class="verify-row">
+              <span>رقم الهوية:</span>
+              <span>${escapeHTML(item.idNumber)}</span>
+            </div>
+            <div class="verify-row">
+              <span>عدد الأفراد:</span>
+              <span>${Number(item.membersCount)} أفراد</span>
+            </div>
+            <div class="verify-row">
+              <span>المنطقة والسكن:</span>
+              <span>${escapeHTML(item.location)} (${escapeHTML(item.housingType || '-')})</span>
+            </div>
+          `;
+        } else {
+          verifyResultBox.className = 'verify-result not-found';
+          verifyResultBox.innerHTML = `
+            <strong>لم يتم العثور على تسجيل بهذا الرقم</strong>
+            <p style="margin-top: 4px; font-size: 0.85rem;">تأكد من كتابة رقم الهوية بشكل صحيح أو قم بتعبئة نموذج التسجيل.</p>
+          `;
+        }
+      } catch (err) {
+        console.error(err);
+        verifyResultBox.style.display = 'block';
+        verifyResultBox.className = 'verify-result not-found';
+        verifyResultBox.innerHTML = `<strong>تعذر التحقق حالياً، حاول مرة أخرى.</strong>`;
+      } finally {
+        checkVerifyBtn.disabled = false;
+        checkVerifyBtn.textContent = 'تحقق الآن';
+      }
+    }
+
+    checkVerifyBtn.addEventListener('click', handleVerifyLookup);
+    verifyIdInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleVerifyLookup();
+      }
+    });
+
+    adminBtn.addEventListener('click', function () {
+      if (isAdmin) {
+        isAdmin = false;
+        sessionStorage.removeItem(SESSION_KEY);
+        applyAdminUI();
+        showToast('تم الخروج من لوحة الإدارة');
+      } else {
+        adminPasswordInput.value = '';
+        loginModal.classList.add('open');
+        adminPasswordInput.focus();
+      }
+    });
+
+    cancelLoginBtn.addEventListener('click', function () {
+      loginModal.classList.remove('open');
+    });
+
+    function handleLogin() {
+      if (adminPasswordInput.value === getAdminPassword()) {
+        isAdmin = true;
+        sessionStorage.setItem(SESSION_KEY, 'true');
+        loginModal.classList.remove('open');
+        applyAdminUI();
+        showToast('تم الدخول إلى لوحة الإدارة');
+      } else {
+        showToast('كلمة المرور غير صحيحة');
+      }
+    }
+
+    confirmLoginBtn.addEventListener('click', handleLogin);
+    adminPasswordInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') handleLogin();
+    });
+
+    openChangePassBtn.addEventListener('click', function () {
+      if (!isAdmin) return;
+      currentPassInput.value = '';
+      newPassInput.value = '';
+      confirmNewPassInput.value = '';
+      changePassModal.classList.add('open');
+      currentPassInput.focus();
+    });
+
+    cancelChangePassBtn.addEventListener('click', function () {
+      changePassModal.classList.remove('open');
+    });
+
+    saveNewPassBtn.addEventListener('click', function () {
+      if (!isAdmin) return;
+      const currentVal = currentPassInput.value;
+      const newVal = newPassInput.value.trim();
+      const confirmVal = confirmNewPassInput.value.trim();
+
+      if (currentVal !== getAdminPassword()) {
+        showToast('كلمة المرور الحالية غير صحيحة');
+        return;
+      }
+      if (newVal.length < 4) {
+        showToast('كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل');
+        return;
+      }
+      if (newVal !== confirmVal) {
+        showToast('تأكيد كلمة المرور غير متطابق');
+        return;
+      }
+
+      setAdminPassword(newVal);
+      changePassModal.classList.remove('open');
+      showToast('تم تغيير كلمة مرور الإدارة بنجاح');
+    });
+
+    function updateStats(list) {
+      totalFamiliesEl.textContent = list.length;
+      const sumMembers = list.reduce((acc, item) => acc + Number(item.membersCount || 0), 0);
+      totalMembersEl.textContent = sumMembers;
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTable() {
+      if (!isAdmin) return;
+
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = records.filter(r =>
+        String(r.fullName).toLowerCase().includes(query) ||
+        String(r.idNumber).toLowerCase().includes(query) ||
+        String(r.phone).toLowerCase().includes(query) ||
+        String(r.location).toLowerCase().includes(query) ||
+        String(r.housingType).toLowerCase().includes(query)
+      );
+
+      updateStats(records);
+      recordsBody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      filtered.forEach((rec, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td><strong>${escapeHTML(rec.fullName)}</strong></td>
+          <td>${escapeHTML(rec.idNumber)}</td>
+          <td>${escapeHTML(rec.phone)}</td>
+          <td><span class="badge">${Number(rec.membersCount)} أفراد</span></td>
+          <td>
+            ${escapeHTML(rec.location)}<br>
+            <small style="color:#64748b">${escapeHTML(rec.housingType)}</small>
+          </td>
+          <td>${escapeHTML(rec.notes || '-')}</td>
+          <td>
+            <button type="button" class="btn btn-danger-sm" onclick="deleteRecord('${escapeHTML(rec.id)}')">حذف</button>
+          </td>
+        `;
+        recordsBody.appendChild(tr);
+      });
+    }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري الإرسال...';
+
+      const newRecord = {
+        id: String(Date.now()),
+        fullName: document.getElementById('fullName').value.trim(),
+        idNumber: document.getElementById('idNumber').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        membersCount: Number(document.getElementById('membersCount').value) || 1,
+        housingType: document.getElementById('housingType').value,
+        location: document.getElementById('location').value.trim(),
+        notes: document.getElementById('notes').value.trim(),
+        createdAt: new Date().toLocaleString('ar-EG')
+      };
+
+      try {
+        if (isCloudConfigured()) {
+          const saved = await cloudInsertRecord(newRecord);
+          records.unshift(saved);
+        } else {
+          const localList = getLocalRecords();
+          localList.unshift(newRecord);
+          saveLocalRecords(localList);
+          records = localList;
+        }
+
+        form.reset();
+        document.getElementById('membersCount').value = 1;
+        successBanner.style.display = 'block';
+        setTimeout(() => { successBanner.style.display = 'none'; }, 4000);
+        showToast('تم إرسال وحفظ البيانات بنجاح');
+        if (isAdmin) renderTable();
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء حفظ البيانات، حاول مرة أخرى');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'إرسال وحفظ البيانات';
+      }
+    });
+
+    window.deleteRecord = async function (id) {
+      if (!isAdmin) return;
+      try {
+        if (isCloudConfigured()) {
+          await cloudDeleteRecord(id);
+        } else {
+          const localList = getLocalRecords().filter(r => String(r.id) !== String(id));
+          saveLocalRecords(localList);
+        }
+        records = records.filter(r => String(r.id) !== String(id));
+        renderTable();
+        showToast('تم حذف السجل');
+      } catch (err) {
+        console.error(err);
+        showToast('تعذر حذف السجل');
+      }
+    };
+
+    refreshBtn.addEventListener('click', async function () {
+      refreshBtn.disabled = true;
+      await loadRecords(true);
+      refreshBtn.disabled = false;
+      showToast('تم تحديث الكشف');
+    });
+
+    searchInput.addEventListener('input', renderTable);
+
+    exportBtn.addEventListener('click', function () {
+      if (!isAdmin) return;
+      if (records.length === 0) {
+        showToast('لا توجد بيانات لتصديرها');
+        return;
+      }
+
+      const headers = ['الاسم الرباعي', 'رقم الهوية', 'رقم الجوال', 'عدد الأفراد', 'نوع السكن', 'مكان النزوح', 'ملاحظات', 'تاريخ الإدخال'];
+      const rows = records.map(r => [
+        r.fullName,
+        r.idNumber,
+        r.phone,
+        r.membersCount,
+        r.housingType,
+        r.location,
+        r.notes,
+        r.createdAt
+      ]);
+
+      const csvContent = '﻿' + [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('
+');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'كشف_النازحين.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل ملف CSV بنجاح');
+    });
+
+    updateSetupNotices();
+    loadRecords(false);
+    applyAdminUI();
+  </script>
+</body>
+</html>
