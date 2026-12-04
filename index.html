@@ -40,7 +40,6 @@
     .container {
       max-width: 740px;
       margin: 0 auto;
-      transition: max-width 0.25s ease;
     }
 
     .container.wide-mode {
@@ -85,7 +84,7 @@
       flex-wrap: wrap;
     }
 
-    .wide-mode .stats {
+    .container.wide-mode .stats {
       display: flex;
     }
 
@@ -477,7 +476,6 @@
       يتم الحفظ حالياً على هذا المتصفح فقط. عند إضافة رابط ومفتاح Supabase في الكود سيظهر الكشف الموحد من أي جهاز.
     </div>
 
-    <!-- تبويب 1: تسجيل أسرة -->
     <section id="sectionRegister" class="view-section active">
       <div class="card">
         <h2>بيانات رب الأسرة</h2>
@@ -532,7 +530,6 @@
       </div>
     </section>
 
-    <!-- تبويب 2: تحقق برقم الهوية -->
     <section id="sectionVerify" class="view-section">
       <div class="card">
         <h2>تأكيد حالة التسجيل برقم الهوية</h2>
@@ -547,7 +544,6 @@
       </div>
     </section>
 
-    <!-- تبويب 3: لوحة الإدارة -->
     <section id="sectionAdmin" class="view-section">
       <div id="adminLoginCard" class="card login-card">
         <h2>دخول الإدارة</h2>
@@ -670,515 +666,581 @@
   </div>
 
   <script>
-    var SUPABASE_URL = 'YOUR_SUPABASE_URL';
-    var SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
-    var SUPABASE_TABLE = 'displaced_records';
+    (function () {
+      var SUPABASE_URL = 'YOUR_SUPABASE_URL';
+      var SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+      var SUPABASE_TABLE = 'displaced_records';
 
-    var DEFAULT_PASS = 'admin';
-    var PASS_KEY = 'admin_password_v1';
-    var DATA_KEY = 'displaced_records_v1';
-    var AUTH_KEY = 'nazihin_admin_auth_v1';
+      var DEFAULT_PASS = 'admin';
+      var PASS_KEY = 'admin_password_v1';
+      var DATA_KEY = 'displaced_records_v1';
+      var AUTH_KEY = 'nazihin_admin_auth_v1';
 
-    var activeTab = 'register';
-    var recordsList = [];
-    var isAuthenticated = false;
-    try {
-      isAuthenticated = sessionStorage.getItem(AUTH_KEY) === '1';
-    } catch (e) {
-      isAuthenticated = false;
-    }
+      var activeTab = 'register';
+      var recordsList = [];
+      var memoryFallbackData = [];
+      var memoryPass = DEFAULT_PASS;
+      var isAuthenticated = false;
 
-    function isCloudReady() {
-      return (
-        typeof SUPABASE_URL === 'string' &&
-        typeof SUPABASE_ANON_KEY === 'string' &&
-        SUPABASE_URL.trim().indexOf('https://') === 0 &&
-        SUPABASE_URL.indexOf('YOUR_SUPABASE_URL') === -1 &&
-        SUPABASE_ANON_KEY.trim().length > 20 &&
-        SUPABASE_ANON_KEY.indexOf('YOUR_SUPABASE_ANON_KEY') === -1
-      );
-    }
-
-    function getPass() {
       try {
-        return localStorage.getItem(PASS_KEY) || DEFAULT_PASS;
+        isAuthenticated = window.sessionStorage && window.sessionStorage.getItem(AUTH_KEY) === '1';
       } catch (e) {
-        return DEFAULT_PASS;
+        isAuthenticated = false;
       }
-    }
 
-    function savePass(val) {
-      try {
-        localStorage.setItem(PASS_KEY, val);
-      } catch (e) {}
-    }
-
-    function getLocalData() {
-      try {
-        var raw = localStorage.getItem(DATA_KEY);
-        var arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveLocalData(arr) {
-      try {
-        localStorage.setItem(DATA_KEY, JSON.stringify(arr));
-      } catch (e) {}
-    }
-
-    function escapeHTML(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showMsg(elId, text, type) {
-      var el = document.getElementById(elId);
-      if (!el) return;
-      el.textContent = text;
-      el.className = 'feedback-msg ' + (type || 'success');
-      el.style.display = 'block';
-    }
-
-    function hideMsg(elId) {
-      var el = document.getElementById(elId);
-      if (el) {
-        el.style.display = 'none';
-        el.textContent = '';
-      }
-    }
-
-    function normalizeRow(row) {
-      return {
-        id: String(row.id != null ? row.id : Date.now()),
-        fullName: row.full_name != null ? row.full_name : (row.fullName || ''),
-        idNumber: row.id_number != null ? row.id_number : (row.idNumber || ''),
-        phone: row.phone || '',
-        membersCount: Number(row.members_count != null ? row.members_count : (row.membersCount || 1)),
-        housingType: row.housing_type != null ? row.housing_type : (row.housingType || ''),
-        location: row.location || '',
-        notes: row.notes || '',
-        createdAt: row.created_at != null ? row.created_at : (row.createdAt || '')
-      };
-    }
-
-    function fetchCloud() {
-      var base = SUPABASE_URL.trim().replace(/\/+$/, '');
-      var url = base + '/rest/v1/' + SUPABASE_TABLE + '?select=*&order=id.desc';
-      return fetch(url, {
-        headers: {
-          'apikey': SUPABASE_ANON_KEY.trim(),
-          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY.trim()
-        }
-      }).then(function (res) {
-        if (!res.ok) throw new Error('fetch error');
-        return res.json();
-      }).then(function (rows) {
-        return Array.isArray(rows) ? rows.map(normalizeRow) : [];
-      });
-    }
-
-    function findCloudById(idNum) {
-      var base = SUPABASE_URL.trim().replace(/\/+$/, '');
-      var url = base + '/rest/v1/' + SUPABASE_TABLE + '?id_number=eq.' + encodeURIComponent(idNum) + '&select=*&order=id.desc';
-      return fetch(url, {
-        headers: {
-          'apikey': SUPABASE_ANON_KEY.trim(),
-          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY.trim()
-        }
-      }).then(function (res) {
-        if (!res.ok) throw new Error('lookup error');
-        return res.json();
-      }).then(function (rows) {
-        return Array.isArray(rows) ? rows.map(normalizeRow) : [];
-      });
-    }
-
-    function insertCloud(rec) {
-      var base = SUPABASE_URL.trim().replace(/\/+$/, '');
-      var url = base + '/rest/v1/' + SUPABASE_TABLE;
-      return fetch(url, {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_ANON_KEY.trim(),
-          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY.trim(),
-          'Content-Type': 'application/json',
-          'Prefer': 'return=representation'
-        },
-        body: JSON.stringify({
-          full_name: rec.fullName,
-          id_number: rec.idNumber,
-          phone: rec.phone,
-          members_count: rec.membersCount,
-          housing_type: rec.housingType,
-          location: rec.location,
-          notes: rec.notes
-        })
-      }).then(function (res) {
-        if (!res.ok) throw new Error('insert error');
-        return res.json();
-      }).then(function (out) {
-        return Array.isArray(out) && out[0] ? normalizeRow(out[0]) : rec;
-      });
-    }
-
-    function deleteCloud(id) {
-      var base = SUPABASE_URL.trim().replace(/\/+$/, '');
-      var url = base + '/rest/v1/' + SUPABASE_TABLE + '?id=eq.' + encodeURIComponent(id);
-      return fetch(url, {
-        method: 'DELETE',
-        headers: {
-          'apikey': SUPABASE_ANON_KEY.trim(),
-          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY.trim()
-        }
-      });
-    }
-
-    function updateStats(arr) {
-      var famEl = document.getElementById('totalFamilies');
-      var memEl = document.getElementById('totalMembers');
-      if (famEl) famEl.textContent = String(arr.length);
-      var total = 0;
-      for (var i = 0; i < arr.length; i++) {
-        total += Number(arr[i].membersCount || 0);
-      }
-      if (memEl) memEl.textContent = String(total);
-    }
-
-    function appRenderTable() {
-      var qEl = document.getElementById('searchInput');
-      var q = qEl ? qEl.value.trim().toLowerCase() : '';
-      var filtered = recordsList.filter(function (r) {
+      function isCloudReady() {
         return (
-          String(r.fullName).toLowerCase().indexOf(q) !== -1 ||
-          String(r.idNumber).toLowerCase().indexOf(q) !== -1 ||
-          String(r.phone).toLowerCase().indexOf(q) !== -1 ||
-          String(r.location).toLowerCase().indexOf(q) !== -1 ||
-          String(r.housingType).toLowerCase().indexOf(q) !== -1
+          typeof SUPABASE_URL === 'string' &&
+          typeof SUPABASE_ANON_KEY === 'string' &&
+          SUPABASE_URL.trim().indexOf('https://') === 0 &&
+          SUPABASE_URL.indexOf('YOUR_SUPABASE_URL') === -1 &&
+          SUPABASE_ANON_KEY.trim().length > 20 &&
+          SUPABASE_ANON_KEY.indexOf('YOUR_SUPABASE_ANON_KEY') === -1
         );
-      });
-
-      updateStats(recordsList);
-      var tbody = document.getElementById('recordsBody');
-      var emptyEl = document.getElementById('emptyState');
-      if (!tbody) return;
-      tbody.innerHTML = '';
-
-      if (filtered.length === 0) {
-        if (emptyEl) emptyEl.style.display = 'block';
-        return;
       }
-      if (emptyEl) emptyEl.style.display = 'none';
 
-      for (var i = 0; i < filtered.length; i++) {
-        var r = filtered[i];
-        var tr = document.createElement('tr');
-        tr.innerHTML =
-          '<td>' + (i + 1) + '</td>' +
-          '<td><strong>' + escapeHTML(r.fullName) + '</strong></td>' +
-          '<td>' + escapeHTML(r.idNumber) + '</td>' +
-          '<td>' + escapeHTML(r.phone) + '</td>' +
-          '<td><span class="badge">' + Number(r.membersCount) + ' أفراد</span></td>' +
-          '<td>' + escapeHTML(r.location) + '<br><small style="color:#64748b">' + escapeHTML(r.housingType) + '</small></td>' +
-          '<td>' + escapeHTML(r.notes || '-') + '</td>' +
-          '<td><button type="button" class="btn btn-danger-sm" data-del-id="' + escapeHTML(r.id) + '">حذف</button></td>';
-        tbody.appendChild(tr);
+      function getPass() {
+        try {
+          if (window.localStorage) {
+            return window.localStorage.getItem(PASS_KEY) || memoryPass;
+          }
+        } catch (e) {}
+        return memoryPass;
       }
-    }
 
-    function syncAllUI() {
-      var root = document.getElementById('appRoot');
-      var notice = document.getElementById('setupNotice');
-      if (notice) notice.style.display = isCloudReady() ? 'none' : 'block';
+      function savePass(val) {
+        memoryPass = val;
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(PASS_KEY, val);
+          }
+        } catch (e) {}
+      }
 
-      document.getElementById('sectionRegister').classList.toggle('active', activeTab === 'register');
-      document.getElementById('sectionVerify').classList.toggle('active', activeTab === 'verify');
-      document.getElementById('sectionAdmin').classList.toggle('active', activeTab === 'admin');
+      function getLocalData() {
+        try {
+          if (window.localStorage) {
+            var raw = window.localStorage.getItem(DATA_KEY);
+            if (raw) {
+              var arr = JSON.parse(raw);
+              if (Array.isArray(arr)) {
+                memoryFallbackData = arr;
+                return arr.slice();
+              }
+            }
+          }
+        } catch (e) {}
+        return memoryFallbackData.slice();
+      }
 
-      document.getElementById('tabRegister').classList.toggle('active', activeTab === 'register');
-      document.getElementById('tabVerify').classList.toggle('active', activeTab === 'verify');
-      document.getElementById('tabAdmin').classList.toggle('active', activeTab === 'admin');
+      function saveLocalData(arr) {
+        memoryFallbackData = Array.isArray(arr) ? arr.slice() : [];
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(DATA_KEY, JSON.stringify(memoryFallbackData));
+          }
+        } catch (e) {}
+      }
 
-      var showWide = activeTab === 'admin' && isAuthenticated;
-      if (root) root.classList.toggle('wide-mode', showWide);
+      function escapeHTML(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
 
-      var logoutBtn = document.getElementById('logoutBtn');
-      if (logoutBtn) logoutBtn.style.display = isAuthenticated ? 'inline-flex' : 'none';
+      function normalizeDigits(str) {
+        return String(str == null ? '' : str)
+          .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); })
+          .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 1776); })
+          .replace(/\s+/g, '')
+          .trim();
+      }
 
-      if (activeTab === 'admin') {
-        document.getElementById('adminLoginCard').style.display = isAuthenticated ? 'none' : 'block';
-        document.getElementById('adminDashboardCard').style.display = isAuthenticated ? 'block' : 'none';
-        if (isAuthenticated) {
-          recordsList = getLocalData();
-          appRenderTable();
-          if (isCloudReady()) {
-            fetchCloud().then(function (rows) {
-              recordsList = rows;
-              appRenderTable();
-            }).catch(function () {});
+      function showMsg(elId, text, type) {
+        var el = document.getElementById(elId);
+        if (!el) return;
+        el.textContent = text;
+        el.className = 'feedback-msg ' + (type || 'success');
+        el.style.display = 'block';
+      }
+
+      function hideMsg(elId) {
+        var el = document.getElementById(elId);
+        if (el) {
+          el.style.display = 'none';
+          el.textContent = '';
+        }
+      }
+
+      function normalizeRow(row) {
+        return {
+          id: String(row.id != null ? row.id : Date.now()),
+          fullName: row.full_name != null ? row.full_name : (row.fullName || ''),
+          idNumber: row.id_number != null ? row.id_number : (row.idNumber || ''),
+          phone: row.phone || '',
+          membersCount: Number(row.members_count != null ? row.members_count : (row.membersCount || 1)),
+          housingType: row.housing_type != null ? row.housing_type : (row.housingType || ''),
+          location: row.location || '',
+          notes: row.notes || '',
+          createdAt: row.created_at != null ? row.created_at : (row.createdAt || '')
+        };
+      }
+
+      function fetchCloud() {
+        var base = SUPABASE_URL.trim().replace(/\/+$/, '');
+        var url = base + '/rest/v1/' + SUPABASE_TABLE + '?select=*&order=id.desc';
+        return fetch(url, {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY.trim(),
+            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY.trim()
+          }
+        }).then(function (res) {
+          if (!res.ok) throw new Error('fetch error');
+          return res.json();
+        }).then(function (rows) {
+          return Array.isArray(rows) ? rows.map(normalizeRow) : [];
+        });
+      }
+
+      function findCloudById(idNum) {
+        var base = SUPABASE_URL.trim().replace(/\/+$/, '');
+        var url = base + '/rest/v1/' + SUPABASE_TABLE + '?id_number=eq.' + encodeURIComponent(idNum) + '&select=*&order=id.desc';
+        return fetch(url, {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY.trim(),
+            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY.trim()
+          }
+        }).then(function (res) {
+          if (!res.ok) throw new Error('lookup error');
+          return res.json();
+        }).then(function (rows) {
+          return Array.isArray(rows) ? rows.map(normalizeRow) : [];
+        });
+      }
+
+      function insertCloud(rec) {
+        var base = SUPABASE_URL.trim().replace(/\/+$/, '');
+        var url = base + '/rest/v1/' + SUPABASE_TABLE;
+        return fetch(url, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY.trim(),
+            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY.trim(),
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify({
+            full_name: rec.fullName,
+            id_number: rec.idNumber,
+            phone: rec.phone,
+            members_count: rec.membersCount,
+            housing_type: rec.housingType,
+            location: rec.location,
+            notes: rec.notes
+          })
+        }).then(function (res) {
+          if (!res.ok) throw new Error('insert error');
+          return res.json();
+        }).then(function (out) {
+          return Array.isArray(out) && out[0] ? normalizeRow(out[0]) : rec;
+        });
+      }
+
+      function deleteCloud(id) {
+        var base = SUPABASE_URL.trim().replace(/\/+$/, '');
+        var url = base + '/rest/v1/' + SUPABASE_TABLE + '?id=eq.' + encodeURIComponent(id);
+        return fetch(url, {
+          method: 'DELETE',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY.trim(),
+            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY.trim()
+          }
+        });
+      }
+
+      function updateStats(arr) {
+        var famEl = document.getElementById('totalFamilies');
+        var memEl = document.getElementById('totalMembers');
+        if (famEl) famEl.textContent = String(arr.length);
+        var total = 0;
+        for (var i = 0; i < arr.length; i++) {
+          total += Number(arr[i].membersCount || 0);
+        }
+        if (memEl) memEl.textContent = String(total);
+      }
+
+      function appRenderTable() {
+        var qEl = document.getElementById('searchInput');
+        var q = qEl ? qEl.value.trim().toLowerCase() : '';
+        var filtered = recordsList.filter(function (r) {
+          return (
+            String(r.fullName).toLowerCase().indexOf(q) !== -1 ||
+            String(r.idNumber).toLowerCase().indexOf(q) !== -1 ||
+            String(r.phone).toLowerCase().indexOf(q) !== -1 ||
+            String(r.location).toLowerCase().indexOf(q) !== -1 ||
+            String(r.housingType).toLowerCase().indexOf(q) !== -1
+          );
+        });
+
+        updateStats(recordsList);
+        var tbody = document.getElementById('recordsBody');
+        var emptyEl = document.getElementById('emptyState');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        if (filtered.length === 0) {
+          if (emptyEl) emptyEl.style.display = 'block';
+          return;
+        }
+        if (emptyEl) emptyEl.style.display = 'none';
+
+        for (var i = 0; i < filtered.length; i++) {
+          var r = filtered[i];
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + (i + 1) + '</td>' +
+            '<td><strong>' + escapeHTML(r.fullName) + '</strong></td>' +
+            '<td>' + escapeHTML(r.idNumber) + '</td>' +
+            '<td>' + escapeHTML(r.phone) + '</td>' +
+            '<td><span class="badge">' + Number(r.membersCount) + ' أفراد</span></td>' +
+            '<td>' + escapeHTML(r.location) + '<br><small style="color:#64748b">' + escapeHTML(r.housingType) + '</small></td>' +
+            '<td>' + escapeHTML(r.notes || '-') + '</td>' +
+            '<td><button type="button" class="btn btn-danger-sm" data-del-id="' + escapeHTML(r.id) + '">حذف</button></td>';
+          tbody.appendChild(tr);
+        }
+      }
+
+      function syncAllUI() {
+        var root = document.getElementById('appRoot');
+        var notice = document.getElementById('setupNotice');
+        if (notice) notice.style.display = isCloudReady() ? 'none' : 'block';
+
+        var secReg = document.getElementById('sectionRegister');
+        var secVer = document.getElementById('sectionVerify');
+        var secAdm = document.getElementById('sectionAdmin');
+        if (secReg) secReg.classList.toggle('active', activeTab === 'register');
+        if (secVer) secVer.classList.toggle('active', activeTab === 'verify');
+        if (secAdm) secAdm.classList.toggle('active', activeTab === 'admin');
+
+        var tabReg = document.getElementById('tabRegister');
+        var tabVer = document.getElementById('tabVerify');
+        var tabAdm = document.getElementById('tabAdmin');
+        if (tabReg) tabReg.classList.toggle('active', activeTab === 'register');
+        if (tabVer) tabVer.classList.toggle('active', activeTab === 'verify');
+        if (tabAdm) tabAdm.classList.toggle('active', activeTab === 'admin');
+
+        var showWide = activeTab === 'admin' && isAuthenticated;
+        if (root) root.classList.toggle('wide-mode', showWide);
+
+        var logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) logoutBtn.style.display = isAuthenticated ? 'inline-flex' : 'none';
+
+        var loginCard = document.getElementById('adminLoginCard');
+        var dashCard = document.getElementById('adminDashboardCard');
+        if (activeTab === 'admin') {
+          if (loginCard) loginCard.style.display = isAuthenticated ? 'none' : 'block';
+          if (dashCard) dashCard.style.display = isAuthenticated ? 'block' : 'none';
+          if (isAuthenticated) {
+            recordsList = getLocalData();
+            appRenderTable();
+            if (isCloudReady()) {
+              fetchCloud().then(function (rows) {
+                recordsList = rows;
+                appRenderTable();
+              }).catch(function () {});
+            }
           }
         }
       }
-    }
 
-    function switchTab(tabName) {
-      activeTab = tabName;
-      syncAllUI();
-    }
-
-    function appLogin() {
-      var inp = document.getElementById('adminPassInput');
-      var val = inp ? inp.value.trim() : '';
-      if (val === getPass()) {
-        isAuthenticated = true;
-        try { sessionStorage.setItem(AUTH_KEY, '1'); } catch (e) {}
-        if (inp) inp.value = '';
-        hideMsg('loginMsg');
+      function switchTab(tabName) {
+        activeTab = tabName;
         syncAllUI();
-      } else {
-        showMsg('loginMsg', 'كلمة المرور غير صحيحة (الافتراضية: admin)', 'error');
       }
-    }
 
-    function appLogout() {
-      isAuthenticated = false;
-      try { sessionStorage.removeItem(AUTH_KEY); } catch (e) {}
-      syncAllUI();
-    }
-
-    function appToggleBox(boxId, forceState) {
-      var box = document.getElementById(boxId);
-      if (!box) return;
-      var otherId = boxId === 'addRecordBox' ? 'changePassBox' : 'addRecordBox';
-      var other = document.getElementById(otherId);
-      if (other) other.classList.remove('open');
-
-      if (typeof forceState === 'boolean') {
-        box.classList.toggle('open', forceState);
-      } else {
-        box.classList.toggle('open');
-      }
-    }
-
-    function addRecordToStore(rec, msgTargetId, msgText) {
-      var localArr = getLocalData();
-      localArr.unshift(rec);
-      saveLocalData(localArr);
-      recordsList = localArr;
-      if (isAuthenticated) appRenderTable();
-      if (msgTargetId) showMsg(msgTargetId, msgText, 'success');
-
-      if (isCloudReady()) {
-        insertCloud(rec).then(function (saved) {
-          recordsList[0] = saved;
-          if (isAuthenticated) appRenderTable();
-        }).catch(function () {});
-      }
-    }
-
-    function appHandleRegister(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      var btn = document.getElementById('regSubmitBtn');
-      if (btn) btn.disabled = true;
-
-      var rec = {
-        id: String(Date.now()),
-        fullName: document.getElementById('regFullName').value.trim(),
-        idNumber: document.getElementById('regIdNumber').value.trim(),
-        phone: document.getElementById('regPhone').value.trim(),
-        membersCount: Number(document.getElementById('regMembersCount').value) || 1,
-        housingType: document.getElementById('regHousingType').value,
-        location: document.getElementById('regLocation').value.trim(),
-        notes: document.getElementById('regNotes').value.trim(),
-        createdAt: new Date().toLocaleString('ar-EG')
-      };
-
-      addRecordToStore(rec, 'regMsg', 'تم تسجيل بياناتك بنجاح. شكراً لك.');
-      document.getElementById('registerForm').reset();
-      document.getElementById('regMembersCount').value = '1';
-      if (btn) btn.disabled = false;
-      return false;
-    }
-
-    function appSaveManual(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      var rec = {
-        id: String(Date.now()),
-        fullName: document.getElementById('mFullName').value.trim(),
-        idNumber: document.getElementById('mIdNumber').value.trim(),
-        phone: document.getElementById('mPhone').value.trim(),
-        membersCount: Number(document.getElementById('mMembersCount').value) || 1,
-        housingType: document.getElementById('mHousingType').value,
-        location: document.getElementById('mLocation').value.trim(),
-        notes: document.getElementById('mNotes').value.trim(),
-        createdAt: new Date().toLocaleString('ar-EG')
-      };
-
-      addRecordToStore(rec, 'dashMsg', 'تم حفظ السجل بنجاح.');
-      document.getElementById('manualAddForm').reset();
-      document.getElementById('mMembersCount').value = '1';
-      appToggleBox('addRecordBox', false);
-      return false;
-    }
-
-    function renderVerifyCard(item) {
-      return (
-        '<div class="verify-row"><span>حالة التسجيل:</span><span class="status-pill">تم التأكيد</span></div>' +
-        '<div class="verify-row"><span>الاسم:</span><strong>' + escapeHTML(item.fullName) + '</strong></div>' +
-        '<div class="verify-row"><span>رقم الهوية:</span><span>' + escapeHTML(item.idNumber) + '</span></div>' +
-        '<div class="verify-row"><span>عدد الأفراد:</span><span>' + Number(item.membersCount) + ' أفراد</span></div>' +
-        '<div class="verify-row"><span>المنطقة والسكن:</span><span>' + escapeHTML(item.location) + ' (' + escapeHTML(item.housingType || '-') + ')</span></div>'
-      );
-    }
-
-    function appVerifyId() {
-      var inp = document.getElementById('verifyIdInput');
-      var btn = document.getElementById('verifyBtn');
-      var resBox = document.getElementById('verifyResultBox');
-      var target = inp ? inp.value.trim() : '';
-
-      if (!target) {
-        if (resBox) {
-          resBox.style.display = 'block';
-          resBox.className = 'verify-result not-found';
-          resBox.innerHTML = '<strong>يرجى إدخال رقم الهوية أولاً.</strong>';
+      function appLogin() {
+        var inp = document.getElementById('adminPassInput');
+        var val = inp ? inp.value.trim() : '';
+        if (val === getPass()) {
+          isAuthenticated = true;
+          try {
+            if (window.sessionStorage) window.sessionStorage.setItem(AUTH_KEY, '1');
+          } catch (e) {}
+          if (inp) inp.value = '';
+          hideMsg('loginMsg');
+          syncAllUI();
+        } else {
+          showMsg('loginMsg', 'كلمة المرور غير صحيحة (الافتراضية: admin)', 'error');
         }
-        return;
       }
 
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'جاري البحث...';
+      function appLogout() {
+        isAuthenticated = false;
+        try {
+          if (window.sessionStorage) window.sessionStorage.removeItem(AUTH_KEY);
+        } catch (e) {}
+        syncAllUI();
       }
 
-      var localMatch = getLocalData().filter(function (r) {
-        return String(r.idNumber).trim() === target;
-      });
+      function appToggleBox(boxId, forceState) {
+        var box = document.getElementById(boxId);
+        if (!box) return;
+        var otherId = boxId === 'addRecordBox' ? 'changePassBox' : 'addRecordBox';
+        var other = document.getElementById(otherId);
+        if (other) other.classList.remove('open');
 
-      function done(matches) {
-        if (resBox) {
-          resBox.style.display = 'block';
-          if (matches && matches.length > 0) {
-            resBox.className = 'verify-result found';
-            resBox.innerHTML = renderVerifyCard(matches[0]);
-          } else {
+        if (typeof forceState === 'boolean') {
+          box.classList.toggle('open', forceState);
+        } else {
+          box.classList.toggle('open');
+        }
+      }
+
+      function addRecordToStore(rec, msgTargetId, msgText) {
+        var localArr = getLocalData();
+        localArr.unshift(rec);
+        saveLocalData(localArr);
+        recordsList = localArr;
+        if (isAuthenticated) appRenderTable();
+        if (msgTargetId) showMsg(msgTargetId, msgText, 'success');
+
+        if (isCloudReady()) {
+          insertCloud(rec).then(function (saved) {
+            recordsList[0] = saved;
+            if (isAuthenticated) appRenderTable();
+          }).catch(function () {});
+        }
+      }
+
+      function appHandleRegister(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var btn = document.getElementById('regSubmitBtn');
+        if (btn) btn.disabled = true;
+
+        var rec = {
+          id: String(Date.now()),
+          fullName: document.getElementById('regFullName').value.trim(),
+          idNumber: normalizeDigits(document.getElementById('regIdNumber').value),
+          phone: normalizeDigits(document.getElementById('regPhone').value),
+          membersCount: Number(document.getElementById('regMembersCount').value) || 1,
+          housingType: document.getElementById('regHousingType').value,
+          location: document.getElementById('regLocation').value.trim(),
+          notes: document.getElementById('regNotes').value.trim(),
+          createdAt: new Date().toLocaleString('ar-EG')
+        };
+
+        addRecordToStore(rec, 'regMsg', 'تم تسجيل بياناتك بنجاح. شكراً لك.');
+        document.getElementById('registerForm').reset();
+        document.getElementById('regMembersCount').value = '1';
+        if (btn) btn.disabled = false;
+        return false;
+      }
+
+      function appSaveManual(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var rec = {
+          id: String(Date.now()),
+          fullName: document.getElementById('mFullName').value.trim(),
+          idNumber: normalizeDigits(document.getElementById('mIdNumber').value),
+          phone: normalizeDigits(document.getElementById('mPhone').value),
+          membersCount: Number(document.getElementById('mMembersCount').value) || 1,
+          housingType: document.getElementById('mHousingType').value,
+          location: document.getElementById('mLocation').value.trim(),
+          notes: document.getElementById('mNotes').value.trim(),
+          createdAt: new Date().toLocaleString('ar-EG')
+        };
+
+        addRecordToStore(rec, 'dashMsg', 'تم حفظ السجل بنجاح.');
+        document.getElementById('manualAddForm').reset();
+        document.getElementById('mMembersCount').value = '1';
+        appToggleBox('addRecordBox', false);
+        return false;
+      }
+
+      function renderVerifyCard(item) {
+        return (
+          '<div class="verify-row"><span>حالة التسجيل:</span><span class="status-pill">تم التأكيد</span></div>' +
+          '<div class="verify-row"><span>الاسم:</span><strong>' + escapeHTML(item.fullName) + '</strong></div>' +
+          '<div class="verify-row"><span>رقم الهوية:</span><span>' + escapeHTML(item.idNumber) + '</span></div>' +
+          '<div class="verify-row"><span>عدد الأفراد:</span><span>' + Number(item.membersCount) + ' أفراد</span></div>' +
+          '<div class="verify-row"><span>المنطقة والسكن:</span><span>' + escapeHTML(item.location) + ' (' + escapeHTML(item.housingType || '-') + ')</span></div>'
+        );
+      }
+
+      function appVerifyId() {
+        var inp = document.getElementById('verifyIdInput');
+        var btn = document.getElementById('verifyBtn');
+        var resBox = document.getElementById('verifyResultBox');
+        var target = inp ? normalizeDigits(inp.value) : '';
+
+        if (!target) {
+          if (resBox) {
+            resBox.style.display = 'block';
             resBox.className = 'verify-result not-found';
-            resBox.innerHTML = '<strong>لم يتم العثور على تسجيل بهذا الرقم</strong><p style="margin-top:4px;font-size:0.85rem;">تأكد من كتابة رقم الهوية بشكل صحيح أو قم بتعبئة نموذج التسجيل.</p>';
+            resBox.innerHTML = '<strong>يرجى إدخال رقم الهوية أولاً.</strong>';
+          }
+          return;
+        }
+
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'جاري البحث...';
+        }
+
+        var localMatch = getLocalData().filter(function (r) {
+          return normalizeDigits(r.idNumber) === target;
+        });
+
+        function done(matches) {
+          if (resBox) {
+            resBox.style.display = 'block';
+            if (matches && matches.length > 0) {
+              resBox.className = 'verify-result found';
+              resBox.innerHTML = renderVerifyCard(matches[0]);
+            } else {
+              resBox.className = 'verify-result not-found';
+              resBox.innerHTML = '<strong>لم يتم العثور على تسجيل بهذا الرقم</strong><p style="margin-top:4px;font-size:0.85rem;">تأكد من كتابة رقم الهوية بشكل صحيح أو قم بتعبئة نموذج التسجيل.</p>';
+            }
+          }
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'تحقق الآن';
           }
         }
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = 'تحقق الآن';
+
+        if (isCloudReady()) {
+          findCloudById(target).then(function (cloudMatches) {
+            done(cloudMatches.length > 0 ? cloudMatches : localMatch);
+          }).catch(function () {
+            done(localMatch);
+          });
+        } else {
+          done(localMatch);
         }
       }
 
-      if (isCloudReady()) {
-        findCloudById(target).then(function (cloudMatches) {
-          done(cloudMatches.length > 0 ? cloudMatches : localMatch);
-        }).catch(function () {
-          done(localMatch);
-        });
-      } else {
-        done(localMatch);
+      function appTableClick(e) {
+        if (!isAuthenticated || !e || !e.target) return;
+        var btn = e.target.closest ? e.target.closest('[data-del-id]') : null;
+        if (!btn) return;
+        var id = btn.getAttribute('data-del-id');
+        var localArr = getLocalData().filter(function (r) { return String(r.id) !== String(id); });
+        saveLocalData(localArr);
+        recordsList = recordsList.filter(function (r) { return String(r.id) !== String(id); });
+        appRenderTable();
+        showMsg('dashMsg', 'تم حذف السجل.', 'success');
+        if (isCloudReady()) {
+          deleteCloud(id).catch(function () {});
+        }
       }
-    }
 
-    function appTableClick(e) {
-      if (!isAuthenticated || !e || !e.target) return;
-      var btn = e.target.closest ? e.target.closest('[data-del-id]') : null;
-      if (!btn) return;
-      var id = btn.getAttribute('data-del-id');
-      var localArr = getLocalData().filter(function (r) { return String(r.id) !== String(id); });
-      saveLocalData(localArr);
-      recordsList = recordsList.filter(function (r) { return String(r.id) !== String(id); });
-      appRenderTable();
-      showMsg('dashMsg', 'تم حذف السجل.', 'success');
-      if (isCloudReady()) {
-        deleteCloud(id).catch(function () {});
-      }
-    }
-
-    function appRefresh() {
-      var btn = document.getElementById('refreshBtn');
-      if (btn) btn.disabled = true;
-      if (isCloudReady()) {
-        fetchCloud().then(function (rows) {
-          recordsList = rows;
-          appRenderTable();
-          showMsg('dashMsg', 'تم تحديث الكشف من السحابة.', 'success');
-          if (btn) btn.disabled = false;
-        }).catch(function () {
+      function appRefresh() {
+        var btn = document.getElementById('refreshBtn');
+        if (btn) btn.disabled = true;
+        if (isCloudReady()) {
+          fetchCloud().then(function (rows) {
+            recordsList = rows;
+            appRenderTable();
+            showMsg('dashMsg', 'تم تحديث الكشف من السحابة.', 'success');
+            if (btn) btn.disabled = false;
+          }).catch(function () {
+            recordsList = getLocalData();
+            appRenderTable();
+            showMsg('dashMsg', 'تعذر الاتصال بالسحابة؛ تم عرض البيانات المحلية.', 'error');
+            if (btn) btn.disabled = false;
+          });
+        } else {
           recordsList = getLocalData();
           appRenderTable();
-          showMsg('dashMsg', 'تعذر الاتصال بالسحابة؛ تم عرض البيانات المحلية.', 'error');
+          showMsg('dashMsg', 'تم تحديث البيانات المحلية.', 'success');
           if (btn) btn.disabled = false;
-        });
-      } else {
-        recordsList = getLocalData();
-        appRenderTable();
-        showMsg('dashMsg', 'تم تحديث البيانات المحلية.', 'success');
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    function appSavePassword() {
-      var curVal = document.getElementById('curPass').value.trim();
-      var newVal = document.getElementById('newPass').value.trim();
-      var confVal = document.getElementById('confPass').value.trim();
-
-      if (curVal !== getPass()) {
-        showMsg('dashMsg', 'كلمة المرور الحالية غير صحيحة.', 'error');
-        return;
-      }
-      if (newVal.length < 4) {
-        showMsg('dashMsg', 'كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل.', 'error');
-        return;
-      }
-      if (newVal !== confVal) {
-        showMsg('dashMsg', 'تأكيد كلمة المرور غير متطابق.', 'error');
-        return;
+        }
       }
 
-      savePass(newVal);
-      document.getElementById('curPass').value = '';
-      document.getElementById('newPass').value = '';
-      document.getElementById('confPass').value = '';
-      appToggleBox('changePassBox', false);
-      showMsg('dashMsg', 'تم تغيير كلمة المرور بنجاح.', 'success');
-    }
+      function appSavePassword() {
+        var curVal = document.getElementById('curPass').value.trim();
+        var newVal = document.getElementById('newPass').value.trim();
+        var confVal = document.getElementById('confPass').value.trim();
 
-    function appExportCSV() {
-      if (!recordsList || recordsList.length === 0) {
-        showMsg('dashMsg', 'لا توجد بيانات لتصديرها.', 'error');
-        return;
+        if (curVal !== getPass()) {
+          showMsg('dashMsg', 'كلمة المرور الحالية غير صحيحة.', 'error');
+          return;
+        }
+        if (newVal.length < 4) {
+          showMsg('dashMsg', 'كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل.', 'error');
+          return;
+        }
+        if (newVal !== confVal) {
+          showMsg('dashMsg', 'تأكيد كلمة المرور غير متطابق.', 'error');
+          return;
+        }
+
+        savePass(newVal);
+        document.getElementById('curPass').value = '';
+        document.getElementById('newPass').value = '';
+        document.getElementById('confPass').value = '';
+        appToggleBox('changePassBox', false);
+        showMsg('dashMsg', 'تم تغيير كلمة المرور بنجاح.', 'success');
       }
-      var headers = ['الاسم الرباعي', 'رقم الهوية', 'رقم الجوال', 'عدد الأفراد', 'نوع السكن', 'مكان النزوح', 'ملاحظات', 'تاريخ الإدخال'];
-      var lines = [headers.join(',')];
-      for (var i = 0; i < recordsList.length; i++) {
-        var r = recordsList[i];
-        var row = [r.fullName, r.idNumber, r.phone, r.membersCount, r.housingType, r.location, r.notes, r.createdAt]
-          .map(function (cell) {
-            return '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"';
-          });
-        lines.push(row.join(','));
-      }
-      var blob = new Blob(['﻿' + lines.join('
+
+      function appExportCSV() {
+        if (!recordsList || recordsList.length === 0) {
+          showMsg('dashMsg', 'لا توجد بيانات لتصديرها.', 'error');
+          return;
+        }
+        var headers = ['الاسم الرباعي', 'رقم الهوية', 'رقم الجوال', 'عدد الأفراد', 'نوع السكن', 'مكان النزوح', 'ملاحظات', 'تاريخ الإدخال'];
+        var lines = [headers.join(',')];
+        for (var i = 0; i < recordsList.length; i++) {
+          var r = recordsList[i];
+          var row = [r.fullName, r.idNumber, r.phone, r.membersCount, r.housingType, r.location, r.notes, r.createdAt]
+            .map(function (cell) {
+              return '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"';
+            });
+          lines.push(row.join(','));
+        }
+        var blob = new Blob(['﻿' + lines.join('
 ')], { type: 'text/csv;charset=utf-8;' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'كشف_النازحين.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'كشف_النازحين.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
 
-    recordsList = getLocalData();
-    syncAllUI();
+      window.switchTab = switchTab;
+      window.appLogin = appLogin;
+      window.appLogout = appLogout;
+      window.appToggleBox = appToggleBox;
+      window.appHandleRegister = appHandleRegister;
+      window.appSaveManual = appSaveManual;
+      window.appVerifyId = appVerifyId;
+      window.appTableClick = appTableClick;
+      window.appRefresh = appRefresh;
+      window.appSavePassword = appSavePassword;
+      window.appExportCSV = appExportCSV;
+      window.appRenderTable = appRenderTable;
+
+      function bindEvents() {
+        var tReg = document.getElementById('tabRegister');
+        var tVer = document.getElementById('tabVerify');
+        var tAdm = document.getElementById('tabAdmin');
+        if (tReg) tReg.addEventListener('click', function () { switchTab('register'); });
+        if (tVer) tVer.addEventListener('click', function () { switchTab('verify'); });
+        if (tAdm) tAdm.addEventListener('click', function () { switchTab('admin'); });
+
+        recordsList = getLocalData();
+        syncAllUI();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindEvents);
+      } else {
+        bindEvents();
+      }
+    })();
   </script>
 </body>
 </html>
