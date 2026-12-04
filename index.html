@@ -117,6 +117,10 @@
       box-shadow: var(--shadow);
     }
 
+    .user-panel {
+      display: block;
+    }
+
     .admin-mode .user-panel {
       display: none;
     }
@@ -267,6 +271,41 @@
       padding: 6px 10px;
       font-size: 0.82rem;
       border-radius: 8px;
+    }
+
+    .inline-verify-box {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 2px dashed #e2e8f0;
+    }
+
+    .inline-verify-box h3 {
+      font-size: 1.05rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .inline-verify-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .inline-verify-bar input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .inline-verify-bar .btn-check {
+      background: var(--accent);
+      color: #fff;
+      padding: 11px 18px;
+      white-space: nowrap;
+    }
+
+    .inline-verify-bar .btn-check:hover:not(:disabled) {
+      background: #0369a1;
     }
 
     .toolbar {
@@ -475,7 +514,6 @@
             <small>إجمالي الأفراد</small>
           </div>
         </div>
-        <button type="button" id="verifyBtn" class="btn btn-header-action">تأكيد التسجيل</button>
         <button type="button" id="adminBtn" class="btn btn-header-action">دخول الإدارة</button>
       </div>
     </header>
@@ -534,6 +572,19 @@
 
         <button type="submit" id="submitBtn" class="btn btn-primary">إرسال وحفظ البيانات</button>
       </form>
+
+      <!-- قسم تأكيد التسجيل مباشرة على نفس الصفحة -->
+      <div class="inline-verify-box">
+        <h3>تأكيد حالة التسجيل برقم الهوية</h3>
+        <p style="font-size: 0.86rem; color: #64748b;">
+          أدخل رقم الهوية للتحقق مباشرة من وصول بياناتك وتأكيد تسجيل الأسرة.
+        </p>
+        <div class="inline-verify-bar">
+          <input type="text" id="verifyIdInput" placeholder="أدخل رقم الهوية (مثال: 901234567)" />
+          <button type="button" id="checkVerifyBtn" class="btn btn-check">تحقق الآن</button>
+        </div>
+        <div id="verifyResultBox" class="verify-result"></div>
+      </div>
     </section>
 
     <section class="card admin-panel">
@@ -573,22 +624,6 @@
         لا توجد بيانات مسجلة حتى الآن.
       </div>
     </section>
-  </div>
-
-  <!-- نافذة تأكيد التسجيل برقم الهوية -->
-  <div id="verifyModal" class="modal-backdrop">
-    <div class="modal">
-      <h3>تأكيد حالة التسجيل</h3>
-      <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 12px;">
-        أدخل رقم الهوية للتحقق من وصول بياناتك وتأكيد تسجيل الأسرة.
-      </p>
-      <input type="text" id="verifyIdInput" placeholder="أدخل رقم الهوية (مثال: 901234567)" />
-      <div class="modal-actions">
-        <button type="button" id="checkVerifyBtn" class="btn btn-primary" style="flex: 1;">تحقق الآن</button>
-        <button type="button" id="closeVerifyBtn" class="btn btn-secondary">إغلاق</button>
-      </div>
-      <div id="verifyResultBox" class="verify-result"></div>
-    </div>
   </div>
 
   <!-- نافذة كلمة المرور للأدمن -->
@@ -654,17 +689,14 @@
       }
 
       const appContainer = document.getElementById('appContainer');
-      const verifyBtn = document.getElementById('verifyBtn');
       const adminBtn = document.getElementById('adminBtn');
       const headerTitle = document.getElementById('headerTitle');
       const headerSubtitle = document.getElementById('headerSubtitle');
       const setupNoticeUser = document.getElementById('setupNoticeUser');
       const setupNoticeAdmin = document.getElementById('setupNoticeAdmin');
 
-      const verifyModal = document.getElementById('verifyModal');
       const verifyIdInput = document.getElementById('verifyIdInput');
       const checkVerifyBtn = document.getElementById('checkVerifyBtn');
-      const closeVerifyBtn = document.getElementById('closeVerifyBtn');
       const verifyResultBox = document.getElementById('verifyResultBox');
 
       const loginModal = document.getElementById('loginModal');
@@ -923,24 +955,7 @@
         }
       }
 
-      // زر تأكيد التسجيل (البحث برقم الهوية)
-      verifyBtn.addEventListener('click', function () {
-        verifyIdInput.value = '';
-        verifyResultBox.className = 'verify-result';
-        verifyResultBox.style.display = 'none';
-        verifyResultBox.innerHTML = '';
-        verifyModal.classList.add('open');
-        setTimeout(() => verifyIdInput.focus(), 50);
-      });
-
-      closeVerifyBtn.addEventListener('click', function () {
-        verifyModal.classList.remove('open');
-      });
-
-      verifyModal.addEventListener('click', function (e) {
-        if (e.target === verifyModal) verifyModal.classList.remove('open');
-      });
-
+      // التحقق المباشر على نفس الصفحة برقم الهوية
       async function handleVerifyLookup() {
         const targetId = verifyIdInput.value.trim();
         if (!targetId) {
@@ -989,7 +1004,7 @@
             verifyResultBox.className = 'verify-result not-found';
             verifyResultBox.innerHTML = `
               <strong>لم يتم العثور على تسجيل بهذا الرقم</strong>
-              <p style="margin-top: 4px; font-size: 0.85rem;">تأكد من كتابة رقم الهوية بشكل صحيح أو قم بتعبئة نموذج التسجيل.</p>
+              <p style="margin-top: 4px; font-size: 0.85rem;">تأكد من كتابة رقم الهوية بشكل صحيح أو قم بتعبئة نموذج التسجيل أعلاه.</p>
             `;
           }
         } catch (err) {
@@ -1241,26 +1256,6 @@
       }
       applyAdminUI();
     })();
-    
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>اختبار الأزرار</title>
-</head>
-<body style="font-family: sans-serif; padding: 30px;">
-  <button id="testVerify" type="button" style="padding: 12px 20px; font-size: 16px;">تأكيد التسجيل</button>
-  <button id="testAdmin" type="button" style="padding: 12px 20px; font-size: 16px;">دخول الإدارة</button>
-  <div id="msg" style="margin-top: 20px; font-size: 18px; font-weight: bold;"></div>
-
-  <script>
-    document.getElementById('testVerify').onclick = function () {
-      document.getElementById('msg').textContent = 'زر تأكيد التسجيل يعمل بنجاح!';
-    };
-    document.getElementById('testAdmin').onclick = function () {
-      document.getElementById('msg').textContent = 'زر دخول الإدارة يعمل بنجاح!';
-    };
   </script>
-
 </body>
 </html>
