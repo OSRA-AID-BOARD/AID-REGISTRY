@@ -1241,6 +1241,26 @@
       }
       applyAdminUI();
     })();
+    
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار الأزرار</title>
+</head>
+<body style="font-family: sans-serif; padding: 30px;">
+  <button id="testVerify" type="button" style="padding: 12px 20px; font-size: 16px;">تأكيد التسجيل</button>
+  <button id="testAdmin" type="button" style="padding: 12px 20px; font-size: 16px;">دخول الإدارة</button>
+  <div id="msg" style="margin-top: 20px; font-size: 18px; font-weight: bold;"></div>
+
+  <script>
+    document.getElementById('testVerify').onclick = function () {
+      document.getElementById('msg').textContent = 'زر تأكيد التسجيل يعمل بنجاح!';
+    };
+    document.getElementById('testAdmin').onclick = function () {
+      document.getElementById('msg').textContent = 'زر دخول الإدارة يعمل بنجاح!';
+    };
   </script>
+
 </body>
 </html>
