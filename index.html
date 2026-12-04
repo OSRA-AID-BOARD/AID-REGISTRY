@@ -19,7 +19,6 @@
       --border: #e2e8f0;
       --danger: #dc2626;
       --success: #15803d;
-      --warn: #b45309;
       --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
       --radius: 14px;
     }
@@ -51,25 +50,25 @@
     header {
       background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
       color: #fff;
-      padding: 26px 24px;
+      padding: 24px 22px;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
     }
 
     header h1 {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 800;
       margin-bottom: 4px;
     }
 
     header p {
-      font-size: 0.93rem;
+      font-size: 0.92rem;
       opacity: 0.92;
     }
 
@@ -142,10 +141,10 @@
       background: #fffbeb;
       border: 1px solid #fde68a;
       color: #92400e;
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: 10px;
       margin-bottom: 16px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       display: none;
     }
@@ -203,11 +202,11 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 11px 18px;
+      padding: 10px 16px;
       border: none;
       border-radius: 10px;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.12s, opacity 0.2s, background 0.2s;
@@ -226,6 +225,8 @@
       width: 100%;
       background: var(--primary);
       color: #fff;
+      padding: 12px 18px;
+      font-size: 0.96rem;
     }
 
     .btn-primary:hover:not(:disabled) {
@@ -237,20 +238,9 @@
       color: #fff;
     }
 
-    .btn-export:hover:not(:disabled) {
-      opacity: 0.92;
-    }
-
     .btn-refresh {
       background: var(--accent);
       color: #fff;
-      padding: 10px 14px;
-      font-size: 0.86rem;
-      border-radius: 10px;
-    }
-
-    .btn-refresh:hover:not(:disabled) {
-      opacity: 0.92;
     }
 
     .btn-header-action {
@@ -258,24 +248,17 @@
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.35);
       padding: 8px 14px;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       border-radius: 10px;
     }
 
     .btn-header-action:hover {
-      background: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.32);
     }
 
     .btn-pass-change {
       background: #0f172a;
       color: #fff;
-      padding: 10px 14px;
-      font-size: 0.86rem;
-      border-radius: 10px;
-    }
-
-    .btn-pass-change:hover {
-      opacity: 0.92;
     }
 
     .btn-danger-sm {
@@ -284,10 +267,6 @@
       padding: 6px 10px;
       font-size: 0.82rem;
       border-radius: 8px;
-    }
-
-    .btn-danger-sm:hover:not(:disabled) {
-      background: #fecaca;
     }
 
     .toolbar {
@@ -383,7 +362,7 @@
       transform: translateY(10px);
       transition: all 0.25s ease;
       pointer-events: none;
-      z-index: 1100;
+      z-index: 2000;
     }
 
     .toast.show {
@@ -399,7 +378,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 1000;
+      z-index: 1500;
     }
 
     .modal-backdrop.open {
@@ -504,7 +483,7 @@
     <section class="card user-panel">
       <h2>بيانات رب الأسرة</h2>
       <div id="setupNoticeUser" class="setup-notice">
-        تنبيه: لم يتم إدخال بيانات Supabase بعد داخل الكود، لذلك يتم الحفظ مؤقتاً في هذا المتصفح فقط حتى تربط قاعدة البيانات السحابية.
+        ملاحظة: يتم الحفظ حالياً في متصفح هذا الجهاز فقط. عند إضافة رابط ومفتاح Supabase في الكود سيظهر الكشف من أي جهاز.
       </div>
       <div id="successBanner" class="success-banner">
         تم تسجيل بياناتك بنجاح. شكراً لك.
@@ -560,7 +539,7 @@
     <section class="card admin-panel">
       <h2>كشف البيانات المسجلة</h2>
       <div id="setupNoticeAdmin" class="setup-notice">
-        أنت تعرض حالياً البيانات المحلية لهذا المتصفح فقط لأن بيانات Supabase لم تُضبط بعد في الكود. بعد ضبط Supabase سيظهر الكشف الموحد من أي هاتف.
+        أنت تعرض حالياً البيانات المحفوظة على هذا المتصفح فقط. بعد ضبط بيانات Supabase سيظهر الكشف الموحد من أي هاتف.
       </div>
       <div class="toolbar">
         <div class="search-box">
@@ -596,7 +575,7 @@
     </section>
   </div>
 
-  <!-- نافذة تأكيد التسجيل برقم الهوية للمسجلين -->
+  <!-- نافذة تأكيد التسجيل برقم الهوية -->
   <div id="verifyModal" class="modal-backdrop">
     <div class="modal">
       <h3>تأكيد حالة التسجيل</h3>
@@ -653,545 +632,615 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // =========================================================================
-    // إعدادات قاعدة البيانات السحابية (Supabase) — غيّر القيمتين بالأسفل بعد إنشاء المشروع
-    // =========================================================================
-    const SUPABASE_URL = 'YOUR_SUPABASE_URL';         // مثال: https://xyzcompany.supabase.co
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY'; // مفتاح anon public من إعدادات API في Supabase
-    const SUPABASE_TABLE = 'displaced_records';
+    (function () {
+      // =========================================================================
+      // إعدادات Supabase — استبدل القيمتين عند جاهزية المشروع
+      // =========================================================================
+      const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+      const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+      const SUPABASE_TABLE = 'displaced_records';
 
-    const DEFAULT_ADMIN_PASSWORD = 'admin';
-    const PASS_STORAGE_KEY = 'admin_password_v1';
-    const LOCAL_STORAGE_KEY = 'displaced_records_v1';
-    const SESSION_KEY = 'is_admin_logged_in';
+      const DEFAULT_ADMIN_PASSWORD = 'admin';
+      const PASS_STORAGE_KEY = 'admin_password_v1';
+      const LOCAL_STORAGE_KEY = 'displaced_records_v1';
+      const SESSION_KEY = 'is_admin_logged_in';
 
-    function isCloudConfigured() {
-      return (
-        SUPABASE_URL &&
-        SUPABASE_ANON_KEY &&
-        !SUPABASE_URL.includes('YOUR_SUPABASE_URL') &&
-        !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY')
-      );
-    }
-
-    function getAdminPassword() {
-      return localStorage.getItem(PASS_STORAGE_KEY) || DEFAULT_ADMIN_PASSWORD;
-    }
-
-    function setAdminPassword(newPass) {
-      localStorage.setItem(PASS_STORAGE_KEY, newPass);
-    }
-
-    let records = [];
-    let isAdmin = sessionStorage.getItem(SESSION_KEY) === 'true';
-
-    const appContainer = document.getElementById('appContainer');
-    const verifyBtn = document.getElementById('verifyBtn');
-    const adminBtn = document.getElementById('adminBtn');
-    const headerTitle = document.getElementById('headerTitle');
-    const headerSubtitle = document.getElementById('headerSubtitle');
-    const setupNoticeUser = document.getElementById('setupNoticeUser');
-    const setupNoticeAdmin = document.getElementById('setupNoticeAdmin');
-
-    const verifyModal = document.getElementById('verifyModal');
-    const verifyIdInput = document.getElementById('verifyIdInput');
-    const checkVerifyBtn = document.getElementById('checkVerifyBtn');
-    const closeVerifyBtn = document.getElementById('closeVerifyBtn');
-    const verifyResultBox = document.getElementById('verifyResultBox');
-
-    const loginModal = document.getElementById('loginModal');
-    const adminPasswordInput = document.getElementById('adminPasswordInput');
-    const confirmLoginBtn = document.getElementById('confirmLoginBtn');
-    const cancelLoginBtn = document.getElementById('cancelLoginBtn');
-
-    const openChangePassBtn = document.getElementById('openChangePassBtn');
-    const changePassModal = document.getElementById('changePassModal');
-    const currentPassInput = document.getElementById('currentPassInput');
-    const newPassInput = document.getElementById('newPassInput');
-    const confirmNewPassInput = document.getElementById('confirmNewPassInput');
-    const saveNewPassBtn = document.getElementById('saveNewPassBtn');
-    const cancelChangePassBtn = document.getElementById('cancelChangePassBtn');
-
-    const form = document.getElementById('displacedForm');
-    const submitBtn = document.getElementById('submitBtn');
-    const successBanner = document.getElementById('successBanner');
-    const recordsBody = document.getElementById('recordsBody');
-    const emptyState = document.getElementById('emptyState');
-    const searchInput = document.getElementById('searchInput');
-    const refreshBtn = document.getElementById('refreshBtn');
-    const exportBtn = document.getElementById('exportBtn');
-    const totalFamiliesEl = document.getElementById('totalFamilies');
-    const totalMembersEl = document.getElementById('totalMembers');
-    const toastEl = document.getElementById('toast');
-
-    function updateSetupNotices() {
-      const configured = isCloudConfigured();
-      setupNoticeUser.style.display = configured ? 'none' : 'block';
-      setupNoticeAdmin.style.display = configured ? 'none' : 'block';
-    }
-
-    function showToast(message) {
-      toastEl.textContent = message;
-      toastEl.classList.add('show');
-      setTimeout(() => toastEl.classList.remove('show'), 2600);
-    }
-
-    function getLocalRecords() {
+      let records = [];
+      let isAdmin = false;
       try {
-        return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
-      } catch {
-        return [];
-      }
-    }
-
-    function saveLocalRecords(list) {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
-    }
-
-    function normalizeRecord(row) {
-      return {
-        id: String(row.id ?? Date.now()),
-        fullName: row.full_name ?? row.fullName ?? '',
-        idNumber: row.id_number ?? row.idNumber ?? '',
-        phone: row.phone ?? '',
-        membersCount: Number(row.members_count ?? row.membersCount ?? 1),
-        housingType: row.housing_type ?? row.housingType ?? '',
-        location: row.location ?? '',
-        notes: row.notes ?? '',
-        createdAt: row.created_at ?? row.createdAt ?? ''
-      };
-    }
-
-    async function cloudFetchRecords() {
-      const baseUrl = SUPABASE_URL.replace(/\/+$/, '');
-      const endpoint = `${baseUrl}/rest/v1/${SUPABASE_TABLE}?select=*&order=id.desc`;
-      const res = await fetch(endpoint, {
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-        }
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(errText || `HTTP ${res.status}`);
-      }
-      const data = await res.json();
-      return Array.isArray(data) ? data.map(normalizeRecord) : [];
-    }
-
-    async function cloudFindByIdNumber(idNum) {
-      const baseUrl = SUPABASE_URL.replace(/\/+$/, '');
-      const endpoint = `${baseUrl}/rest/v1/${SUPABASE_TABLE}?id_number=eq.${encodeURIComponent(idNum)}&select=*&order=id.desc`;
-      const res = await fetch(endpoint, {
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-        }
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(errText || `HTTP ${res.status}`);
-      }
-      const data = await res.json();
-      return Array.isArray(data) ? data.map(normalizeRecord) : [];
-    }
-
-    async function cloudInsertRecord(rec) {
-      const baseUrl = SUPABASE_URL.replace(/\/+$/, '');
-      const endpoint = `${baseUrl}/rest/v1/${SUPABASE_TABLE}`;
-      const payload = {
-        full_name: rec.fullName,
-        id_number: rec.idNumber,
-        phone: rec.phone,
-        members_count: rec.membersCount,
-        housing_type: rec.housingType,
-        location: rec.location,
-        notes: rec.notes
-      };
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=representation'
-        },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(errText || `HTTP ${res.status}`);
-      }
-      const inserted = await res.json();
-      return Array.isArray(inserted) && inserted[0] ? normalizeRecord(inserted[0]) : rec;
-    }
-
-    async function cloudDeleteRecord(id) {
-      const baseUrl = SUPABASE_URL.replace(/\/+$/, '');
-      const endpoint = `${baseUrl}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodeURIComponent(id)}`;
-      const res = await fetch(endpoint, {
-        method: 'DELETE',
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-        }
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(errText || `HTTP ${res.status}`);
-      }
-    }
-
-    async function loadRecords(showErrorToast = false) {
-      if (!isCloudConfigured()) {
-        records = getLocalRecords();
-        if (isAdmin) renderTable();
-        return;
-      }
-      try {
-        records = await cloudFetchRecords();
-        if (isAdmin) renderTable();
-      } catch (err) {
-        console.error(err);
-        if (showErrorToast) {
-          showToast('تعذر جلب البيانات من السحابة، تحقق من إعدادات Supabase');
-        }
-      }
-    }
-
-    function applyAdminUI() {
-      updateSetupNotices();
-      if (isAdmin) {
-        appContainer.classList.add('admin-mode');
-        adminBtn.textContent = 'خروج من الإدارة';
-        headerTitle.textContent = 'لوحة الإدارة - حصر النازحين';
-        headerSubtitle.textContent = 'متابعة إجمالي الأسر والأفراد وكشف البيانات المسجلة';
-        loadRecords(true).then(() => renderTable());
-      } else {
-        appContainer.classList.remove('admin-mode');
-        adminBtn.textContent = 'دخول الإدارة';
-        headerTitle.textContent = 'نموذج تسجيل بيانات النازحين';
-        headerSubtitle.textContent = 'يرجى تعبئة البيانات بدقة ثم الضغط على زر إرسال البيانات';
-      }
-    }
-
-    verifyBtn.addEventListener('click', function () {
-      verifyIdInput.value = '';
-      verifyResultBox.className = 'verify-result';
-      verifyResultBox.style.display = 'none';
-      verifyResultBox.innerHTML = '';
-      verifyModal.classList.add('open');
-      verifyIdInput.focus();
-    });
-
-    closeVerifyBtn.addEventListener('click', function () {
-      verifyModal.classList.remove('open');
-    });
-
-    async function handleVerifyLookup() {
-      const targetId = verifyIdInput.value.trim();
-      if (!targetId) {
-        showToast('يرجى إدخال رقم الهوية أولاً');
-        return;
-      }
-
-      checkVerifyBtn.disabled = true;
-      checkVerifyBtn.textContent = 'جاري البحث...';
-
-      try {
-        let matches = [];
-        if (isCloudConfigured()) {
-          matches = await cloudFindByIdNumber(targetId);
-        } else {
-          matches = getLocalRecords().filter(r => String(r.idNumber).trim() === targetId);
-        }
-
-        verifyResultBox.style.display = 'block';
-        if (matches.length > 0) {
-          const item = matches[0];
-          verifyResultBox.className = 'verify-result found';
-          verifyResultBox.innerHTML = `
-            <div class="verify-row">
-              <span>حالة التسجيل:</span>
-              <span class="status-pill">تم التأكيد</span>
-            </div>
-            <div class="verify-row">
-              <span>الاسم:</span>
-              <strong>${escapeHTML(item.fullName)}</strong>
-            </div>
-            <div class="verify-row">
-              <span>رقم الهوية:</span>
-              <span>${escapeHTML(item.idNumber)}</span>
-            </div>
-            <div class="verify-row">
-              <span>عدد الأفراد:</span>
-              <span>${Number(item.membersCount)} أفراد</span>
-            </div>
-            <div class="verify-row">
-              <span>المنطقة والسكن:</span>
-              <span>${escapeHTML(item.location)} (${escapeHTML(item.housingType || '-')})</span>
-            </div>
-          `;
-        } else {
-          verifyResultBox.className = 'verify-result not-found';
-          verifyResultBox.innerHTML = `
-            <strong>لم يتم العثور على تسجيل بهذا الرقم</strong>
-            <p style="margin-top: 4px; font-size: 0.85rem;">تأكد من كتابة رقم الهوية بشكل صحيح أو قم بتعبئة نموذج التسجيل.</p>
-          `;
-        }
-      } catch (err) {
-        console.error(err);
-        verifyResultBox.style.display = 'block';
-        verifyResultBox.className = 'verify-result not-found';
-        verifyResultBox.innerHTML = `<strong>تعذر التحقق حالياً، حاول مرة أخرى.</strong>`;
-      } finally {
-        checkVerifyBtn.disabled = false;
-        checkVerifyBtn.textContent = 'تحقق الآن';
-      }
-    }
-
-    checkVerifyBtn.addEventListener('click', handleVerifyLookup);
-    verifyIdInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        handleVerifyLookup();
-      }
-    });
-
-    adminBtn.addEventListener('click', function () {
-      if (isAdmin) {
+        isAdmin = sessionStorage.getItem(SESSION_KEY) === 'true';
+      } catch (e) {
         isAdmin = false;
-        sessionStorage.removeItem(SESSION_KEY);
-        applyAdminUI();
-        showToast('تم الخروج من لوحة الإدارة');
-      } else {
-        adminPasswordInput.value = '';
-        loginModal.classList.add('open');
-        adminPasswordInput.focus();
-      }
-    });
-
-    cancelLoginBtn.addEventListener('click', function () {
-      loginModal.classList.remove('open');
-    });
-
-    function handleLogin() {
-      if (adminPasswordInput.value === getAdminPassword()) {
-        isAdmin = true;
-        sessionStorage.setItem(SESSION_KEY, 'true');
-        loginModal.classList.remove('open');
-        applyAdminUI();
-        showToast('تم الدخول إلى لوحة الإدارة');
-      } else {
-        showToast('كلمة المرور غير صحيحة');
-      }
-    }
-
-    confirmLoginBtn.addEventListener('click', handleLogin);
-    adminPasswordInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') handleLogin();
-    });
-
-    openChangePassBtn.addEventListener('click', function () {
-      if (!isAdmin) return;
-      currentPassInput.value = '';
-      newPassInput.value = '';
-      confirmNewPassInput.value = '';
-      changePassModal.classList.add('open');
-      currentPassInput.focus();
-    });
-
-    cancelChangePassBtn.addEventListener('click', function () {
-      changePassModal.classList.remove('open');
-    });
-
-    saveNewPassBtn.addEventListener('click', function () {
-      if (!isAdmin) return;
-      const currentVal = currentPassInput.value;
-      const newVal = newPassInput.value.trim();
-      const confirmVal = confirmNewPassInput.value.trim();
-
-      if (currentVal !== getAdminPassword()) {
-        showToast('كلمة المرور الحالية غير صحيحة');
-        return;
-      }
-      if (newVal.length < 4) {
-        showToast('كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل');
-        return;
-      }
-      if (newVal !== confirmVal) {
-        showToast('تأكيد كلمة المرور غير متطابق');
-        return;
       }
 
-      setAdminPassword(newVal);
-      changePassModal.classList.remove('open');
-      showToast('تم تغيير كلمة مرور الإدارة بنجاح');
-    });
+      const appContainer = document.getElementById('appContainer');
+      const verifyBtn = document.getElementById('verifyBtn');
+      const adminBtn = document.getElementById('adminBtn');
+      const headerTitle = document.getElementById('headerTitle');
+      const headerSubtitle = document.getElementById('headerSubtitle');
+      const setupNoticeUser = document.getElementById('setupNoticeUser');
+      const setupNoticeAdmin = document.getElementById('setupNoticeAdmin');
 
-    function updateStats(list) {
-      totalFamiliesEl.textContent = list.length;
-      const sumMembers = list.reduce((acc, item) => acc + Number(item.membersCount || 0), 0);
-      totalMembersEl.textContent = sumMembers;
-    }
+      const verifyModal = document.getElementById('verifyModal');
+      const verifyIdInput = document.getElementById('verifyIdInput');
+      const checkVerifyBtn = document.getElementById('checkVerifyBtn');
+      const closeVerifyBtn = document.getElementById('closeVerifyBtn');
+      const verifyResultBox = document.getElementById('verifyResultBox');
 
-    function escapeHTML(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+      const loginModal = document.getElementById('loginModal');
+      const adminPasswordInput = document.getElementById('adminPasswordInput');
+      const confirmLoginBtn = document.getElementById('confirmLoginBtn');
+      const cancelLoginBtn = document.getElementById('cancelLoginBtn');
 
-    function renderTable() {
-      if (!isAdmin) return;
+      const openChangePassBtn = document.getElementById('openChangePassBtn');
+      const changePassModal = document.getElementById('changePassModal');
+      const currentPassInput = document.getElementById('currentPassInput');
+      const newPassInput = document.getElementById('newPassInput');
+      const confirmNewPassInput = document.getElementById('confirmNewPassInput');
+      const saveNewPassBtn = document.getElementById('saveNewPassBtn');
+      const cancelChangePassBtn = document.getElementById('cancelChangePassBtn');
 
-      const query = searchInput.value.trim().toLowerCase();
-      const filtered = records.filter(r =>
-        String(r.fullName).toLowerCase().includes(query) ||
-        String(r.idNumber).toLowerCase().includes(query) ||
-        String(r.phone).toLowerCase().includes(query) ||
-        String(r.location).toLowerCase().includes(query) ||
-        String(r.housingType).toLowerCase().includes(query)
-      );
+      const form = document.getElementById('displacedForm');
+      const submitBtn = document.getElementById('submitBtn');
+      const successBanner = document.getElementById('successBanner');
+      const recordsBody = document.getElementById('recordsBody');
+      const emptyState = document.getElementById('emptyState');
+      const searchInput = document.getElementById('searchInput');
+      const refreshBtn = document.getElementById('refreshBtn');
+      const exportBtn = document.getElementById('exportBtn');
+      const totalFamiliesEl = document.getElementById('totalFamilies');
+      const totalMembersEl = document.getElementById('totalMembers');
+      const toastEl = document.getElementById('toast');
 
-      updateStats(records);
-      recordsBody.innerHTML = '';
-
-      if (filtered.length === 0) {
-        emptyState.style.display = 'block';
-        return;
+      function isCloudConfigured() {
+        return (
+          typeof SUPABASE_URL === 'string' &&
+          typeof SUPABASE_ANON_KEY === 'string' &&
+          SUPABASE_URL.trim().startsWith('https://') &&
+          !SUPABASE_URL.includes('YOUR_SUPABASE_URL') &&
+          SUPABASE_ANON_KEY.trim().length > 20 &&
+          !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY')
+        );
       }
 
-      emptyState.style.display = 'none';
+      function getAdminPassword() {
+        try {
+          return localStorage.getItem(PASS_STORAGE_KEY) || DEFAULT_ADMIN_PASSWORD;
+        } catch (e) {
+          return DEFAULT_ADMIN_PASSWORD;
+        }
+      }
 
-      filtered.forEach((rec, index) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${index + 1}</td>
-          <td><strong>${escapeHTML(rec.fullName)}</strong></td>
-          <td>${escapeHTML(rec.idNumber)}</td>
-          <td>${escapeHTML(rec.phone)}</td>
-          <td><span class="badge">${Number(rec.membersCount)} أفراد</span></td>
-          <td>
-            ${escapeHTML(rec.location)}<br>
-            <small style="color:#64748b">${escapeHTML(rec.housingType)}</small>
-          </td>
-          <td>${escapeHTML(rec.notes || '-')}</td>
-          <td>
-            <button type="button" class="btn btn-danger-sm" onclick="deleteRecord('${escapeHTML(rec.id)}')">حذف</button>
-          </td>
-        `;
-        recordsBody.appendChild(tr);
+      function setAdminPassword(newPass) {
+        try {
+          localStorage.setItem(PASS_STORAGE_KEY, newPass);
+        } catch (e) {}
+      }
+
+      function getLocalRecords() {
+        try {
+          const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLocalRecords(list) {
+        try {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function updateSetupNotices() {
+        const configured = isCloudConfigured();
+        setupNoticeUser.style.display = configured ? 'none' : 'block';
+        setupNoticeAdmin.style.display = configured ? 'none' : 'block';
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function escapeHTML(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function normalizeRecord(row) {
+        return {
+          id: String(row.id ?? Date.now()),
+          fullName: row.full_name ?? row.fullName ?? '',
+          idNumber: row.id_number ?? row.idNumber ?? '',
+          phone: row.phone ?? '',
+          membersCount: Number(row.members_count ?? row.membersCount ?? 1),
+          housingType: row.housing_type ?? row.housingType ?? '',
+          location: row.location ?? '',
+          notes: row.notes ?? '',
+          createdAt: row.created_at ?? row.createdAt ?? ''
+        };
+      }
+
+      async function cloudFetchRecords() {
+        const baseUrl = SUPABASE_URL.trim().replace(/\/+$/, '');
+        const endpoint = `${baseUrl}/rest/v1/${SUPABASE_TABLE}?select=*&order=id.desc`;
+        const res = await fetch(endpoint, {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY.trim(),
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY.trim()}`
+          }
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        return Array.isArray(data) ? data.map(normalizeRecord) : [];
+      }
+
+      async function cloudFindByIdNumber(idNum) {
+        const baseUrl = SUPABASE_URL.trim().replace(/\/+$/, '');
+        const endpoint = `${baseUrl}/rest/v1/${SUPABASE_TABLE}?id_number=eq.${encodeURIComponent(idNum)}&select=*&order=id.desc`;
+        const res = await fetch(endpoint, {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY.trim(),
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY.trim()}`
+          }
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        return Array.isArray(data) ? data.map(normalizeRecord) : [];
+      }
+
+      async function cloudInsertRecord(rec) {
+        const baseUrl = SUPABASE_URL.trim().replace(/\/+$/, '');
+        const endpoint = `${baseUrl}/rest/v1/${SUPABASE_TABLE}`;
+        const payload = {
+          full_name: rec.fullName,
+          id_number: rec.idNumber,
+          phone: rec.phone,
+          members_count: rec.membersCount,
+          housing_type: rec.housingType,
+          location: rec.location,
+          notes: rec.notes
+        };
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY.trim(),
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY.trim()}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const inserted = await res.json();
+        return Array.isArray(inserted) && inserted[0] ? normalizeRecord(inserted[0]) : rec;
+      }
+
+      async function cloudDeleteRecord(id) {
+        const baseUrl = SUPABASE_URL.trim().replace(/\/+$/, '');
+        const endpoint = `${baseUrl}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodeURIComponent(id)}`;
+        const res = await fetch(endpoint, {
+          method: 'DELETE',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY.trim(),
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY.trim()}`
+          }
+        });
+        if (!res.ok) throw new Error(await res.text());
+      }
+
+      async function loadRecords(showErrorToast = false) {
+        if (!isCloudConfigured()) {
+          records = getLocalRecords();
+          if (isAdmin) renderTable();
+          return;
+        }
+        try {
+          records = await cloudFetchRecords();
+          if (isAdmin) renderTable();
+        } catch (err) {
+          console.error(err);
+          records = getLocalRecords();
+          if (isAdmin) renderTable();
+          if (showErrorToast) {
+            showToast('تعذر جلب البيانات السحابية، تم عرض المتاح محلياً');
+          }
+        }
+      }
+
+      function updateStats(list) {
+        totalFamiliesEl.textContent = list.length;
+        const sumMembers = list.reduce((acc, item) => acc + Number(item.membersCount || 0), 0);
+        totalMembersEl.textContent = sumMembers;
+      }
+
+      function renderTable() {
+        if (!isAdmin) return;
+
+        const query = searchInput.value.trim().toLowerCase();
+        const filtered = records.filter(r =>
+          String(r.fullName).toLowerCase().includes(query) ||
+          String(r.idNumber).toLowerCase().includes(query) ||
+          String(r.phone).toLowerCase().includes(query) ||
+          String(r.location).toLowerCase().includes(query) ||
+          String(r.housingType).toLowerCase().includes(query)
+        );
+
+        updateStats(records);
+        recordsBody.innerHTML = '';
+
+        if (filtered.length === 0) {
+          emptyState.style.display = 'block';
+          return;
+        }
+
+        emptyState.style.display = 'none';
+
+        filtered.forEach((rec, index) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td><strong>${escapeHTML(rec.fullName)}</strong></td>
+            <td>${escapeHTML(rec.idNumber)}</td>
+            <td>${escapeHTML(rec.phone)}</td>
+            <td><span class="badge">${Number(rec.membersCount)} أفراد</span></td>
+            <td>
+              ${escapeHTML(rec.location)}<br>
+              <small style="color:#64748b">${escapeHTML(rec.housingType)}</small>
+            </td>
+            <td>${escapeHTML(rec.notes || '-')}</td>
+            <td>
+              <button type="button" class="btn btn-danger-sm" data-delete-id="${escapeHTML(rec.id)}">حذف</button>
+            </td>
+          `;
+          recordsBody.appendChild(tr);
+        });
+      }
+
+      function applyAdminUI() {
+        updateSetupNotices();
+        if (isAdmin) {
+          appContainer.classList.add('admin-mode');
+          adminBtn.textContent = 'خروج من الإدارة';
+          headerTitle.textContent = 'لوحة الإدارة - حصر النازحين';
+          headerSubtitle.textContent = 'متابعة إجمالي الأسر والأفراد وكشف البيانات المسجلة';
+          records = getLocalRecords();
+          renderTable();
+          if (isCloudConfigured()) {
+            loadRecords(true);
+          }
+        } else {
+          appContainer.classList.remove('admin-mode');
+          adminBtn.textContent = 'دخول الإدارة';
+          headerTitle.textContent = 'نموذج تسجيل بيانات النازحين';
+          headerSubtitle.textContent = 'يرجى تعبئة البيانات بدقة ثم الضغط على زر إرسال البيانات';
+        }
+      }
+
+      // زر تأكيد التسجيل (البحث برقم الهوية)
+      verifyBtn.addEventListener('click', function () {
+        verifyIdInput.value = '';
+        verifyResultBox.className = 'verify-result';
+        verifyResultBox.style.display = 'none';
+        verifyResultBox.innerHTML = '';
+        verifyModal.classList.add('open');
+        setTimeout(() => verifyIdInput.focus(), 50);
       });
-    }
 
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault();
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'جاري الإرسال...';
+      closeVerifyBtn.addEventListener('click', function () {
+        verifyModal.classList.remove('open');
+      });
 
-      const newRecord = {
-        id: String(Date.now()),
-        fullName: document.getElementById('fullName').value.trim(),
-        idNumber: document.getElementById('idNumber').value.trim(),
-        phone: document.getElementById('phone').value.trim(),
-        membersCount: Number(document.getElementById('membersCount').value) || 1,
-        housingType: document.getElementById('housingType').value,
-        location: document.getElementById('location').value.trim(),
-        notes: document.getElementById('notes').value.trim(),
-        createdAt: new Date().toLocaleString('ar-EG')
-      };
+      verifyModal.addEventListener('click', function (e) {
+        if (e.target === verifyModal) verifyModal.classList.remove('open');
+      });
 
-      try {
-        if (isCloudConfigured()) {
-          const saved = await cloudInsertRecord(newRecord);
-          records.unshift(saved);
-        } else {
-          const localList = getLocalRecords();
-          localList.unshift(newRecord);
-          saveLocalRecords(localList);
-          records = localList;
+      async function handleVerifyLookup() {
+        const targetId = verifyIdInput.value.trim();
+        if (!targetId) {
+          showToast('يرجى إدخال رقم الهوية أولاً');
+          return;
         }
 
-        form.reset();
-        document.getElementById('membersCount').value = 1;
-        successBanner.style.display = 'block';
-        setTimeout(() => { successBanner.style.display = 'none'; }, 4000);
-        showToast('تم إرسال وحفظ البيانات بنجاح');
-        if (isAdmin) renderTable();
-      } catch (err) {
-        console.error(err);
-        showToast('حدث خطأ أثناء حفظ البيانات، حاول مرة أخرى');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'إرسال وحفظ البيانات';
+        checkVerifyBtn.disabled = true;
+        checkVerifyBtn.textContent = 'جاري البحث...';
+
+        try {
+          let matches = [];
+          if (isCloudConfigured()) {
+            matches = await cloudFindByIdNumber(targetId);
+          } else {
+            matches = getLocalRecords().filter(r => String(r.idNumber).trim() === targetId);
+          }
+
+          verifyResultBox.style.display = 'block';
+          if (matches.length > 0) {
+            const item = matches[0];
+            verifyResultBox.className = 'verify-result found';
+            verifyResultBox.innerHTML = `
+              <div class="verify-row">
+                <span>حالة التسجيل:</span>
+                <span class="status-pill">تم التأكيد</span>
+              </div>
+              <div class="verify-row">
+                <span>الاسم:</span>
+                <strong>${escapeHTML(item.fullName)}</strong>
+              </div>
+              <div class="verify-row">
+                <span>رقم الهوية:</span>
+                <span>${escapeHTML(item.idNumber)}</span>
+              </div>
+              <div class="verify-row">
+                <span>عدد الأفراد:</span>
+                <span>${Number(item.membersCount)} أفراد</span>
+              </div>
+              <div class="verify-row">
+                <span>المنطقة والسكن:</span>
+                <span>${escapeHTML(item.location)} (${escapeHTML(item.housingType || '-')})</span>
+              </div>
+            `;
+          } else {
+            verifyResultBox.className = 'verify-result not-found';
+            verifyResultBox.innerHTML = `
+              <strong>لم يتم العثور على تسجيل بهذا الرقم</strong>
+              <p style="margin-top: 4px; font-size: 0.85rem;">تأكد من كتابة رقم الهوية بشكل صحيح أو قم بتعبئة نموذج التسجيل.</p>
+            `;
+          }
+        } catch (err) {
+          console.error(err);
+          const localMatches = getLocalRecords().filter(r => String(r.idNumber).trim() === targetId);
+          verifyResultBox.style.display = 'block';
+          if (localMatches.length > 0) {
+            const item = localMatches[0];
+            verifyResultBox.className = 'verify-result found';
+            verifyResultBox.innerHTML = `
+              <div class="verify-row">
+                <span>حالة التسجيل:</span>
+                <span class="status-pill">تم التأكيد</span>
+              </div>
+              <div class="verify-row">
+                <span>الاسم:</span>
+                <strong>${escapeHTML(item.fullName)}</strong>
+              </div>
+              <div class="verify-row">
+                <span>رقم الهوية:</span>
+                <span>${escapeHTML(item.idNumber)}</span>
+              </div>
+              <div class="verify-row">
+                <span>عدد الأفراد:</span>
+                <span>${Number(item.membersCount)} أفراد</span>
+              </div>
+            `;
+          } else {
+            verifyResultBox.className = 'verify-result not-found';
+            verifyResultBox.innerHTML = `<strong>تعذر التحقق حالياً، حاول مرة أخرى.</strong>`;
+          }
+        } finally {
+          checkVerifyBtn.disabled = false;
+          checkVerifyBtn.textContent = 'تحقق الآن';
+        }
       }
-    });
 
-    window.deleteRecord = async function (id) {
-      if (!isAdmin) return;
-      try {
-        if (isCloudConfigured()) {
-          await cloudDeleteRecord(id);
-        } else {
-          const localList = getLocalRecords().filter(r => String(r.id) !== String(id));
-          saveLocalRecords(localList);
+      checkVerifyBtn.addEventListener('click', handleVerifyLookup);
+      verifyIdInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleVerifyLookup();
         }
+      });
+
+      // زر دخول الإدارة
+      adminBtn.addEventListener('click', function () {
+        if (isAdmin) {
+          isAdmin = false;
+          try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+          applyAdminUI();
+          showToast('تم الخروج من لوحة الإدارة');
+        } else {
+          adminPasswordInput.value = '';
+          loginModal.classList.add('open');
+          setTimeout(() => adminPasswordInput.focus(), 50);
+        }
+      });
+
+      cancelLoginBtn.addEventListener('click', function () {
+        loginModal.classList.remove('open');
+      });
+
+      loginModal.addEventListener('click', function (e) {
+        if (e.target === loginModal) loginModal.classList.remove('open');
+      });
+
+      function handleLogin() {
+        const entered = adminPasswordInput.value.trim();
+        const savedPass = getAdminPassword();
+        if (entered === savedPass || adminPasswordInput.value === savedPass) {
+          isAdmin = true;
+          try { sessionStorage.setItem(SESSION_KEY, 'true'); } catch (e) {}
+          loginModal.classList.remove('open');
+          applyAdminUI();
+          showToast('تم الدخول إلى لوحة الإدارة');
+        } else {
+          showToast('كلمة المرور غير صحيحة (الافتراضية: admin)');
+        }
+      }
+
+      confirmLoginBtn.addEventListener('click', handleLogin);
+      adminPasswordInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleLogin();
+        }
+      });
+
+      // تغيير كلمة مرور الإدارة
+      openChangePassBtn.addEventListener('click', function () {
+        if (!isAdmin) return;
+        currentPassInput.value = '';
+        newPassInput.value = '';
+        confirmNewPassInput.value = '';
+        changePassModal.classList.add('open');
+        setTimeout(() => currentPassInput.focus(), 50);
+      });
+
+      cancelChangePassBtn.addEventListener('click', function () {
+        changePassModal.classList.remove('open');
+      });
+
+      changePassModal.addEventListener('click', function (e) {
+        if (e.target === changePassModal) changePassModal.classList.remove('open');
+      });
+
+      saveNewPassBtn.addEventListener('click', function () {
+        if (!isAdmin) return;
+        const currentVal = currentPassInput.value.trim();
+        const newVal = newPassInput.value.trim();
+        const confirmVal = confirmNewPassInput.value.trim();
+
+        if (currentVal !== getAdminPassword()) {
+          showToast('كلمة المرور الحالية غير صحيحة');
+          return;
+        }
+        if (newVal.length < 4) {
+          showToast('كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل');
+          return;
+        }
+        if (newVal !== confirmVal) {
+          showToast('تأكيد كلمة المرور غير متطابق');
+          return;
+        }
+
+        setAdminPassword(newVal);
+        changePassModal.classList.remove('open');
+        showToast('تم تغيير كلمة مرور الإدارة بنجاح');
+      });
+
+      // إرسال وحفظ البيانات
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'جاري الإرسال...';
+
+        const newRecord = {
+          id: String(Date.now()),
+          fullName: document.getElementById('fullName').value.trim(),
+          idNumber: document.getElementById('idNumber').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          membersCount: Number(document.getElementById('membersCount').value) || 1,
+          housingType: document.getElementById('housingType').value,
+          location: document.getElementById('location').value.trim(),
+          notes: document.getElementById('notes').value.trim(),
+          createdAt: new Date().toLocaleString('ar-EG')
+        };
+
+        const localList = getLocalRecords();
+        localList.unshift(newRecord);
+        saveLocalRecords(localList);
+        records = localList;
+
+        try {
+          if (isCloudConfigured()) {
+            const saved = await cloudInsertRecord(newRecord);
+            records[0] = saved;
+          }
+
+          form.reset();
+          document.getElementById('membersCount').value = 1;
+          successBanner.style.display = 'block';
+          setTimeout(() => { successBanner.style.display = 'none'; }, 4000);
+          showToast('تم إرسال وحفظ البيانات بنجاح');
+          if (isAdmin) renderTable();
+        } catch (err) {
+          console.error(err);
+          form.reset();
+          document.getElementById('membersCount').value = 1;
+          successBanner.style.display = 'block';
+          setTimeout(() => { successBanner.style.display = 'none'; }, 4000);
+          showToast('تم الحفظ محلياً (تحقق من إعدادات Supabase)');
+          if (isAdmin) renderTable();
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'إرسال وحفظ البيانات';
+        }
+      });
+
+      // حذف سجل
+      recordsBody.addEventListener('click', async function (e) {
+        const btn = e.target.closest('[data-delete-id]');
+        if (!btn || !isAdmin) return;
+        const id = btn.getAttribute('data-delete-id');
+
+        const localList = getLocalRecords().filter(r => String(r.id) !== String(id));
+        saveLocalRecords(localList);
         records = records.filter(r => String(r.id) !== String(id));
         renderTable();
+
+        if (isCloudConfigured()) {
+          try {
+            await cloudDeleteRecord(id);
+          } catch (err) {
+            console.error(err);
+          }
+        }
         showToast('تم حذف السجل');
-      } catch (err) {
-        console.error(err);
-        showToast('تعذر حذف السجل');
+      });
+
+      refreshBtn.addEventListener('click', async function () {
+        refreshBtn.disabled = true;
+        await loadRecords(true);
+        refreshBtn.disabled = false;
+        showToast('تم تحديث الكشف');
+      });
+
+      searchInput.addEventListener('input', renderTable);
+
+      exportBtn.addEventListener('click', function () {
+        if (!isAdmin) return;
+        if (records.length === 0) {
+          showToast('لا توجد بيانات لتصديرها');
+          return;
+        }
+
+        const headers = ['الاسم الرباعي', 'رقم الهوية', 'رقم الجوال', 'عدد الأفراد', 'نوع السكن', 'مكان النزوح', 'ملاحظات', 'تاريخ الإدخال'];
+        const rows = records.map(r => [
+          r.fullName,
+          r.idNumber,
+          r.phone,
+          r.membersCount,
+          r.housingType,
+          r.location,
+          r.notes,
+          r.createdAt
+        ]);
+
+        const csvContent = '﻿' + [headers, ...rows]
+          .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+          .join('
+');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'كشف_النازحين.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('تم تحميل ملف CSV بنجاح');
+      });
+
+      updateSetupNotices();
+      records = getLocalRecords();
+      if (isCloudConfigured()) {
+        loadRecords(false);
       }
-    };
-
-    refreshBtn.addEventListener('click', async function () {
-      refreshBtn.disabled = true;
-      await loadRecords(true);
-      refreshBtn.disabled = false;
-      showToast('تم تحديث الكشف');
-    });
-
-    searchInput.addEventListener('input', renderTable);
-
-    exportBtn.addEventListener('click', function () {
-      if (!isAdmin) return;
-      if (records.length === 0) {
-        showToast('لا توجد بيانات لتصديرها');
-        return;
-      }
-
-      const headers = ['الاسم الرباعي', 'رقم الهوية', 'رقم الجوال', 'عدد الأفراد', 'نوع السكن', 'مكان النزوح', 'ملاحظات', 'تاريخ الإدخال'];
-      const rows = records.map(r => [
-        r.fullName,
-        r.idNumber,
-        r.phone,
-        r.membersCount,
-        r.housingType,
-        r.location,
-        r.notes,
-        r.createdAt
-      ]);
-
-      const csvContent = '\uFEFF' + [headers, ...rows]
-        .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-        .join('\n');
-
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'كشف_النازحين.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('تم تحميل ملف CSV بنجاح');
-    });
-
-    updateSetupNotices();
-    loadRecords(false);
-    applyAdminUI();
+      applyAdminUI();
+    })();
   </script>
 </body>
 </html>
