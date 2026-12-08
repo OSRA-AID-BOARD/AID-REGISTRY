@@ -663,7 +663,7 @@
         return;
       }
       var payload = {
-        id: rec.id,
+        id: String(rec.id),
         name: rec.name,
         id_num: rec.idNum,
         phone: rec.phone,
@@ -674,9 +674,15 @@
         reg_date: rec.regDate,
         reg_time: rec.regTime
       };
-      fetch(sbUrl + '/rest/v1/' + encodeURIComponent(sbTable), {
+      var headers = {
+        'Content-Type': 'application/json',
+        'apikey': sbKey,
+        'Authorization': 'Bearer ' + sbKey,
+        'Prefer': 'resolution=merge-duplicates,return=representation'
+      };
+      fetch(sbUrl + '/rest/v1/' + encodeURIComponent(sbTable) + '?on_conflict=id', {
         method: 'POST',
-        headers: sbHeaders(),
+        headers: headers,
         body: JSON.stringify(payload)
       })
       .then(function(resp) {
@@ -698,40 +704,38 @@
 
     function deleteFromSupabase(recObj, onDone) {
       if (!hasSupabase() || !recObj) {
-        if (typeof onDone === 'function') onDone(true);
+        if (typeof onDone === 'function') onDone(true, '');
         return;
       }
-      var filters = [];
+      var filterQuery = '';
       if (recObj.id) {
-        filters.push('id=eq.' + encodeURIComponent(String(recObj.id)));
-      }
-      if (recObj.idNum) {
-        filters.push('id_num=eq.' + encodeURIComponent(String(recObj.idNum)));
-      }
-      if (!filters.length) {
-        if (typeof onDone === 'function') onDone(true);
+        filterQuery = 'id=eq.' + encodeURIComponent(String(recObj.id));
+      } else if (recObj.idNum) {
+        filterQuery = 'id_num=eq.' + encodeURIComponent(String(recObj.idNum));
+      } else {
+        if (typeof onDone === 'function') onDone(true, '');
         return;
       }
 
-      var idx = 0;
-      function runNextDelete() {
-        if (idx >= filters.length) {
-          if (typeof onDone === 'function') onDone(true);
-          return;
+      fetch(sbUrl + '/rest/v1/' + encodeURIComponent(sbTable) + '?' + filterQuery, {
+        method: 'DELETE',
+        headers: sbHeaders()
+      })
+      .then(function(resp) {
+        if (!resp.ok) {
+          return resp.text().then(function(errTxt) {
+            throw new Error('HTTP ' + resp.status + (errTxt ? ': ' + errTxt : ''));
+          });
         }
-        var filterQuery = filters[idx++];
-        fetch(sbUrl + '/rest/v1/' + encodeURIComponent(sbTable) + '?' + filterQuery, {
-          method: 'DELETE',
-          headers: sbHeaders()
-        })
-        .then(function() {
-          runNextDelete();
-        })
-        .catch(function() {
-          runNextDelete();
-        });
-      }
-      runNextDelete();
+        return resp.text().catch(function() { return ''; });
+      })
+      .then(function() {
+        if (typeof onDone === 'function') onDone(true, '');
+      })
+      .catch(function(err) {
+        var msg = (err && err.message) ? err.message : 'تعذر الحذف من Supabase';
+        if (typeof onDone === 'function') onDone(false, msg);
+      });
     }
 
     function pullFromSupabase(callback) {
@@ -1276,8 +1280,15 @@
           rows = next;
           saveDb();
           drawTable();
-          showMsg('msgDash', 'تم حذف السجل.', true);
-          deleteFromSupabase(targetRec);
+          showMsg('msgDash', 'جاري حذف السجل من قاعدة البيانات...', true);
+          deleteFromSupabase(targetRec, function(ok, errMsg) {
+            if (ok) {
+              showMsg('msgDash', 'تم حذف السجل نهائياً.', true);
+              pullFromSupabase();
+            } else {
+              showMsg('msgDash', 'تم الحذف محلياً، وتعذر الحذف من Supabase (' + errMsg + ').', false);
+            }
+          });
         };
       }
     }
