@@ -1924,8 +1924,7 @@
           return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
         }).join(','));
       }
-      var blob = new Blob(['﻿' + out.join('
-')], { type: 'text/csv;charset=utf-8;' });
+      var blob = new Blob(['\uFEFF' + out.join('\n')], { type: 'text/csv;charset=utf-8;' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'كشف_النازحين.csv';
@@ -2121,4 +2120,4 @@
     }
   </script>
 </body>
-  </html>
+                                                                              </html>
