@@ -388,6 +388,34 @@
           </form>
         </div>
 
+        <div id="pUpd" class="panel">
+          <h3 style="margin:0 0 10px;color:#8f6d12;font-size:0.98rem;">تحديث بيانات أسرة</h3>
+          <form id="fUpd">
+            <input type="hidden" id="u_row_id">
+            <div class="row"><label>الاسم الرباعي *</label><input type="text" id="u_name" required></div>
+            <div class="grid2">
+              <div class="row"><label>رقم الهوية *</label><input type="text" id="u_id" required></div>
+              <div class="row"><label>رقم الجوال *</label><input type="text" id="u_phone" required></div>
+            </div>
+            <div class="grid2">
+              <div class="row"><label>عدد الأفراد *</label><input type="number" id="u_cnt" min="1" max="50" value="1" required></div>
+              <div class="row"><label>نوع السكن</label>
+                <select id="u_house">
+                  <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option>
+                  <option value="خيمة">خيمة</option>
+                  <option value="عند أقارب">عند أقارب</option>
+                  <option value="شقة مستأجرة">شقة مستأجرة</option>
+                  <option value="أخرى">أخرى</option>
+                </select>
+              </div>
+            </div>
+            <div class="row"><label>مكان النزوح *</label><input type="text" id="u_loc" required></div>
+            <div class="row"><label>ملاحظات</label><textarea id="u_notes"></textarea></div>
+            <button type="submit" class="btn blue">حفظ التعديلات</button>
+            <button type="button" id="btnCancelUpd" class="btn gray">إلغاء</button>
+          </form>
+        </div>
+
         <div id="pPass" class="panel">
           <h3 style="margin:0 0 10px;color:#8f6d12;font-size:0.98rem;">تغيير كلمة المرور</h3>
           <div class="row"><label>الكلمة الحالية</label><input type="password" id="c_old"></div>
@@ -443,7 +471,7 @@
         <div class="twrap">
           <table>
             <thead>
-              <tr><th>#</th><th>الاسم</th><th>الهوية</th><th>الجوال</th><th>الأفراد</th><th>المكان والسكن</th><th>ملاحظات</th><th>حذف</th></tr>
+              <tr><th>#</th><th>الاسم</th><th>الهوية</th><th>الجوال</th><th>الأفراد</th><th>المكان والسكن</th><th>ملاحظات</th><th>تعديل</th><th>حذف</th></tr>
             </thead>
             <tbody id="tbRows"></tbody>
           </table>
@@ -771,6 +799,53 @@
     }
 
 
+    function findRecordByIdNum(idNumClean, excludeRowId) {
+      if (!idNumClean) return null;
+      for (var i = 0; i < rows.length; i++) {
+        if (excludeRowId && String(rows[i].id) === String(excludeRowId)) continue;
+        if (normNum(rows[i].idNum) === idNumClean) return rows[i];
+      }
+      return null;
+    }
+
+    function updateRecordInSupabase(rec, onDone) {
+      if (!hasSupabase() || !rec) {
+        if (typeof onDone === 'function') onDone(false, '');
+        return;
+      }
+      var payload = {
+        name: rec.name,
+        id_num: rec.idNum,
+        phone: rec.phone,
+        cnt: rec.cnt,
+        house: rec.house,
+        loc: rec.loc,
+        notes: rec.notes,
+        reg_date: rec.regDate,
+        reg_time: rec.regTime
+      };
+      fetch(sbUrl + '/rest/v1/' + encodeURIComponent(sbTable) + '?id=eq.' + encodeURIComponent(String(rec.id)), {
+        method: 'PATCH',
+        headers: sbHeaders(),
+        body: JSON.stringify(payload)
+      })
+      .then(function(resp) {
+        if (!resp.ok) {
+          return resp.text().then(function(errTxt) {
+            throw new Error('HTTP ' + resp.status + (errTxt ? ': ' + errTxt : ''));
+          });
+        }
+        return resp.json().catch(function() { return null; });
+      })
+      .then(function() {
+        if (typeof onDone === 'function') onDone(true, '');
+      })
+      .catch(function(err) {
+        var msg = (err && err.message) ? err.message : 'تعذر تحديث السجل في Supabase';
+        if (typeof onDone === 'function') onDone(false, msg);
+      });
+    }
+
     function showMsg(id, txt, ok) {
       var el = document.getElementById(id);
       if (!el) return;
@@ -827,7 +902,7 @@
     }
 
     function togglePanel(id, force) {
-      var allPanels = ['pAdd', 'pPass', 'pEnd', 'pSb'];
+      var allPanels = ['pAdd', 'pUpd', 'pPass', 'pEnd', 'pSb'];
       for (var i = 0; i < allPanels.length; i++) {
         if (allPanels[i] !== id) {
           var pEl = document.getElementById(allPanels[i]);
@@ -926,8 +1001,13 @@
       var locVal = document.getElementById(p + 'loc').value.trim();
       var notesVal = document.getElementById(p + 'notes').value.trim();
 
+      var msgTarget = mode === 'man' ? 'msgDash' : 'msgReg';
       if (!nameVal || !idVal || !phoneVal || !locVal) {
-        showMsg(mode === 'man' ? 'msgDash' : 'msgReg', 'يرجى تعبئة جميع الحقول المطلوبة.', false);
+        showMsg(msgTarget, 'يرجى تعبئة جميع الحقول المطلوبة.', false);
+        return;
+      }
+      if (findRecordByIdNum(idVal, null)) {
+        showMsg(msgTarget, 'رقمك موجود', false);
         return;
       }
 
@@ -1093,6 +1173,77 @@
       }
     }
 
+    function openEditPanel(rowId) {
+      var target = null;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === String(rowId)) {
+          target = rows[i];
+          break;
+        }
+      }
+      if (!target) return;
+      document.getElementById('u_row_id').value = String(target.id);
+      document.getElementById('u_name').value = target.name || '';
+      document.getElementById('u_id').value = target.idNum || '';
+      document.getElementById('u_phone').value = target.phone || '';
+      document.getElementById('u_cnt').value = String(target.cnt || 1);
+      document.getElementById('u_house').value = target.house || 'مركز إيواء / مدرسة';
+      document.getElementById('u_loc').value = target.loc || '';
+      document.getElementById('u_notes').value = target.notes || '';
+      togglePanel('pUpd', true);
+    }
+
+    function saveUpdatedRec() {
+      var rowId = (document.getElementById('u_row_id').value || '').trim();
+      var nameVal = (document.getElementById('u_name').value || '').trim();
+      var idVal = normNum(document.getElementById('u_id').value);
+      var phoneVal = normNum(document.getElementById('u_phone').value);
+      var cntVal = Number(document.getElementById('u_cnt').value) || 1;
+      var houseVal = document.getElementById('u_house').value;
+      var locVal = (document.getElementById('u_loc').value || '').trim();
+      var notesVal = (document.getElementById('u_notes').value || '').trim();
+
+      if (!nameVal || !idVal || !phoneVal || !locVal) {
+        showMsg('msgDash', 'يرجى تعبئة جميع الحقول المطلوبة.', false);
+        return;
+      }
+      if (findRecordByIdNum(idVal, rowId)) {
+        showMsg('msgDash', 'رقمك موجود', false);
+        return;
+      }
+
+      var updatedRec = null;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === String(rowId)) {
+          rows[i].name = nameVal;
+          rows[i].idNum = idVal;
+          rows[i].phone = phoneVal;
+          rows[i].cnt = cntVal;
+          rows[i].house = houseVal;
+          rows[i].loc = locVal;
+          rows[i].notes = notesVal;
+          updatedRec = rows[i];
+          break;
+        }
+      }
+      if (!updatedRec) return;
+
+      saveDb();
+      updateStats();
+      drawTable();
+      togglePanel('pUpd', false);
+      showMsg('msgDash', 'تم تحديث البيانات بنجاح.', true);
+
+      updateRecordInSupabase(updatedRec, function(ok, errMsg) {
+        if (ok) {
+          showMsg('msgDash', 'تم تحديث البيانات ومزامنتها مع قاعدة البيانات بنجاح.', true);
+          pullFromSupabase();
+        } else if (hasSupabase()) {
+          showMsg('msgDash', 'تم التحديث محلياً، وتعذر تحديث قاعدة البيانات (' + errMsg + ').', false);
+        }
+      });
+    }
+
     function drawTable() {
       updateStats();
       var q = document.getElementById('qSearch').value.trim().toLowerCase();
@@ -1110,7 +1261,7 @@
       for (var j = 0; j < list.length; j++) {
         var x = list[j];
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + (j + 1) + '</td><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.idNum) + '</td><td>' + esc(x.phone) + '</td><td>' + Number(x.cnt) + '</td><td>' + esc(x.loc) + ' (' + esc(x.house) + ')</td><td>' + esc(x.notes || '-') + '</td><td><button type="button" class="btn red" data-id="' + esc(x.id) + '">حذف</button></td>';
+        tr.innerHTML = '<td>' + (j + 1) + '</td><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.idNum) + '</td><td>' + esc(x.phone) + '</td><td>' + Number(x.cnt) + '</td><td>' + esc(x.loc) + ' (' + esc(x.house) + ')</td><td>' + esc(x.notes || '-') + '</td><td><button type="button" class="btn blue" style="padding:6px 10px;font-size:0.8rem;" data-edit-id="' + esc(x.id) + '">تعديل</button></td><td><button type="button" class="btn red" data-id="' + esc(x.id) + '">حذف</button></td>';
         tb.appendChild(tr);
       }
     }
@@ -1262,10 +1413,27 @@
       var qSearch = document.getElementById('qSearch');
       if (qSearch) qSearch.oninput = drawTable;
 
+      var fUpd = document.getElementById('fUpd');
+      if (fUpd) {
+        fUpd.onsubmit = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          saveUpdatedRec();
+          return false;
+        };
+      }
+
+      var btnCancelUpd = document.getElementById('btnCancelUpd');
+      if (btnCancelUpd) btnCancelUpd.onclick = function() { togglePanel('pUpd', false); };
+
       var tbRows = document.getElementById('tbRows');
       if (tbRows) {
         tbRows.onclick = function(e) {
           if (!authed || !e || !e.target) return;
+          var editId = e.target.getAttribute('data-edit-id');
+          if (editId) {
+            openEditPanel(editId);
+            return;
+          }
           var id = e.target.getAttribute('data-id');
           if (!id) return;
           var targetRec = null;
@@ -1303,4 +1471,4 @@
     }
   </script>
 </body>
-</html>
+ </html>
