@@ -713,6 +713,9 @@
       <button type="button" id="nav_ver" class="m-btn" data-sec="ver">بحث برقم الهوية</button>
       <button type="button" id="nav_self" class="m-btn" data-sec="self">تحديث بياناتي</button>
     </nav>
+    <div style="margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.12);color:#94a3b8;font-size:0.78rem;font-weight:700;text-align:center;line-height:1.5;">
+      حقوق النشر محفوظة – Ibrahem@2026
+    </div>
   </aside>
 
   <main class="main">
@@ -1526,8 +1529,8 @@
       }
 
       var nowObj = new Date();
-      var dateStr = nowObj.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' });
-      var timeStr = nowObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      var dateStr = nowObj.toLocaleDateString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      var timeStr = nowObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 
       rows.unshift({
         id: String(Date.now()) + '_' + String(Math.floor(Math.random() * 1000)),
@@ -1606,27 +1609,28 @@
 
       var dtLabel = (rec.regDate || '-') + (rec.regTime ? ' - ' + rec.regTime : '');
 
+      if ('direction' in ctx) ctx.direction = 'rtl';
       ctx.textAlign = 'right';
       var fields = [
-        ['حالة التسجيل:', 'مسجل ومؤكد'],
-        ['الاسم الرباعي:', rec.name || '-'],
-        ['رقم الهوية:', rec.idNum || '-'],
-        ['رقم الجوال:', rec.phone || '-'],
-        ['عدد الأفراد:', String(rec.cnt || 1) + ' أفراد'],
-        ['مكان النزوح:', (rec.loc || '-') + ' (' + (rec.house || '-') + ')'],
-        ['تاريخ ووقت التسجيل:', dtLabel],
-        ['ملاحظات:', rec.notes || 'لا يوجد']
+        ['حالة التسجيل', 'مسجل ومؤكد'],
+        ['الاسم الرباعي', rec.name || '-'],
+        ['رقم الهوية', normNum(rec.idNum || '-')],
+        ['رقم الجوال', normNum(rec.phone || '-')],
+        ['عدد الأفراد', String(Number(rec.cnt || 1)) + ' أفراد'],
+        ['مكان النزوح', (rec.loc || '-') + ' - ' + (rec.house || '-')],
+        ['تاريخ ووقت التسجيل', dtLabel],
+        ['ملاحظات', rec.notes || 'لا يوجد']
       ];
 
       for (var i = 0; i < fields.length; i++) {
         var y = 136 + i * 46;
         ctx.fillStyle = '#64748b';
         ctx.font = 'bold 19px Tahoma, Arial, sans-serif';
-        ctx.fillText(fields[i][0], 710, y);
+        ctx.fillText(fields[i][0] + ' :', 710, y);
 
         ctx.fillStyle = i === 0 ? '#15803d' : '#0f172a';
         ctx.font = 'bold 20px Tahoma, Arial, sans-serif';
-        ctx.fillText(fields[i][1], 490, y);
+        ctx.fillText(String(fields[i][1]), 470, y);
 
         ctx.strokeStyle = '#e2e8f0';
         ctx.lineWidth = 1;
@@ -2110,17 +2114,34 @@
       }
     }
 
-    function startPortal() {
+    function initPortalApp() {
       loadDb();
       updateStats();
       goSec(hasAdminSecretHash() ? 'adm' : 'reg');
       bindEvents();
     }
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', startPortal);
+      document.addEventListener('DOMContentLoaded', initPortalApp);
     } else {
-      startPortal();
+      initPortalApp();
     }
+    document.addEventListener('click', function(e) {
+      var t = e && e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#dotsBtn')) {
+        toggleMenu();
+        return;
+      }
+      if (t.closest('#closeMenuBtn') || t.id === 'menuBackdrop') {
+        closeMenu();
+        return;
+      }
+      var navItem = t.closest('[data-sec], [data-quick-sec]');
+      if (navItem) {
+        var targetSec = navItem.getAttribute('data-sec') || navItem.getAttribute('data-quick-sec');
+        if (targetSec) goSec(targetSec);
+      }
+    });
     window.addEventListener('hashchange', syncSectionWithHash);
     if (hasSupabase()) {
       pullFromSupabase();
