@@ -47,7 +47,6 @@
   .topbar h1 { font-size: 1.05rem; }
   .topbar small { font-size: 0.78rem; opacity: 0.92; display: block; }
 
-  /* الخلفية والقائمة الجانبية: تتحكم بها فئة menu-is-open على body */
   #menuBackdrop {
     display: none;
     position: fixed;
@@ -259,7 +258,7 @@
 
   <header class="topbar">
     <div class="topbar-right">
-      <button type="button" id="dotsBtn" class="dots-btn" aria-label="القائمة" onclick="toggleMenu()">&#8942;</button>
+      <button type="button" id="dotsBtn" class="dots-btn" aria-label="القائمة">&#8942;</button>
       <div>
         <h1>منظومة حصر النازحين</h1>
         <small id="currentSectionLabel">تسجيل أسرة</small>
@@ -267,17 +266,17 @@
     </div>
   </header>
 
-  <div id="menuBackdrop" onclick="closeMenu()"></div>
+  <div id="menuBackdrop"></div>
 
   <aside id="sideMenu">
     <div class="menu-top">
       <span>القائمة الرئيسية</span>
-      <button type="button" class="x-btn" aria-label="إغلاق" onclick="closeMenu()">✕</button>
+      <button type="button" id="closeMenuBtn" class="x-btn" aria-label="إغلاق">✕</button>
     </div>
     <nav class="menu-list">
-      <button type="button" id="nav_reg" class="m-btn active" onclick="goSec('reg')">تسجيل أسرة</button>
-      <button type="button" id="nav_ver" class="m-btn" onclick="goSec('ver')">بحث برقم الهوية</button>
-      <button type="button" id="nav_adm" class="m-btn" onclick="goSec('adm')">إدارة</button>
+      <button type="button" id="nav_reg" class="m-btn active" data-sec="reg">تسجيل أسرة</button>
+      <button type="button" id="nav_ver" class="m-btn" data-sec="ver">بحث برقم الهوية</button>
+      <button type="button" id="nav_adm" class="m-btn" data-sec="adm">إدارة</button>
     </nav>
   </aside>
 
@@ -286,7 +285,7 @@
       <div class="card">
         <div class="card-title"><span>بيانات رب الأسرة</span></div>
         <div id="msgReg" class="msg"></div>
-        <form id="formReg" onsubmit="event.preventDefault(); saveRec('reg');">
+        <form id="formReg">
           <div class="row">
             <label for="r_name">الاسم الرباعي *</label>
             <input type="text" id="r_name" required placeholder="مثال: محمد أحمد علي محمود">
@@ -325,7 +324,7 @@
             <label for="r_notes">ملاحظات</label>
             <textarea id="r_notes" placeholder="أو اتركه فارغاً"></textarea>
           </div>
-          <button type="submit" class="btn full">حفظ البيانات</button>
+          <button type="submit" id="btnSaveReg" class="btn full">حفظ البيانات</button>
         </form>
       </div>
     </section>
@@ -334,8 +333,8 @@
       <div class="card">
         <div class="card-title"><span>بحث وتحقق برقم الهوية</span></div>
         <div class="vbar">
-          <input type="text" id="v_id" placeholder="أدخل رقم الهوية" onkeydown="if(event.key==='Enter'){event.preventDefault();runVerify();}">
-          <button type="button" class="btn blue" onclick="runVerify()">تحقق</button>
+          <input type="text" id="v_id" placeholder="أدخل رقم الهوية">
+          <button type="button" id="btnVerify" class="btn blue">تحقق</button>
         </div>
         <div id="v_res" class="vres"></div>
       </div>
@@ -347,9 +346,9 @@
         <div id="msgLogin" class="msg"></div>
         <div class="row">
           <label for="p_in">كلمة المرور (الافتراضية: admin)</label>
-          <input type="password" id="p_in" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter'){event.preventDefault();runLogin();}">
+          <input type="password" id="p_in" placeholder="أدخل كلمة المرور">
         </div>
-        <button type="button" class="btn full" onclick="runLogin()">دخول</button>
+        <button type="button" id="btnLogin" class="btn full">دخول</button>
       </div>
 
       <div id="dashBox" class="card" style="display:none;">
@@ -358,14 +357,14 @@
           <div class="stats-row">
             <span class="stat-pill">الأسر: <strong id="stFam">0</strong></span>
             <span class="stat-pill">الأفراد: <strong id="stMem">0</strong></span>
-            <button type="button" class="btn gray" onclick="runLogout()">خروج</button>
+            <button type="button" id="btnLogout" class="btn gray">خروج</button>
           </div>
         </div>
         <div id="msgDash" class="msg"></div>
 
         <div id="pAdd" class="panel">
           <h3 style="margin:0 0 10px;color:#8f6d12;font-size:0.98rem;">إضافة أسرة يدوياً</h3>
-          <form id="fMan" onsubmit="event.preventDefault(); saveRec('man');">
+          <form id="fMan">
             <div class="row"><label>الاسم الرباعي *</label><input type="text" id="m_name" required></div>
             <div class="grid2">
               <div class="row"><label>رقم الهوية *</label><input type="text" id="m_id" required></div>
@@ -386,7 +385,7 @@
             <div class="row"><label>مكان النزوح *</label><input type="text" id="m_loc" required></div>
             <div class="row"><label>ملاحظات</label><textarea id="m_notes"></textarea></div>
             <button type="submit" class="btn">حفظ</button>
-            <button type="button" class="btn gray" onclick="togglePanel('pAdd', false)">إلغاء</button>
+            <button type="button" id="btnCancelAdd" class="btn gray">إلغاء</button>
           </form>
         </div>
 
@@ -397,16 +396,16 @@
             <div class="row"><label>الكلمة الجديدة</label><input type="password" id="c_new"></div>
             <div class="row"><label>تأكيد الجديدة</label><input type="password" id="c_conf"></div>
           </div>
-          <button type="button" class="btn" onclick="changePass()">حفظ الكلمة</button>
-          <button type="button" class="btn gray" onclick="togglePanel('pPass', false)">إلغاء</button>
+          <button type="button" id="btnSavePass" class="btn">حفظ الكلمة</button>
+          <button type="button" id="btnCancelPass" class="btn gray">إلغاء</button>
         </div>
 
         <div class="toolbar">
-          <input type="search" id="qSearch" class="search" placeholder="بحث بالاسم أو الهوية أو المكان..." oninput="drawTable()">
+          <input type="search" id="qSearch" class="search" placeholder="بحث بالاسم أو الهوية أو المكان...">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn" onclick="togglePanel('pAdd')">+ إضافة</button>
-            <button type="button" class="btn dark" onclick="togglePanel('pPass')">كلمة المرور</button>
-            <button type="button" class="btn green" onclick="exportCsv()">CSV</button>
+            <button type="button" id="btnOpenAdd" class="btn">+ إضافة</button>
+            <button type="button" id="btnOpenPass" class="btn dark">كلمة المرور</button>
+            <button type="button" id="btnExportCsv" class="btn green">CSV</button>
           </div>
         </div>
 
@@ -415,7 +414,7 @@
             <thead>
               <tr><th>#</th><th>الاسم</th><th>الهوية</th><th>الجوال</th><th>الأفراد</th><th>المكان والسكن</th><th>ملاحظات</th><th>حذف</th></tr>
             </thead>
-            <tbody id="tbRows" onclick="onTableClick(event)"></tbody>
+            <tbody id="tbRows"></tbody>
           </table>
         </div>
         <div id="emptyMsg" class="empty">لا توجد بيانات مسجلة.</div>
@@ -424,8 +423,8 @@
   </main>
 
   <script>
-    var K_DATA = 'nazihin_v1700_rows';
-    var K_PASS = 'nazihin_v1700_pass';
+    var K_DATA = 'nazihin_v1800_rows';
+    var K_PASS = 'nazihin_v1800_pass';
     var rows = [];
     var adminPass = 'admin';
     var authed = false;
@@ -437,9 +436,11 @@
     function openMenu() {
       document.body.classList.add('menu-is-open');
     }
+
     function closeMenu() {
       document.body.classList.remove('menu-is-open');
     }
+
     function toggleMenu() {
       document.body.classList.toggle('menu-is-open');
     }
@@ -512,23 +513,38 @@
 
     function saveRec(mode) {
       var p = mode === 'man' ? 'm_' : 'r_';
+      var nameVal = document.getElementById(p + 'name').value.trim();
+      var idVal = normNum(document.getElementById(p + 'id').value);
+      var phoneVal = normNum(document.getElementById(p + 'phone').value);
+      var cntVal = Number(document.getElementById(p + 'cnt').value) || 1;
+      var houseVal = document.getElementById(p + 'house').value;
+      var locVal = document.getElementById(p + 'loc').value.trim();
+      var notesVal = document.getElementById(p + 'notes').value.trim();
+
+      if (!nameVal || !idVal || !phoneVal || !locVal) {
+        showMsg(mode === 'man' ? 'msgDash' : 'msgReg', 'يرجى تعبئة جميع الحقول المطلوبة.', false);
+        return;
+      }
+
       rows.unshift({
-        id: String(Date.now()),
-        name: document.getElementById(p + 'name').value.trim(),
-        idNum: normNum(document.getElementById(p + 'id').value),
-        phone: normNum(document.getElementById(p + 'phone').value),
-        cnt: Number(document.getElementById(p + 'cnt').value) || 1,
-        house: document.getElementById(p + 'house').value,
-        loc: document.getElementById(p + 'loc').value.trim(),
-        notes: document.getElementById(p + 'notes').value.trim()
+        id: String(Date.now()) + '_' + String(Math.floor(Math.random() * 1000)),
+        name: nameVal,
+        idNum: idVal,
+        phone: phoneVal,
+        cnt: cntVal,
+        house: houseVal,
+        loc: locVal,
+        notes: notesVal
       });
+
       saveDb();
       updateStats();
+
       if (mode === 'man') {
         document.getElementById('fMan').reset();
         document.getElementById('m_cnt').value = '1';
         togglePanel('pAdd', false);
-        showMsg('msgDash', 'تمت إضافة السجل.', true);
+        showMsg('msgDash', 'تمت إضافة السجل بنجاح.', true);
         drawTable();
       } else {
         document.getElementById('formReg').reset();
@@ -618,8 +634,12 @@
             '<div class="vrow"><span>رقم الجوال:</span><span>' + esc(hit.phone) + '</span></div>' +
             '<div class="vrow"><span>عدد الأفراد:</span><span>' + Number(hit.cnt) + '</span></div>' +
             '<div class="vrow"><span>المكان والسكن:</span><span>' + esc(hit.loc) + ' (' + esc(hit.house) + ')</span></div>' +
-            '<div class="receipt-actions"><button type="button" class="btn green full" onclick="downloadReceiptImage(lastVerified)">حفظ صورة الإيصال</button></div>' +
+            '<div class="receipt-actions"><button type="button" id="btnSaveReceiptImg" class="btn green full">حفظ صورة الإيصال</button></div>' +
           '</div>';
+        var imgBtn = document.getElementById('btnSaveReceiptImg');
+        if (imgBtn) {
+          imgBtn.onclick = function() { downloadReceiptImage(lastVerified); };
+        }
       } else {
         res.className = 'vres err';
         res.innerHTML = '<b>لم يتم العثور على تسجيل بهذا الرقم.</b>';
@@ -648,20 +668,6 @@
       }
     }
 
-    function onTableClick(e) {
-      if (!authed || !e || !e.target) return;
-      var id = e.target.getAttribute('data-id');
-      if (!id) return;
-      var next = [];
-      for (var i = 0; i < rows.length; i++) {
-        if (String(rows[i].id) !== String(id)) next.push(rows[i]);
-      }
-      rows = next;
-      saveDb();
-      drawTable();
-      showMsg('msgDash', 'تم حذف السجل.', true);
-    }
-
     function runLogin() {
       var v = document.getElementById('p_in').value.trim();
       if (v === adminPass) {
@@ -673,8 +679,6 @@
         showMsg('msgLogin', 'كلمة المرور غير صحيحة (الافتراضية: admin)', false);
       }
     }
-
-    function runLogout() { authed = false; goSec('adm'); }
 
     function changePass() {
       var o = document.getElementById('c_old').value.trim();
@@ -708,9 +712,113 @@
       a.click();
     }
 
+    function bindEvents() {
+      var dotsBtn = document.getElementById('dotsBtn');
+      if (dotsBtn) dotsBtn.onclick = toggleMenu;
+
+      var closeMenuBtn = document.getElementById('closeMenuBtn');
+      if (closeMenuBtn) closeMenuBtn.onclick = closeMenu;
+
+      var menuBackdrop = document.getElementById('menuBackdrop');
+      if (menuBackdrop) menuBackdrop.onclick = closeMenu;
+
+      var navBtns = document.querySelectorAll('.m-btn[data-sec]');
+      for (var i = 0; i < navBtns.length; i++) {
+        navBtns[i].onclick = function() {
+          goSec(this.getAttribute('data-sec'));
+        };
+      }
+
+      var formReg = document.getElementById('formReg');
+      if (formReg) {
+        formReg.onsubmit = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          saveRec('reg');
+          return false;
+        };
+      }
+
+      var fMan = document.getElementById('fMan');
+      if (fMan) {
+        fMan.onsubmit = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          saveRec('man');
+          return false;
+        };
+      }
+
+      var btnVerify = document.getElementById('btnVerify');
+      if (btnVerify) btnVerify.onclick = runVerify;
+
+      var vId = document.getElementById('v_id');
+      if (vId) {
+        vId.onkeydown = function(e) {
+          if (e.key === 'Enter') {
+            if (e.preventDefault) e.preventDefault();
+            runVerify();
+          }
+        };
+      }
+
+      var btnLogin = document.getElementById('btnLogin');
+      if (btnLogin) btnLogin.onclick = runLogin;
+
+      var pIn = document.getElementById('p_in');
+      if (pIn) {
+        pIn.onkeydown = function(e) {
+          if (e.key === 'Enter') {
+            if (e.preventDefault) e.preventDefault();
+            runLogin();
+          }
+        };
+      }
+
+      var btnLogout = document.getElementById('btnLogout');
+      if (btnLogout) btnLogout.onclick = function() { authed = false; goSec('adm'); };
+
+      var btnOpenAdd = document.getElementById('btnOpenAdd');
+      if (btnOpenAdd) btnOpenAdd.onclick = function() { togglePanel('pAdd'); };
+
+      var btnCancelAdd = document.getElementById('btnCancelAdd');
+      if (btnCancelAdd) btnCancelAdd.onclick = function() { togglePanel('pAdd', false); };
+
+      var btnOpenPass = document.getElementById('btnOpenPass');
+      if (btnOpenPass) btnOpenPass.onclick = function() { togglePanel('pPass'); };
+
+      var btnCancelPass = document.getElementById('btnCancelPass');
+      if (btnCancelPass) btnCancelPass.onclick = function() { togglePanel('pPass', false); };
+
+      var btnSavePass = document.getElementById('btnSavePass');
+      if (btnSavePass) btnSavePass.onclick = changePass;
+
+      var btnExportCsv = document.getElementById('btnExportCsv');
+      if (btnExportCsv) btnExportCsv.onclick = exportCsv;
+
+      var qSearch = document.getElementById('qSearch');
+      if (qSearch) qSearch.oninput = drawTable;
+
+      var tbRows = document.getElementById('tbRows');
+      if (tbRows) {
+        tbRows.onclick = function(e) {
+          if (!authed || !e || !e.target) return;
+          var id = e.target.getAttribute('data-id');
+          if (!id) return;
+          var next = [];
+          for (var i = 0; i < rows.length; i++) {
+            if (String(rows[i].id) !== String(id)) next.push(rows[i]);
+          }
+          rows = next;
+          saveDb();
+          drawTable();
+          showMsg('msgDash', 'تم حذف السجل.', true);
+        };
+      }
+    }
+
     loadDb();
     updateStats();
     goSec('reg');
+    bindEvents();
   </script>
 </body>
 </html>
