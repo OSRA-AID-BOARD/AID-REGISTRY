@@ -4,59 +4,192 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>منظومة حصر وتسجيل النازحين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: Tahoma, Arial, sans-serif;
-    background: #f4f5f7;
-    color: #1e293b;
-    line-height: 1.6;
+  :root {
+    --bg: #f8fafc;
+    --bg-accent: #f1f5f9;
+    --surface: #ffffff;
+    --surface-muted: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --primary: #0f766e;
+    --primary-hover: #115e59;
+    --primary-soft: #f0fdfa;
+    --primary-border: #99f6e4;
+    --blue: #0369a1;
+    --blue-hover: #075985;
+    --green: #15803d;
+    --green-hover: #166534;
+    --red: #dc2626;
+    --dark: #1e293b;
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.16);
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
   }
 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cairo', Tahoma, Arial, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(at 12% 0%, rgba(15, 118, 110, 0.08) 0px, transparent 52%),
+      radial-gradient(at 88% 4%, rgba(3, 105, 161, 0.06) 0px, transparent 48%);
+    color: var(--text);
+    line-height: 1.65;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top Glass Navigation Bar */
   .topbar {
-    background: #b88c1e;
-    color: #fff;
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.92);
+    color: var(--text);
+    padding: 12px 20px;
     position: sticky;
     top: 0;
     z-index: 900;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    box-shadow: var(--shadow-xs);
+  }
+  .topbar-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
   .topbar-right {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
   }
   .dots-btn {
-    background: rgba(255,255,255,0.22);
-    border: 1px solid rgba(255,255,255,0.4);
-    color: #fff;
-    width: 44px;
-    height: 44px;
-    border-radius: 8px;
-    font-size: 1.5rem;
-    font-weight: bold;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    font-size: 1.25rem;
+    font-weight: 700;
     line-height: 1;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-xs);
+    transition: all 0.2s ease;
     touch-action: manipulation;
   }
-  .dots-btn:active { background: rgba(255,255,255,0.4); }
-  .topbar h1 { font-size: 1.05rem; }
-  .topbar small { font-size: 0.78rem; opacity: 0.92; display: block; }
+  .dots-btn:hover {
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+    color: var(--primary);
+    transform: translateY(-1px);
+  }
+  .dots-btn:active { transform: scale(0.97); }
 
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.05rem;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    flex-shrink: 0;
+  }
+  .topbar h1 {
+    font-size: 1.06rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .topbar small {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .topbar small::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    display: inline-block;
+  }
+
+  /* Quick Desktop Pills in Topbar */
+  .top-quick-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-accent);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .q-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .q-tab:hover { color: var(--text); background: rgba(255,255,255,0.65); }
+  .q-tab.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: var(--shadow-xs);
+  }
+  @media (max-width: 720px) {
+    .top-quick-tabs { display: none; }
+  }
+
+  /* Side Drawer */
   #menuBackdrop {
     display: none;
     position: fixed;
-    top: 0; right: 0; bottom: 0; left: 0;
-    background: rgba(15, 23, 42, 0.48);
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 950;
   }
-  body.menu-is-open #menuBackdrop {
-    display: block;
-  }
+  body.menu-is-open #menuBackdrop { display: block; }
 
   #sideMenu {
     display: none;
@@ -64,204 +197,482 @@
     top: 0;
     right: 0;
     bottom: 0;
-    width: 250px;
-    max-width: 82vw;
-    background: #c59b27;
-    color: #fff;
-    padding: 18px 12px;
+    width: 280px;
+    max-width: 84vw;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 22px 16px;
     z-index: 1000;
-    box-shadow: -4px 0 18px rgba(0,0,0,0.2);
+    box-shadow: var(--shadow-lg);
     overflow-y: auto;
   }
-  body.menu-is-open #sideMenu {
-    display: block;
-  }
+  body.menu-is-open #sideMenu { display: block; }
 
   .menu-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 12px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid rgba(255,255,255,0.3);
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
-  .menu-top span { font-weight: bold; font-size: 1rem; }
-  .x-btn {
-    background: rgba(255,255,255,0.22);
-    border: none;
+  .menu-top span {
+    font-weight: 800;
+    font-size: 1rem;
     color: #fff;
-    width: 34px;
-    height: 34px;
-    border-radius: 6px;
-    font-size: 1.15rem;
-    font-weight: bold;
-    cursor: pointer;
   }
+  .x-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .x-btn:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
 
   .menu-list { display: flex; flex-direction: column; gap: 8px; }
   .m-btn {
     width: 100%;
     text-align: right;
     background: transparent;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
+    color: #cbd5e1;
+    border: 1px solid transparent;
+    border-radius: 12px;
     padding: 12px 14px;
-    font-size: 0.95rem;
-    font-weight: bold;
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 700;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s ease;
   }
-  .m-btn:hover { background: rgba(255,255,255,0.16); }
-  .m-btn.active { background: #fff; color: #8f6d12; }
+  .m-btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+  }
+  .m-btn.active {
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+  }
 
+  /* Main Container */
   .main {
-    padding: 20px 14px 70px;
-    max-width: 960px;
+    padding: 26px 16px 80px;
+    max-width: 1040px;
     margin: 0 auto;
     width: 100%;
   }
 
+  /* Hero Banner */
+  .hero-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #134e4a 58%, #0f766e 100%);
+    color: #fff;
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-banner::after {
+    content: "";
+    position: absolute;
+    top: -40px;
+    left: -40px;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ccfbf1;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hero-banner h2 {
+    font-size: 1.32rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .hero-banner p {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    max-width: 640px;
+  }
+
+  /* Cards */
   .card {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 20px;
-    margin-bottom: 16px;
-    box-shadow: 0 3px 12px rgba(15,23,42,0.04);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .form-card-narrow {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
   }
   .card-title {
-    font-size: 1.08rem;
-    font-weight: bold;
-    color: #8f6d12;
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid #f1f5f9;
+    font-size: 1.14rem;
+    font-weight: 800;
+    color: var(--text);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
+  }
+  .card-title span.title-accent {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title span.title-accent::before {
+    content: "";
+    width: 5px;
+    height: 22px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #0f766e 0%, #14b8a6 100%);
+    display: inline-block;
   }
 
-  .sec { display: none; }
+  .sec { display: none; animation: fadeUp 0.24s ease; }
   .sec.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-  .row { margin-bottom: 12px; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+  /* Form Controls */
+  .row { margin-bottom: 15px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) {
+    .grid2 { grid-template-columns: 1fr; gap: 0; }
+    .card { padding: 18px 16px; }
+    .hero-banner { padding: 20px 18px; }
+    .hero-banner h2 { font-size: 1.15rem; }
+  }
 
-  label { display: block; font-size: 0.88rem; font-weight: bold; margin-bottom: 5px; color: #334155; }
+  label {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text-secondary);
+  }
   input, select, textarea {
     width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
     font-size: 0.94rem;
-    background: #fff;
-    color: #0f172a;
+    background: var(--surface-muted);
+    color: var(--text);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
   }
-  textarea { min-height: 68px; resize: vertical; }
+  input:hover, select:hover, textarea:hover {
+    border-color: var(--border-strong);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+  }
+  input::placeholder, textarea::placeholder {
+    color: #94a3b8;
+  }
+  textarea { min-height: 78px; resize: vertical; }
 
+  /* Buttons */
   .btn {
-    padding: 10px 15px;
+    padding: 10px 18px;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
     font-size: 0.9rem;
-    font-weight: bold;
+    font-weight: 700;
     cursor: pointer;
     color: #fff;
-    background: #b88c1e;
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+    box-shadow: 0 2px 6px rgba(15, 118, 110, 0.22);
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
   }
-  .btn.blue { background: #0284c7; }
-  .btn.green { background: #15803d; }
-  .btn.dark { background: #334155; }
-  .btn.gray { background: #64748b; }
-  .btn.red { background: #dc2626; padding: 6px 10px; font-size: 0.8rem; }
-  .btn.full { width: 100%; padding: 12px; }
+  .btn:hover {
+    background: linear-gradient(135deg, #115e59 0%, #0f766e 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+  }
+  .btn:active { transform: translateY(0); }
 
+  .btn.blue {
+    background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+    box-shadow: 0 2px 6px rgba(3, 105, 161, 0.22);
+  }
+  .btn.blue:hover {
+    background: linear-gradient(135deg, #075985 0%, #0369a1 100%);
+    box-shadow: 0 4px 12px rgba(3, 105, 161, 0.28);
+  }
+
+  .btn.green {
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+    box-shadow: 0 2px 6px rgba(21, 128, 61, 0.22);
+  }
+  .btn.green:hover {
+    background: linear-gradient(135deg, #166534 0%, #15803d 100%);
+    box-shadow: 0 4px 12px rgba(21, 128, 61, 0.28);
+  }
+
+  .btn.dark {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    box-shadow: 0 2px 6px rgba(30, 41, 59, 0.2);
+  }
+  .btn.dark:hover { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+
+  .btn.gray {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid var(--border-strong);
+    box-shadow: none;
+  }
+  .btn.gray:hover { background: #e2e8f0; color: #0f172a; box-shadow: none; }
+
+  .btn.red {
+    background: #fef2f2;
+    color: var(--red);
+    border: 1px solid #fecaca;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    box-shadow: none;
+  }
+  .btn.red:hover {
+    background: var(--red);
+    color: #fff;
+    border-color: var(--red);
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25);
+  }
+
+  .btn.full { width: 100%; padding: 13px 18px; font-size: 0.96rem; }
+
+  /* Alerts & Messages */
   .msg {
     display: none;
-    padding: 10px 12px;
-    border-radius: 8px;
-    margin-bottom: 12px;
+    padding: 12px 15px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
     font-size: 0.88rem;
-    font-weight: bold;
+    font-weight: 700;
+    border: 1px solid transparent;
   }
-  .msg.ok { display: block; background: #dcfce7; color: #166534; }
-  .msg.err { display: block; background: #fee2e2; color: #991b1b; }
+  .msg.ok {
+    display: block;
+    background: #ecfdf5;
+    color: #065f46;
+    border-color: #a7f3d0;
+  }
+  .msg.err {
+    display: block;
+    background: #fef2f2;
+    color: #991b1b;
+    border-color: #fecaca;
+  }
 
-  .vbar { display: flex; gap: 8px; flex-wrap: wrap; }
-  .vbar input { flex: 1; min-width: 180px; }
-  .vres { display: none; margin-top: 14px; padding: 14px; border-radius: 8px; font-size: 0.9rem; }
-  .vres.ok { display: block; background: #dcfce7; color: #14532d; }
-  .vres.err { display: block; background: #fee2e2; color: #7f1d1d; }
-  .vrow { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed rgba(20,83,45,0.2); }
+  /* Verification & Digital Receipt */
+  .vbar { display: flex; gap: 10px; flex-wrap: wrap; }
+  .vbar input { flex: 1; min-width: 200px; }
+  .vres { display: none; margin-top: 18px; border-radius: var(--radius-md); font-size: 0.92rem; }
+  .vres.ok { display: block; background: transparent; padding: 0; }
+  .vres.err {
+    display: block;
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    padding: 14px 16px;
+  }
+  .vrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 4px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .vrow span:first-child { color: var(--text-muted); font-weight: 600; font-size: 0.86rem; }
   .vrow:last-child { border-bottom: none; }
 
   .receipt-card {
-    background: #fff;
-    border: 2px solid #b88c1e;
-    border-radius: 10px;
-    padding: 16px;
-    color: #1e293b;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-top: 5px solid var(--primary);
+    border-radius: var(--radius-md);
+    padding: 22px;
+    color: var(--text);
+    box-shadow: var(--shadow-md);
   }
   .receipt-header {
-    text-align: center;
-    padding-bottom: 10px;
-    margin-bottom: 10px;
-    border-bottom: 2px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px dashed var(--border-strong);
   }
-  .receipt-header h4 { color: #8f6d12; font-size: 1rem; margin-bottom: 2px; }
+  .receipt-header h4 { color: var(--text); font-size: 1.04rem; font-weight: 800; }
   .receipt-badge {
-    display: inline-block;
-    background: #dcfce7;
-    color: #166534;
-    padding: 2px 10px;
-    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    padding: 4px 12px;
+    border-radius: 999px;
     font-size: 0.8rem;
-    font-weight: bold;
+    font-weight: 700;
   }
-  .receipt-actions { margin-top: 12px; }
+  .receipt-badge::before {
+    content: "✓";
+    font-weight: 800;
+  }
+  .receipt-actions { margin-top: 16px; }
 
-  .stats-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  /* Admin KPI Stats & Panels */
+  .stats-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .stat-pill {
-    background: #fdf6dc;
-    border: 1px solid #ecd587;
-    color: #7c5d0b;
-    padding: 5px 12px;
-    border-radius: 8px;
-    font-size: 0.86rem;
-    font-weight: bold;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--primary-hover);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
   }
+  .stat-pill strong { font-size: 0.96rem; margin-right: 3px; }
 
   .panel {
     display: none;
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 14px;
-    margin-bottom: 12px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
   }
-  .panel.open { display: block; }
+  .panel.open { display: block; animation: fadeUp 0.2s ease; }
+  .panel h3 {
+    margin: 0 0 14px !important;
+    color: var(--primary) !important;
+    font-size: 1rem !important;
+    font-weight: 800;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
 
-  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; margin-bottom: 12px; }
-  .toolbar .search { flex: 1; min-width: 200px; }
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    background: var(--surface-muted);
+    padding: 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+  }
+  .toolbar .search {
+    flex: 1;
+    min-width: 220px;
+    background: #fff;
+  }
 
-  .twrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
-  table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 0.88rem; }
-  th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #e2e8f0; }
-  th { background: #f8fafc; color: #475569; }
-  .empty { display: none; text-align: center; padding: 20px; color: #64748b; }
+  /* Modern Data Table */
+  .twrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: #fff;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 740px;
+    font-size: 0.88rem;
+  }
+  th, td {
+    padding: 12px 14px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  th {
+    background: #f8fafc;
+    color: var(--text-secondary);
+    font-weight: 800;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  tbody tr { transition: background-color 0.15s ease; }
+  tbody tr:hover { background-color: #f8fafc; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .empty {
+    display: none;
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
 </style>
 </head>
 <body>
 
   <header class="topbar">
-    <div class="topbar-right">
-      <button type="button" id="dotsBtn" class="dots-btn" aria-label="القائمة">&#8942;</button>
-      <div>
-        <h1>منظومة حصر النازحين</h1>
-        <small id="currentSectionLabel">تسجيل أسرة</small>
+    <div class="topbar-inner">
+      <div class="topbar-right">
+        <button type="button" id="dotsBtn" class="dots-btn" aria-label="القائمة">&#9776;</button>
+        <div class="brand-wrap">
+          <div class="brand-badge">ح</div>
+          <div>
+            <h1>منظومة حصر النازحين</h1>
+            <small id="currentSectionLabel">تسجيل أسرة</small>
+          </div>
+        </div>
+      </div>
+      <div class="top-quick-tabs" aria-label="التنقل السريع">
+        <button type="button" class="q-tab" data-quick-sec="reg">تسجيل أسرة</button>
+        <button type="button" class="q-tab" data-quick-sec="ver">بحث برقم الهوية</button>
+        <button type="button" class="q-tab" data-quick-sec="self">تحديث بياناتي</button>
       </div>
     </div>
   </header>
@@ -281,9 +692,15 @@
   </aside>
 
   <main class="main">
+    <div class="hero-banner">
+      <span class="hero-tag">البوابة الإلكترونية الموحدة</span>
+      <h2>منظومة حصر وتسجيل بيانات الأسر</h2>
+      <p>سجّل بيانات أسرتك، أو تحقق من حالة تسجيلك، أو حدّث بيانات السكن والتواصل بسهولة وأمان.</p>
+    </div>
+
     <section id="sec_reg" class="sec active">
-      <div class="card">
-        <div class="card-title"><span>بيانات رب الأسرة</span></div>
+      <div class="card form-card-narrow">
+        <div class="card-title"><span class="title-accent">بيانات رب الأسرة</span></div>
         <div id="msgReg" class="msg"></div>
         <form id="formReg">
           <div class="row">
@@ -330,8 +747,8 @@
     </section>
 
     <section id="sec_ver" class="sec">
-      <div class="card">
-        <div class="card-title"><span>بحث وتحقق برقم الهوية</span></div>
+      <div class="card form-card-narrow">
+        <div class="card-title"><span class="title-accent">بحث وتحقق برقم الهوية</span></div>
         <div class="vbar">
           <input type="text" id="v_id" placeholder="أدخل رقم الهوية">
           <button type="button" id="btnVerify" class="btn blue">تحقق</button>
@@ -341,23 +758,23 @@
     </section>
 
     <section id="sec_self" class="sec">
-      <div class="card">
-        <div class="card-title"><span>تحديث بيانات رب الأسرة</span></div>
-        <p style="font-size:0.88rem;color:#475569;margin-bottom:12px;">أدخل رقم الهوية ورقم الجوال المسجل مسبقاً لعرض بياناتك وتعديلها.</p>
+      <div class="card form-card-narrow">
+        <div class="card-title"><span class="title-accent">تحديث بيانات رب الأسرة</span></div>
+        <p style="font-size:0.88rem;color:#475569;margin-bottom:14px;">أدخل رقم الهوية ورقم الجوال المسجل مسبقاً لعرض بياناتك وتعديلها.</p>
         <div id="msgSelf" class="msg"></div>
         <div class="grid2" style="margin-bottom:12px;">
-          <div class="row" style="margin-bottom:0;">
+          <div class="row">
             <label for="s_lookup_id">رقم الهوية *</label>
             <input type="text" id="s_lookup_id" placeholder="أدخل رقم الهوية">
           </div>
-          <div class="row" style="margin-bottom:0;">
+          <div class="row">
             <label for="s_lookup_phone">رقم الجوال المسجل *</label>
             <input type="text" id="s_lookup_phone" placeholder="أدخل رقم الجوال للتحقق">
           </div>
         </div>
         <button type="button" id="btnSelfLookup" class="btn blue full" style="margin-bottom:14px;">عرض بياناتي للتعديل</button>
 
-        <form id="formSelfUpd" style="display:none;border-top:1px solid #e2e8f0;padding-top:14px;">
+        <form id="formSelfUpd" style="display:none;border-top:1px solid #e2e8f0;padding-top:16px;">
           <input type="hidden" id="s_row_id">
           <div class="row">
             <label for="s_name">الاسم الرباعي *</label>
@@ -403,8 +820,8 @@
     </section>
 
     <section id="sec_adm" class="sec">
-      <div id="loginBox" class="card" style="max-width:400px;margin:0 auto;">
-        <div class="card-title"><span>دخول الإدارة</span></div>
+      <div id="loginBox" class="card" style="max-width:420px;margin:0 auto;">
+        <div class="card-title"><span class="title-accent">دخول الإدارة</span></div>
         <div id="msgLogin" class="msg"></div>
         <div class="row">
           <label for="p_in">كلمة المرور</label>
@@ -415,7 +832,7 @@
 
       <div id="dashBox" class="card" style="display:none;">
         <div class="card-title">
-          <span>كشف المسجلين</span>
+          <span class="title-accent">كشف المسجلين</span>
           <div class="stats-row">
             <span class="stat-pill">الأسر: <strong id="stFam">0</strong></span>
             <span class="stat-pill">الأفراد: <strong id="stMem">0</strong></span>
@@ -425,7 +842,7 @@
         <div id="msgDash" class="msg"></div>
 
         <div id="pAdd" class="panel">
-          <h3 style="margin:0 0 10px;color:#8f6d12;font-size:0.98rem;">إضافة أسرة يدوياً</h3>
+          <h3>إضافة أسرة يدوياً</h3>
           <form id="fMan">
             <div class="row"><label>الاسم الرباعي *</label><input type="text" id="m_name" required></div>
             <div class="grid2">
@@ -446,13 +863,15 @@
             </div>
             <div class="row"><label>مكان النزوح *</label><input type="text" id="m_loc" required></div>
             <div class="row"><label>ملاحظات</label><textarea id="m_notes"></textarea></div>
-            <button type="submit" class="btn">حفظ</button>
-            <button type="button" id="btnCancelAdd" class="btn gray">إلغاء</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="btn">حفظ</button>
+              <button type="button" id="btnCancelAdd" class="btn gray">إلغاء</button>
+            </div>
           </form>
         </div>
 
         <div id="pUpd" class="panel">
-          <h3 style="margin:0 0 10px;color:#8f6d12;font-size:0.98rem;">تحديث بيانات أسرة</h3>
+          <h3>تحديث بيانات أسرة</h3>
           <form id="fUpd">
             <input type="hidden" id="u_row_id">
             <div class="row"><label>الاسم الرباعي *</label><input type="text" id="u_name" required></div>
@@ -474,34 +893,40 @@
             </div>
             <div class="row"><label>مكان النزوح *</label><input type="text" id="u_loc" required></div>
             <div class="row"><label>ملاحظات</label><textarea id="u_notes"></textarea></div>
-            <button type="submit" class="btn blue">حفظ التعديلات</button>
-            <button type="button" id="btnCancelUpd" class="btn gray">إلغاء</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="btn blue">حفظ التعديلات</button>
+              <button type="button" id="btnCancelUpd" class="btn gray">إلغاء</button>
+            </div>
           </form>
         </div>
 
         <div id="pPass" class="panel">
-          <h3 style="margin:0 0 10px;color:#8f6d12;font-size:0.98rem;">تغيير كلمة المرور</h3>
+          <h3>تغيير كلمة المرور</h3>
           <div class="row"><label>الكلمة الحالية</label><input type="password" id="c_old"></div>
           <div class="grid2">
             <div class="row"><label>الكلمة الجديدة</label><input type="password" id="c_new"></div>
             <div class="row"><label>تأكيد الجديدة</label><input type="password" id="c_conf"></div>
           </div>
-          <button type="button" id="btnSavePass" class="btn">حفظ الكلمة</button>
-          <button type="button" id="btnCancelPass" class="btn gray">إلغاء</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btnSavePass" class="btn">حفظ الكلمة</button>
+            <button type="button" id="btnCancelPass" class="btn gray">إلغاء</button>
+          </div>
         </div>
 
         <div id="pEnd" class="panel">
-          <h3 style="margin:0 0 10px;color:#8f6d12;font-size:0.98rem;">رابط استقبال التسجيلات الخارجي (اختياري)</h3>
+          <h3>رابط استقبال التسجيلات الخارجي (اختياري)</h3>
           <div class="row">
             <label for="e_url">رابط الاستقبال (مثال: https://formspree.io/f/xxxxxxxx)</label>
             <input type="url" id="e_url" placeholder="اتركه فارغاً للتخزين المحلي فقط">
           </div>
-          <button type="button" id="btnSaveEnd" class="btn">حفظ الرابط</button>
-          <button type="button" id="btnCancelEnd" class="btn gray">إلغاء</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btnSaveEnd" class="btn">حفظ الرابط</button>
+            <button type="button" id="btnCancelEnd" class="btn gray">إلغاء</button>
+          </div>
         </div>
 
         <div id="pSb" class="panel">
-          <h3 style="margin:0 0 10px;color:#8f6d12;font-size:0.98rem;">إعداد قاعدة بيانات Supabase</h3>
+          <h3>إعداد قاعدة بيانات Supabase</h3>
           <div class="row">
             <label for="sb_url">رابط المشروع (Project URL)</label>
             <input type="url" id="sb_url" placeholder="https://xxxx.supabase.co">
@@ -516,8 +941,10 @@
               <input type="text" id="sb_table" placeholder="nazihin_records">
             </div>
           </div>
-          <button type="button" id="btnSaveSb" class="btn green">حفظ ومزامنة Supabase</button>
-          <button type="button" id="btnCancelSb" class="btn gray">إلغاء</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btnSaveSb" class="btn green">حفظ ومزامنة Supabase</button>
+            <button type="button" id="btnCancelSb" class="btn gray">إلغاء</button>
+          </div>
         </div>
 
         <div class="toolbar">
@@ -544,7 +971,7 @@
     </section>
   </main>
 
-  <script>
+<script>
     var K_DATA = 'nazihin_v2200_rows';
     var K_PASS = 'nazihin_v2200_pass';
     var K_ENDPOINT = 'nazihin_v2200_endpoint';
@@ -942,6 +1369,11 @@
         var navEl = document.getElementById('nav_' + k);
         if (navEl) navEl.className = 'm-btn' + (curSec === k ? ' active' : '');
       }
+      var qTabs = document.querySelectorAll('.q-tab[data-quick-sec]');
+      for (var q = 0; q < qTabs.length; q++) {
+        var isAct = qTabs[q].getAttribute('data-quick-sec') === curSec;
+        qTabs[q].className = 'q-tab' + (isAct ? ' active' : '');
+      }
       document.getElementById('currentSectionLabel').textContent = titles[curSec] || '';
       closeMenu();
 
@@ -1141,11 +1573,11 @@
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, 760, 550);
-      ctx.strokeStyle = '#b88c1e';
+      ctx.strokeStyle = '#0f766e';
       ctx.lineWidth = 6;
       ctx.strokeRect(18, 18, 724, 514);
 
-      ctx.fillStyle = '#b88c1e';
+      ctx.fillStyle = '#0f766e';
       ctx.fillRect(18, 18, 724, 76);
 
       ctx.fillStyle = '#ffffff';
@@ -1496,6 +1928,12 @@
           goSec(this.getAttribute('data-sec'));
         };
       }
+      var qTabs = document.querySelectorAll('.q-tab[data-quick-sec]');
+      for (var q = 0; q < qTabs.length; q++) {
+        qTabs[q].onclick = function() {
+          goSec(this.getAttribute('data-quick-sec'));
+        };
+      }
 
       var formReg = document.getElementById('formReg');
       if (formReg) {
@@ -1663,4 +2101,4 @@
     }
   </script>
 </body>
-             </html>
+ </html>
