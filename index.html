@@ -276,6 +276,7 @@
     <nav class="menu-list">
       <button type="button" id="nav_reg" class="m-btn active" data-sec="reg">تسجيل أسرة</button>
       <button type="button" id="nav_ver" class="m-btn" data-sec="ver">بحث برقم الهوية</button>
+      <button type="button" id="nav_self" class="m-btn" data-sec="self">تحديث بياناتي</button>
     </nav>
   </aside>
 
@@ -336,6 +337,68 @@
           <button type="button" id="btnVerify" class="btn blue">تحقق</button>
         </div>
         <div id="v_res" class="vres"></div>
+      </div>
+    </section>
+
+    <section id="sec_self" class="sec">
+      <div class="card">
+        <div class="card-title"><span>تحديث بيانات رب الأسرة</span></div>
+        <p style="font-size:0.88rem;color:#475569;margin-bottom:12px;">أدخل رقم الهوية ورقم الجوال المسجل مسبقاً لعرض بياناتك وتعديلها.</p>
+        <div id="msgSelf" class="msg"></div>
+        <div class="grid2" style="margin-bottom:12px;">
+          <div class="row" style="margin-bottom:0;">
+            <label for="s_lookup_id">رقم الهوية *</label>
+            <input type="text" id="s_lookup_id" placeholder="أدخل رقم الهوية">
+          </div>
+          <div class="row" style="margin-bottom:0;">
+            <label for="s_lookup_phone">رقم الجوال المسجل *</label>
+            <input type="text" id="s_lookup_phone" placeholder="أدخل رقم الجوال للتحقق">
+          </div>
+        </div>
+        <button type="button" id="btnSelfLookup" class="btn blue full" style="margin-bottom:14px;">عرض بياناتي للتعديل</button>
+
+        <form id="formSelfUpd" style="display:none;border-top:1px solid #e2e8f0;padding-top:14px;">
+          <input type="hidden" id="s_row_id">
+          <div class="row">
+            <label for="s_name">الاسم الرباعي *</label>
+            <input type="text" id="s_name" required>
+          </div>
+          <div class="grid2">
+            <div class="row">
+              <label for="s_id_readonly">رقم الهوية (غير قابل للتعديل)</label>
+              <input type="text" id="s_id_readonly" readonly style="background:#f1f5f9;color:#64748b;">
+            </div>
+            <div class="row">
+              <label for="s_phone">رقم الجوال *</label>
+              <input type="text" id="s_phone" required>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="row">
+              <label for="s_cnt">عدد الأفراد *</label>
+              <input type="number" id="s_cnt" min="1" max="50" value="1" required>
+            </div>
+            <div class="row">
+              <label for="s_house">نوع السكن</label>
+              <select id="s_house">
+                <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option>
+                <option value="خيمة">خيمة</option>
+                <option value="عند أقارب">عند أقارب</option>
+                <option value="شقة مستأجرة">شقة مستأجرة</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <label for="s_loc">مكان النزوح الحالي *</label>
+            <input type="text" id="s_loc" required>
+          </div>
+          <div class="row">
+            <label for="s_notes">ملاحظات</label>
+            <textarea id="s_notes"></textarea>
+          </div>
+          <button type="submit" id="btnSelfSave" class="btn green full">حفظ التعديلات</button>
+        </form>
       </div>
     </section>
 
@@ -499,7 +562,7 @@
     var curSec = 'reg';
     var lastVerified = null;
 
-    var titles = { reg: 'تسجيل أسرة', ver: 'بحث برقم الهوية', adm: 'إدارة' };
+    var titles = { reg: 'تسجيل أسرة', ver: 'بحث برقم الهوية', self: 'تحديث بياناتي', adm: 'إدارة' };
 
     function openMenu() {
       document.body.classList.add('menu-is-open');
@@ -871,7 +934,7 @@
         s = 'reg';
       }
       curSec = s;
-      var arr = ['reg', 'ver', 'adm'];
+      var arr = ['reg', 'ver', 'self', 'adm'];
       for (var i = 0; i < arr.length; i++) {
         var k = arr[i];
         var secEl = document.getElementById('sec_' + k);
@@ -1132,6 +1195,103 @@
       } catch (e) {}
     }
 
+    function runSelfLookup() {
+      var idTarget = normNum(document.getElementById('s_lookup_id').value);
+      var phoneTarget = normNum(document.getElementById('s_lookup_phone').value);
+      var formEl = document.getElementById('formSelfUpd');
+
+      if (!idTarget || !phoneTarget) {
+        formEl.style.display = 'none';
+        showMsg('msgSelf', 'يرجى إدخال رقم الهوية ورقم الجوال المسجل للتحقق.', false);
+        return;
+      }
+
+      var hit = findRecordByIdNum(idTarget, null);
+      if (!hit && hasSupabase() && !window._sbSelfLookupOnce) {
+        window._sbSelfLookupOnce = true;
+        showMsg('msgSelf', 'جاري البحث والتحقق من قاعدة البيانات...', true);
+        pullFromSupabase(function() {
+          runSelfLookup();
+          window._sbSelfLookupOnce = false;
+        });
+        return;
+      }
+
+      if (!hit) {
+        formEl.style.display = 'none';
+        showMsg('msgSelf', 'لم يتم العثور على تسجيل برقم الهوية المدخل.', false);
+        return;
+      }
+
+      if (normNum(hit.phone) !== phoneTarget) {
+        formEl.style.display = 'none';
+        showMsg('msgSelf', 'رقم الجوال المدخل غير مطابق للرقم المسجل لهذه الهوية.', false);
+        return;
+      }
+
+      document.getElementById('msgSelf').className = 'msg';
+      document.getElementById('s_row_id').value = String(hit.id);
+      document.getElementById('s_name').value = hit.name || '';
+      document.getElementById('s_id_readonly').value = hit.idNum || '';
+      document.getElementById('s_phone').value = hit.phone || '';
+      document.getElementById('s_cnt').value = String(hit.cnt || 1);
+      document.getElementById('s_house').value = hit.house || 'مركز إيواء / مدرسة';
+      document.getElementById('s_loc').value = hit.loc || '';
+      document.getElementById('s_notes').value = hit.notes || '';
+      formEl.style.display = 'block';
+      showMsg('msgSelf', 'تم التحقق بنجاح، يمكنك تعديل بياناتك بالأسفل ثم الضغط على حفظ التعديلات.', true);
+    }
+
+    function saveSelfUpdate() {
+      var rowId = (document.getElementById('s_row_id').value || '').trim();
+      var nameVal = (document.getElementById('s_name').value || '').trim();
+      var phoneVal = normNum(document.getElementById('s_phone').value);
+      var cntVal = Number(document.getElementById('s_cnt').value) || 1;
+      var houseVal = document.getElementById('s_house').value;
+      var locVal = (document.getElementById('s_loc').value || '').trim();
+      var notesVal = (document.getElementById('s_notes').value || '').trim();
+
+      if (!nameVal || !phoneVal || !locVal) {
+        showMsg('msgSelf', 'يرجى تعبئة جميع الحقول المطلوبة.', false);
+        return;
+      }
+
+      var updatedRec = null;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === String(rowId)) {
+          rows[i].name = nameVal;
+          rows[i].phone = phoneVal;
+          rows[i].cnt = cntVal;
+          rows[i].house = houseVal;
+          rows[i].loc = locVal;
+          rows[i].notes = notesVal;
+          updatedRec = rows[i];
+          break;
+        }
+      }
+      if (!updatedRec) {
+        showMsg('msgSelf', 'تعذر العثور على السجل، أعد البحث برقم الهوية.', false);
+        return;
+      }
+
+      saveDb();
+      updateStats();
+      if (authed) drawTable();
+      document.getElementById('s_lookup_phone').value = phoneVal;
+      showMsg('msgSelf', 'تم حفظ التعديلات محلياً، جاري التحديث في قاعدة البيانات...', true);
+
+      updateRecordInSupabase(updatedRec, function(ok, errMsg) {
+        if (ok) {
+          showMsg('msgSelf', 'تم تحديث بياناتك بنجاح في قاعدة البيانات.', true);
+          pullFromSupabase();
+        } else if (hasSupabase()) {
+          showMsg('msgSelf', 'تم الحفظ محلياً، ولكن تعذر التحديث في قاعدة البيانات (' + errMsg + ').', false);
+        } else {
+          showMsg('msgSelf', 'تم تحديث بياناتك بنجاح.', true);
+        }
+      });
+    }
+
     function runVerify() {
       var target = normNum(document.getElementById('v_id').value);
       var res = document.getElementById('v_res');
@@ -1153,11 +1313,21 @@
             '<div class="vrow"><span>عدد الأفراد:</span><span>' + Number(hit.cnt) + '</span></div>' +
             '<div class="vrow"><span>المكان والسكن:</span><span>' + esc(hit.loc) + ' (' + esc(hit.house) + ')</span></div>' +
             '<div class="vrow"><span>تاريخ ووقت التسجيل:</span><span>' + esc((hit.regDate || '-') + (hit.regTime ? ' - ' + hit.regTime : '')) + '</span></div>' +
-            '<div class="receipt-actions"><button type="button" id="btnSaveReceiptImg" class="btn green full">حفظ صورة الإيصال</button></div>' +
+            '<div class="receipt-actions" style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="btnSaveReceiptImg" class="btn green" style="flex:1;">حفظ صورة الإيصال</button><button type="button" id="btnGoSelfUpd" class="btn blue" style="flex:1;">تعديل البيانات</button></div>' +
           '</div>';
         var imgBtn = document.getElementById('btnSaveReceiptImg');
         if (imgBtn) {
           imgBtn.onclick = function() { downloadReceiptImage(lastVerified); };
+        }
+        var goSelfBtn = document.getElementById('btnGoSelfUpd');
+        if (goSelfBtn) {
+          goSelfBtn.onclick = function() {
+            document.getElementById('s_lookup_id').value = lastVerified.idNum || '';
+            document.getElementById('s_lookup_phone').value = '';
+            document.getElementById('formSelfUpd').style.display = 'none';
+            document.getElementById('msgSelf').className = 'msg';
+            goSec('self');
+          };
         }
       } else if (hasSupabase() && !window._sbSearchedOnce) {
         window._sbSearchedOnce = true;
@@ -1348,6 +1518,28 @@
       var btnVerify = document.getElementById('btnVerify');
       if (btnVerify) btnVerify.onclick = runVerify;
 
+      var btnSelfLookup = document.getElementById('btnSelfLookup');
+      if (btnSelfLookup) btnSelfLookup.onclick = runSelfLookup;
+
+      var sLookupPhone = document.getElementById('s_lookup_phone');
+      if (sLookupPhone) {
+        sLookupPhone.onkeydown = function(e) {
+          if (e.key === 'Enter') {
+            if (e.preventDefault) e.preventDefault();
+            runSelfLookup();
+          }
+        };
+      }
+
+      var formSelfUpd = document.getElementById('formSelfUpd');
+      if (formSelfUpd) {
+        formSelfUpd.onsubmit = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          saveSelfUpdate();
+          return false;
+        };
+      }
+
       var vId = document.getElementById('v_id');
       if (vId) {
         vId.onkeydown = function(e) {
@@ -1471,4 +1663,4 @@
     }
   </script>
 </body>
- </html>
+             </html>
