@@ -598,18 +598,18 @@
 
     function normalizeRecord(item, fallbackIdx) {
       if (!item || typeof item !== 'object') return null;
-      var idNumNorm = normNum(item.idNum || item.id_num || item.nationalId || '');
-      var nameStr = String(item.name || item.fullName || '').trim();
+      var idNumNorm = normNum(item.idNum || item.id_num || item['رقم_المعرف'] || item.nationalId || '');
+      var nameStr = String(item.name || item['الاسم'] || item.fullName || '').trim();
       if (!idNumNorm && !nameStr) return null;
       return {
         id: String(item.id || (Date.now() + '_' + (fallbackIdx || 0))),
         name: nameStr,
         idNum: idNumNorm,
-        phone: normNum(item.phone || ''),
+        phone: normNum(item.phone || item['هاتف'] || ''),
         cnt: Number(item.cnt || item.members || 1) || 1,
-        house: item.house || item.housing || 'مركز إيواء / مدرسة',
+        house: item.house || item['منزل'] || item.housing || 'مركز إيواء / مدرسة',
         loc: item.loc || item.location || '',
-        notes: item.notes || '',
+        notes: item.notes || item['ملاحظات'] || '',
         regDate: item.regDate || item.reg_date || '',
         regTime: item.regTime || item.reg_time || ''
       };
@@ -662,13 +662,13 @@
       if (!hasSupabase() || !rec) return;
       var payload = {
         id: rec.id,
-        name: rec.name,
-        id_num: rec.idNum,
-        phone: rec.phone,
+        "الاسم": rec.name,
+        "رقم_المعرف": rec.idNum,
+        "هاتف": rec.phone,
         cnt: rec.cnt,
-        house: rec.house,
+        "منزل": rec.house,
         loc: rec.loc,
-        notes: rec.notes,
+        "ملاحظات": rec.notes,
         reg_date: rec.regDate,
         reg_time: rec.regTime
       };
