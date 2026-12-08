@@ -658,17 +658,20 @@
       };
     }
 
-    function pushToSupabase(rec) {
-      if (!hasSupabase() || !rec) return;
+    function pushToSupabase(rec, onDone) {
+      if (!hasSupabase() || !rec) {
+        if (typeof onDone === 'function') onDone(false, '');
+        return;
+      }
       var payload = {
         id: rec.id,
-        "الاسم": rec.name,
-        "رقم_المعرف": rec.idNum,
-        "هاتف": rec.phone,
+        name: rec.name,
+        id_num: rec.idNum,
+        phone: rec.phone,
         cnt: rec.cnt,
-        "منزل": rec.house,
+        house: rec.house,
         loc: rec.loc,
-        "ملاحظات": rec.notes,
+        notes: rec.notes,
         reg_date: rec.regDate,
         reg_time: rec.regTime
       };
@@ -676,7 +679,22 @@
         method: 'POST',
         headers: sbHeaders(),
         body: JSON.stringify(payload)
-      }).catch(function() {});
+      })
+      .then(function(resp) {
+        if (!resp.ok) {
+          return resp.text().then(function(errTxt) {
+            throw new Error('HTTP ' + resp.status + (errTxt ? ': ' + errTxt : ''));
+          });
+        }
+        return resp.json().catch(function() { return null; });
+      })
+      .then(function() {
+        if (typeof onDone === 'function') onDone(true, '');
+      })
+      .catch(function(err) {
+        var msg = (err && err.message) ? err.message : 'تعذر الإرسال إلى Supabase';
+        if (typeof onDone === 'function') onDone(false, msg);
+      });
     }
 
     function deleteFromSupabase(idVal) {
@@ -798,12 +816,29 @@
       togglePanel('pSb', false);
       if (hasSupabase()) {
         showMsg('msgDash', 'تم حفظ إعدادات Supabase وجاري المزامنة...', true);
-        for (var i = 0; i < rows.length; i++) {
-          pushToSupabase(rows[i]);
+        var pending = rows.length;
+        var lastErr = '';
+        if (pending === 0) {
+          pullFromSupabase(function(ok) {
+            showMsg('msgDash', ok ? 'تم الربط والمزامنة مع Supabase بنجاح.' : 'تم حفظ البيانات، تأكد من إنشاء الجدول وصلاحيات RLS في Supabase.', ok);
+          });
+        } else {
+          for (var i = 0; i < rows.length; i++) {
+            pushToSupabase(rows[i], function(ok, errDetail) {
+              if (!ok && errDetail) lastErr = errDetail;
+              pending--;
+              if (pending === 0) {
+                pullFromSupabase(function(pullOk) {
+                  if (pullOk && !lastErr) {
+                    showMsg('msgDash', 'تم الربط والمزامنة مع Supabase بنجاح.', true);
+                  } else {
+                    showMsg('msgDash', 'تم الحفظ محلياً، تحقق من صلاحيات RLS في Supabase' + (lastErr ? ' (' + lastErr + ')' : '.'), false);
+                  }
+                });
+              }
+            });
+          }
         }
-        pullFromSupabase(function(ok) {
-          showMsg('msgDash', ok ? 'تم الربط والمزامنة مع Supabase بنجاح.' : 'تم حفظ البيانات، تأكد من إنشاء الجدول وصلاحيات RLS في Supabase.', ok);
-        });
       } else {
         showMsg('msgDash', 'تم مسح إعدادات Supabase والاعتماد على التخزين المحلي.', true);
       }
@@ -858,8 +893,15 @@
       updateStats();
 
       var recSaved = rows[0];
+      var targetMsgId = mode === 'man' ? 'msgDash' : 'msgReg';
       if (recSaved) {
-        pushToSupabase(recSaved);
+        pushToSupabase(recSaved, function(ok, errDetail) {
+          if (ok) {
+            showMsg(targetMsgId, 'تم حفظ البيانات ورفعها إلى قاعدة البيانات بنجاح.', true);
+          } else if (hasSupabase()) {
+            showMsg(targetMsgId, 'تم الحفظ محلياً، ولكن تعذر الرفع إلى Supabase (' + errDetail + '). تحقق من صلاحيات RLS للجدول.', false);
+          }
+        });
       }
       if (formEndpoint && /^https?:\/\//i.test(formEndpoint) && recSaved) {
         try {
