@@ -202,6 +202,37 @@
   .vrow { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed rgba(20,83,45,0.2); }
   .vrow:last-child { border-bottom: none; }
 
+  /* بطاقة حفظ صورة الإيصال في البحث */
+  .receipt-card {
+    background: #fff;
+    border: 2px solid #b88c1e;
+    border-radius: 10px;
+    padding: 16px;
+    color: #1e293b;
+  }
+  .receipt-header {
+    text-align: center;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #f1f5f9;
+  }
+  .receipt-header h4 { color: #8f6d12; font-size: 1rem; margin-bottom: 2px; }
+  .receipt-badge {
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: bold;
+  }
+  .receipt-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
   .stats-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .stat-pill {
     background: #fdf6dc;
@@ -415,6 +446,7 @@
       var adminPass = 'admin';
       var authed = false;
       var curSec = 'reg';
+      var lastVerifiedRecord = null;
 
       var sectionTitles = {
         reg: 'تسجيل أسرة',
@@ -545,9 +577,83 @@
         }
       }
 
+      /* رسم وتحميل صورة الإيصال مباشرة عبر Canvas بدون أي مكتبات خارجية */
+      function downloadReceiptImage(rec) {
+        if (!rec) return;
+        var canvas = document.createElement('canvas');
+        var w = 760;
+        var h = 500;
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+
+        // الخلفية البيضاء والإطار الذهبي
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = '#b88c1e';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(18, 18, w - 36, h - 36);
+
+        // الترويسة الذهبية
+        ctx.fillStyle = '#b88c1e';
+        ctx.fillRect(18, 18, w - 36, 76);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px Tahoma, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('إيصال تأكيد تسجيل أسرة - منظومة حصر النازحين', w / 2, 65);
+
+        // البيانات من اليمين لليسار
+        ctx.textAlign = 'right';
+        var fields = [
+          ['حالة التسجيل:', 'مسجل ومؤكد'],
+          ['الاسم الرباعي:', rec.name || '-'],
+          ['رقم الهوية:', rec.idNum || '-'],
+          ['رقم الجوال:', rec.phone || '-'],
+          ['عدد الأفراد:', String(rec.cnt || 1) + ' أفراد'],
+          ['مكان النزوح:', (rec.loc || '-') + ' (' + (rec.house || '-') + ')'],
+          ['ملاحظات:', rec.notes || 'لا يوجد']
+        ];
+
+        var startY = 140;
+        var stepY = 46;
+        for (var i = 0; i < fields.length; i++) {
+          var y = startY + i * stepY;
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'bold 20px Tahoma, Arial, sans-serif';
+          ctx.fillText(fields[i][0], w - 50, y);
+
+          ctx.fillStyle = i === 0 ? '#15803d' : '#0f172a';
+          ctx.font = 'bold 21px Tahoma, Arial, sans-serif';
+          ctx.fillText(fields[i][1], w - 230, y);
+
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(45, y + 14);
+          ctx.lineTo(w - 45, y + 14);
+          ctx.stroke();
+        }
+
+        // تحميل الصورة كملف PNG
+        try {
+          var dataUrl = canvas.toDataURL('image/png');
+          var link = document.createElement('a');
+          link.download = 'ايصال_تسجيل_' + (rec.idNum || 'اسرة') + '.png';
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } catch (err) {
+          alert('تعذر تنزيل الصورة تلقائياً، يمكنك أخذ لقطة شاشة للإيصال.');
+        }
+      }
+
       function runVerify() {
         var target = normNum(byId('v_id').value);
         var res = byId('v_res');
+        lastVerifiedRecord = null;
         if (!target) {
           res.className = 'vres err';
           res.innerHTML = '<b>أدخل رقم الهوية أولاً.</b>';
@@ -561,13 +667,30 @@
           }
         }
         if (hit) {
+          lastVerifiedRecord = hit;
           res.className = 'vres ok';
           res.innerHTML =
-            '<div class="vrow"><span>الحالة:</span><b>مسجل ومؤكد</b></div>' +
-            '<div class="vrow"><span>الاسم:</span><b>' + esc(hit.name) + '</b></div>' +
-            '<div class="vrow"><span>رقم الهوية:</span><span>' + esc(hit.idNum) + '</span></div>' +
-            '<div class="vrow"><span>عدد الأفراد:</span><span>' + Number(hit.cnt) + '</span></div>' +
-            '<div class="vrow"><span>المكان والسكن:</span><span>' + esc(hit.loc) + ' (' + esc(hit.house) + ')</span></div>';
+            '<div class="receipt-card">' +
+              '<div class="receipt-header">' +
+                '<h4>بطاقة تأكيد تسجيل أسرة</h4>' +
+                '<span class="receipt-badge">مسجل ومؤكد</span>' +
+              '</div>' +
+              '<div class="vrow"><span>الاسم الرباعي:</span><b>' + esc(hit.name) + '</b></div>' +
+              '<div class="vrow"><span>رقم الهوية:</span><span>' + esc(hit.idNum) + '</span></div>' +
+              '<div class="vrow"><span>رقم الجوال:</span><span>' + esc(hit.phone) + '</span></div>' +
+              '<div class="vrow"><span>عدد الأفراد:</span><span>' + Number(hit.cnt) + '</span></div>' +
+              '<div class="vrow"><span>المكان والسكن:</span><span>' + esc(hit.loc) + ' (' + esc(hit.house) + ')</span></div>' +
+              '<div class="receipt-actions">' +
+                '<button type="button" id="btnSaveReceiptImg" class="btn green full">حفظ صورة الإيصال</button>' +
+              '</div>' +
+            '</div>';
+
+          var imgBtn = byId('btnSaveReceiptImg');
+          if (imgBtn) {
+            imgBtn.addEventListener('click', function () {
+              downloadReceiptImage(lastVerifiedRecord);
+            });
+          }
         } else {
           res.className = 'vres err';
           res.innerHTML = '<b>لم يتم العثور على تسجيل بهذا الرقم.</b>';
@@ -647,7 +770,8 @@
             return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
           }).join(','));
         }
-        var blob = new Blob(['\uFEFF' + out.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var blob = new Blob(['﻿' + out.join('
+')], { type: 'text/csv;charset=utf-8;' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = 'كشف_النازحين.csv';
