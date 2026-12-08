@@ -400,10 +400,42 @@
           <button type="button" id="btnCancelPass" class="btn gray">إلغاء</button>
         </div>
 
+        <div id="pEnd" class="panel">
+          <h3 style="margin:0 0 10px;color:#8f6d12;font-size:0.98rem;">رابط استقبال التسجيلات الخارجي (اختياري)</h3>
+          <div class="row">
+            <label for="e_url">رابط الاستقبال (مثال: https://formspree.io/f/xxxxxxxx)</label>
+            <input type="url" id="e_url" placeholder="اتركه فارغاً للتخزين المحلي فقط">
+          </div>
+          <button type="button" id="btnSaveEnd" class="btn">حفظ الرابط</button>
+          <button type="button" id="btnCancelEnd" class="btn gray">إلغاء</button>
+        </div>
+
+        <div id="pSb" class="panel">
+          <h3 style="margin:0 0 10px;color:#8f6d12;font-size:0.98rem;">إعداد قاعدة بيانات Supabase</h3>
+          <div class="row">
+            <label for="sb_url">رابط المشروع (Project URL)</label>
+            <input type="url" id="sb_url" placeholder="https://xxxx.supabase.co">
+          </div>
+          <div class="grid2">
+            <div class="row">
+              <label for="sb_key">مفتاح الوصول العام (anon public key)</label>
+              <input type="text" id="sb_key" placeholder="eyJ...">
+            </div>
+            <div class="row">
+              <label for="sb_table">اسم الجدول (Table Name)</label>
+              <input type="text" id="sb_table" placeholder="nazihin_records">
+            </div>
+          </div>
+          <button type="button" id="btnSaveSb" class="btn green">حفظ ومزامنة Supabase</button>
+          <button type="button" id="btnCancelSb" class="btn gray">إلغاء</button>
+        </div>
+
         <div class="toolbar">
           <input type="search" id="qSearch" class="search" placeholder="بحث بالاسم أو الهوية أو المكان...">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" id="btnOpenAdd" class="btn">+ إضافة</button>
+            <button type="button" id="btnOpenSb" class="btn blue">Supabase</button>
+            <button type="button" id="btnOpenEnd" class="btn gray">رابط استقبال</button>
             <button type="button" id="btnOpenPass" class="btn dark">كلمة المرور</button>
             <button type="button" id="btnExportCsv" class="btn green">CSV</button>
           </div>
@@ -423,8 +455,17 @@
   </main>
 
   <script>
-    var K_DATA = 'nazihin_v1800_rows';
-    var K_PASS = 'nazihin_v1800_pass';
+    var K_DATA = 'nazihin_v2200_rows';
+    var K_PASS = 'nazihin_v2200_pass';
+    var K_ENDPOINT = 'nazihin_v2200_endpoint';
+    var K_SB_URL = 'nazihin_v2200_sb_url';
+    var K_SB_KEY = 'nazihin_v2200_sb_key';
+    var K_SB_TABLE = 'nazihin_v2200_sb_table';
+
+    var formEndpoint = '';
+    var sbUrl = '';
+    var sbKey = '';
+    var sbTable = 'nazihin_records';
     var rows = [];
     var adminPass = 'admin';
     var authed = false;
@@ -459,16 +500,207 @@
 
     function loadDb() {
       try {
-        var r = localStorage.getItem(K_DATA);
-        if (r) { var p = JSON.parse(r); if (Array.isArray(p)) rows = p; }
+        var merged = [];
+        var seenKeys = {};
+
+        function addList(arr) {
+          if (!Array.isArray(arr)) return;
+          for (var i = 0; i < arr.length; i++) {
+            var item = arr[i];
+            if (!item || typeof item !== 'object') continue;
+            var idNumNorm = normNum(item.idNum || item.id_num || item.nationalId || '');
+            var nameStr = String(item.name || item.fullName || '').trim();
+            var dedupKey = (idNumNorm ? 'id_' + idNumNorm : '') + '|' + nameStr + '|' + String(item.phone || '');
+            if (!idNumNorm && !nameStr) continue;
+            if (!seenKeys[dedupKey]) {
+              seenKeys[dedupKey] = true;
+              merged.push({
+                id: String(item.id || (Date.now() + '_' + i)),
+                name: nameStr,
+                idNum: idNumNorm,
+                phone: normNum(item.phone || ''),
+                cnt: Number(item.cnt || item.members || 1) || 1,
+                house: item.house || item.housing || 'مركز إيواء / مدرسة',
+                loc: item.loc || item.location || '',
+                notes: item.notes || '',
+                regDate: item.regDate || '',
+                regTime: item.regTime || ''
+              });
+            }
+          }
+        }
+
+        // 1. تحميل البيانات الحالية من المفتاح الأساسي
+        var rCur = localStorage.getItem(K_DATA);
+        if (rCur) {
+          try { addList(JSON.parse(rCur)); } catch (e1) {}
+        }
+
+        // 2. فحص جميع مفاتيح localStorage الأخرى واستيراد أي بيانات قديمة تلقائياً
+        for (var k = 0; k < localStorage.length; k++) {
+          var keyName = localStorage.key(k);
+          if (!keyName || keyName === K_DATA || keyName === K_PASS) continue;
+          if (/nazihin|data|rows|fam|reg|idb/i.test(keyName)) {
+            try {
+              var rawVal = localStorage.getItem(keyName);
+              var parsed = JSON.parse(rawVal);
+              if (Array.isArray(parsed)) {
+                addList(parsed);
+              } else if (parsed && typeof parsed === 'object') {
+                if (Array.isArray(parsed.rows)) addList(parsed.rows);
+                if (Array.isArray(parsed.data)) addList(parsed.data);
+                if (Array.isArray(parsed.records)) addList(parsed.records);
+              }
+            } catch (e2) {}
+          }
+        }
+
+        rows = merged;
+        if (rows.length > 0) {
+          saveDb();
+        }
+
         var sp = localStorage.getItem(K_PASS);
         if (sp) adminPass = sp;
+
+        var ep = localStorage.getItem(K_ENDPOINT);
+        if (ep) formEndpoint = String(ep).trim();
+
+        var sbu = localStorage.getItem(K_SB_URL);
+        if (sbu) sbUrl = String(sbu).trim().replace(/\/+$/, '');
+
+        var sbk = localStorage.getItem(K_SB_KEY);
+        if (sbk) sbKey = String(sbk).trim();
+
+        var sbt = localStorage.getItem(K_SB_TABLE);
+        if (sbt && String(sbt).trim()) sbTable = String(sbt).trim();
       } catch (e) {}
     }
 
     function saveDb() {
       try { localStorage.setItem(K_DATA, JSON.stringify(rows)); } catch (e) {}
     }
+    function hasSupabase() {
+      return Boolean(sbUrl && sbKey && sbTable);
+    }
+
+    function normalizeRecord(item, fallbackIdx) {
+      if (!item || typeof item !== 'object') return null;
+      var idNumNorm = normNum(item.idNum || item.id_num || item.nationalId || '');
+      var nameStr = String(item.name || item.fullName || '').trim();
+      if (!idNumNorm && !nameStr) return null;
+      return {
+        id: String(item.id || (Date.now() + '_' + (fallbackIdx || 0))),
+        name: nameStr,
+        idNum: idNumNorm,
+        phone: normNum(item.phone || ''),
+        cnt: Number(item.cnt || item.members || 1) || 1,
+        house: item.house || item.housing || 'مركز إيواء / مدرسة',
+        loc: item.loc || item.location || '',
+        notes: item.notes || '',
+        regDate: item.regDate || item.reg_date || '',
+        regTime: item.regTime || item.reg_time || ''
+      };
+    }
+
+    function mergeRecords(incomingList) {
+      if (!Array.isArray(incomingList)) return;
+      var map = {};
+      var order = [];
+
+      for (var i = 0; i < rows.length; i++) {
+        var cur = normalizeRecord(rows[i], i);
+        if (!cur) continue;
+        var keyC = (cur.idNum ? 'id_' + cur.idNum : '') + '|' + cur.name + '|' + cur.phone;
+        if (!map[keyC]) {
+          map[keyC] = cur;
+          order.push(keyC);
+        }
+      }
+
+      for (var j = 0; j < incomingList.length; j++) {
+        var inc = normalizeRecord(incomingList[j], j + 100);
+        if (!inc) continue;
+        var keyN = (inc.idNum ? 'id_' + inc.idNum : '') + '|' + inc.name + '|' + inc.phone;
+        if (!map[keyN]) {
+          map[keyN] = inc;
+          order.unshift(keyN);
+        } else {
+          if (!map[keyN].regDate && inc.regDate) map[keyN].regDate = inc.regDate;
+          if (!map[keyN].regTime && inc.regTime) map[keyN].regTime = inc.regTime;
+        }
+      }
+
+      var out = [];
+      for (var k = 0; k < order.length; k++) out.push(map[order[k]]);
+      rows = out;
+      saveDb();
+    }
+
+    function sbHeaders() {
+      return {
+        'Content-Type': 'application/json',
+        'apikey': sbKey,
+        'Authorization': 'Bearer ' + sbKey,
+        'Prefer': 'return=representation'
+      };
+    }
+
+    function pushToSupabase(rec) {
+      if (!hasSupabase() || !rec) return;
+      var payload = {
+        id: rec.id,
+        name: rec.name,
+        id_num: rec.idNum,
+        phone: rec.phone,
+        cnt: rec.cnt,
+        house: rec.house,
+        loc: rec.loc,
+        notes: rec.notes,
+        reg_date: rec.regDate,
+        reg_time: rec.regTime
+      };
+      fetch(sbUrl + '/rest/v1/' + encodeURIComponent(sbTable), {
+        method: 'POST',
+        headers: sbHeaders(),
+        body: JSON.stringify(payload)
+      }).catch(function() {});
+    }
+
+    function deleteFromSupabase(idVal) {
+      if (!hasSupabase() || !idVal) return;
+      fetch(sbUrl + '/rest/v1/' + encodeURIComponent(sbTable) + '?id=eq.' + encodeURIComponent(String(idVal)), {
+        method: 'DELETE',
+        headers: sbHeaders()
+      }).catch(function() {});
+    }
+
+    function pullFromSupabase(callback) {
+      if (!hasSupabase()) {
+        if (typeof callback === 'function') callback(false);
+        return;
+      }
+      fetch(sbUrl + '/rest/v1/' + encodeURIComponent(sbTable) + '?select=*&order=id.desc', {
+        method: 'GET',
+        headers: sbHeaders()
+      })
+      .then(function(resp) {
+        if (!resp.ok) throw new Error('sb_err');
+        return resp.json();
+      })
+      .then(function(data) {
+        if (Array.isArray(data)) {
+          mergeRecords(data);
+          updateStats();
+          if (authed && curSec === 'adm') drawTable();
+        }
+        if (typeof callback === 'function') callback(true);
+      })
+      .catch(function() {
+        if (typeof callback === 'function') callback(false);
+      });
+    }
+
 
     function showMsg(id, txt, ok) {
       var el = document.getElementById(id);
@@ -498,17 +730,84 @@
       if (curSec === 'adm') {
         document.getElementById('loginBox').style.display = authed ? 'none' : 'block';
         document.getElementById('dashBox').style.display = authed ? 'block' : 'none';
-        if (authed) drawTable();
+        if (authed) {
+          drawTable();
+          pullFromSupabase();
+        }
       }
     }
 
     function togglePanel(id, force) {
-      var other = document.getElementById(id === 'pAdd' ? 'pPass' : 'pAdd');
-      if (other) other.className = 'panel';
+      var allPanels = ['pAdd', 'pPass', 'pEnd', 'pSb'];
+      for (var i = 0; i < allPanels.length; i++) {
+        if (allPanels[i] !== id) {
+          var pEl = document.getElementById(allPanels[i]);
+          if (pEl) pEl.className = 'panel';
+        }
+      }
       var el = document.getElementById(id);
       if (!el) return;
+      if (id === 'pEnd') {
+        var inp = document.getElementById('e_url');
+        if (inp) inp.value = formEndpoint || '';
+      }
+      if (id === 'pSb') {
+        var uEl = document.getElementById('sb_url');
+        var kEl = document.getElementById('sb_key');
+        var tEl = document.getElementById('sb_table');
+        if (uEl) uEl.value = sbUrl || '';
+        if (kEl) kEl.value = sbKey || '';
+        if (tEl) tEl.value = sbTable || 'nazihin_records';
+      }
       if (typeof force === 'boolean') el.className = 'panel' + (force ? ' open' : '');
       else el.className = 'panel' + (el.className.indexOf('open') === -1 ? ' open' : '');
+    }
+
+    function saveSupabaseConfig() {
+      var uVal = (document.getElementById('sb_url').value || '').trim().replace(/\/+$/, '');
+      var kVal = (document.getElementById('sb_key').value || '').trim();
+      var tVal = (document.getElementById('sb_table').value || '').trim() || 'nazihin_records';
+
+      if (uVal && !/^https?:\/\//i.test(uVal)) {
+        showMsg('msgDash', 'أدخل رابط مشروع Supabase صحيحاً يبدأ بـ https://', false);
+        return;
+      }
+
+      sbUrl = uVal;
+      sbKey = kVal;
+      sbTable = tVal;
+
+      try {
+        localStorage.setItem(K_SB_URL, sbUrl);
+        localStorage.setItem(K_SB_KEY, sbKey);
+        localStorage.setItem(K_SB_TABLE, sbTable);
+      } catch (e) {}
+
+      togglePanel('pSb', false);
+      if (hasSupabase()) {
+        showMsg('msgDash', 'تم حفظ إعدادات Supabase وجاري المزامنة...', true);
+        for (var i = 0; i < rows.length; i++) {
+          pushToSupabase(rows[i]);
+        }
+        pullFromSupabase(function(ok) {
+          showMsg('msgDash', ok ? 'تم الربط والمزامنة مع Supabase بنجاح.' : 'تم حفظ البيانات، تأكد من إنشاء الجدول وصلاحيات RLS في Supabase.', ok);
+        });
+      } else {
+        showMsg('msgDash', 'تم مسح إعدادات Supabase والاعتماد على التخزين المحلي.', true);
+      }
+    }
+
+    function saveEndpoint() {
+      var inp = document.getElementById('e_url');
+      var val = inp ? inp.value.trim() : '';
+      if (val && !/^https?:\/\//i.test(val)) {
+        showMsg('msgDash', 'أدخل رابطاً صحيحاً يبدأ بـ https:// أو اتركه فارغاً.', false);
+        return;
+      }
+      formEndpoint = val;
+      try { localStorage.setItem(K_ENDPOINT, formEndpoint); } catch (e) {}
+      togglePanel('pEnd', false);
+      showMsg('msgDash', formEndpoint ? 'تم حفظ رابط الاستقبال بنجاح.' : 'تم إلغاء رابط الاستقبال الخارجي.', true);
     }
 
     function saveRec(mode) {
@@ -545,6 +844,23 @@
 
       saveDb();
       updateStats();
+
+      var recSaved = rows[0];
+      if (recSaved) {
+        pushToSupabase(recSaved);
+      }
+      if (formEndpoint && /^https?:\/\//i.test(formEndpoint) && recSaved) {
+        try {
+          fetch(formEndpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify(recSaved)
+          }).catch(function() {});
+        } catch (eSend) {}
+      }
 
       if (mode === 'man') {
         document.getElementById('fMan').reset();
@@ -650,6 +966,14 @@
         if (imgBtn) {
           imgBtn.onclick = function() { downloadReceiptImage(lastVerified); };
         }
+      } else if (hasSupabase() && !window._sbSearchedOnce) {
+        window._sbSearchedOnce = true;
+        res.className = 'vres ok';
+        res.innerHTML = '<b>جاري التحقق من قاعدة البيانات...</b>';
+        pullFromSupabase(function() {
+          runVerify();
+          window._sbSearchedOnce = false;
+        });
       } else {
         res.className = 'vres err';
         res.innerHTML = '<b>لم يتم العثور على تسجيل بهذا الرقم.</b>';
@@ -801,6 +1125,24 @@
       var btnSavePass = document.getElementById('btnSavePass');
       if (btnSavePass) btnSavePass.onclick = changePass;
 
+      var btnOpenEnd = document.getElementById('btnOpenEnd');
+      if (btnOpenEnd) btnOpenEnd.onclick = function() { togglePanel('pEnd'); };
+
+      var btnCancelEnd = document.getElementById('btnCancelEnd');
+      if (btnCancelEnd) btnCancelEnd.onclick = function() { togglePanel('pEnd', false); };
+
+      var btnSaveEnd = document.getElementById('btnSaveEnd');
+      if (btnSaveEnd) btnSaveEnd.onclick = saveEndpoint;
+
+      var btnOpenSb = document.getElementById('btnOpenSb');
+      if (btnOpenSb) btnOpenSb.onclick = function() { togglePanel('pSb'); };
+
+      var btnCancelSb = document.getElementById('btnCancelSb');
+      if (btnCancelSb) btnCancelSb.onclick = function() { togglePanel('pSb', false); };
+
+      var btnSaveSb = document.getElementById('btnSaveSb');
+      if (btnSaveSb) btnSaveSb.onclick = saveSupabaseConfig;
+
       var btnExportCsv = document.getElementById('btnExportCsv');
       if (btnExportCsv) btnExportCsv.onclick = exportCsv;
 
@@ -819,6 +1161,7 @@
           }
           rows = next;
           saveDb();
+          deleteFromSupabase(id);
           drawTable();
           showMsg('msgDash', 'تم حذف السجل.', true);
         };
@@ -829,6 +1172,9 @@
     updateStats();
     goSec('reg');
     bindEvents();
+    if (hasSupabase()) {
+      pullFromSupabase();
+    }
   </script>
 </body>
 </html>
