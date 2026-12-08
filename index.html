@@ -696,12 +696,42 @@
       });
     }
 
-    function deleteFromSupabase(idVal) {
-      if (!hasSupabase() || !idVal) return;
-      fetch(sbUrl + '/rest/v1/' + encodeURIComponent(sbTable) + '?id=eq.' + encodeURIComponent(String(idVal)), {
-        method: 'DELETE',
-        headers: sbHeaders()
-      }).catch(function() {});
+    function deleteFromSupabase(recObj, onDone) {
+      if (!hasSupabase() || !recObj) {
+        if (typeof onDone === 'function') onDone(true);
+        return;
+      }
+      var filters = [];
+      if (recObj.id) {
+        filters.push('id=eq.' + encodeURIComponent(String(recObj.id)));
+      }
+      if (recObj.idNum) {
+        filters.push('id_num=eq.' + encodeURIComponent(String(recObj.idNum)));
+      }
+      if (!filters.length) {
+        if (typeof onDone === 'function') onDone(true);
+        return;
+      }
+
+      var idx = 0;
+      function runNextDelete() {
+        if (idx >= filters.length) {
+          if (typeof onDone === 'function') onDone(true);
+          return;
+        }
+        var filterQuery = filters[idx++];
+        fetch(sbUrl + '/rest/v1/' + encodeURIComponent(sbTable) + '?' + filterQuery, {
+          method: 'DELETE',
+          headers: sbHeaders()
+        })
+        .then(function() {
+          runNextDelete();
+        })
+        .catch(function() {
+          runNextDelete();
+        });
+      }
+      runNextDelete();
     }
 
     function pullFromSupabase(callback) {
@@ -719,7 +749,13 @@
       })
       .then(function(data) {
         if (Array.isArray(data)) {
-          mergeRecords(data);
+          var cleanRemote = [];
+          for (var d = 0; d < data.length; d++) {
+            var normD = normalizeRecord(data[d], d + 100);
+            if (normD) cleanRemote.push(normD);
+          }
+          rows = cleanRemote;
+          saveDb();
           updateStats();
           if (authed && curSec === 'adm') drawTable();
         }
@@ -1228,15 +1264,20 @@
           if (!authed || !e || !e.target) return;
           var id = e.target.getAttribute('data-id');
           if (!id) return;
+          var targetRec = null;
           var next = [];
           for (var i = 0; i < rows.length; i++) {
-            if (String(rows[i].id) !== String(id)) next.push(rows[i]);
+            if (String(rows[i].id) === String(id)) {
+              if (!targetRec) targetRec = rows[i];
+            } else {
+              next.push(rows[i]);
+            }
           }
           rows = next;
           saveDb();
-          deleteFromSupabase(id);
           drawTable();
           showMsg('msgDash', 'تم حذف السجل.', true);
+          deleteFromSupabase(targetRec);
         };
       }
     }
