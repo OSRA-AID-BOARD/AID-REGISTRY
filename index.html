@@ -526,6 +526,10 @@
         return;
       }
 
+      var nowObj = new Date();
+      var dateStr = nowObj.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      var timeStr = nowObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
       rows.unshift({
         id: String(Date.now()) + '_' + String(Math.floor(Math.random() * 1000)),
         name: nameVal,
@@ -534,7 +538,9 @@
         cnt: cntVal,
         house: houseVal,
         loc: locVal,
-        notes: notesVal
+        notes: notesVal,
+        regDate: dateStr,
+        regTime: timeStr
       });
 
       saveDb();
@@ -558,14 +564,14 @@
       if (!rec) return;
       var canvas = document.createElement('canvas');
       canvas.width = 760;
-      canvas.height = 500;
+      canvas.height = 550;
       var ctx = canvas.getContext('2d');
 
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 760, 500);
+      ctx.fillRect(0, 0, 760, 550);
       ctx.strokeStyle = '#b88c1e';
       ctx.lineWidth = 6;
-      ctx.strokeRect(18, 18, 724, 464);
+      ctx.strokeRect(18, 18, 724, 514);
 
       ctx.fillStyle = '#b88c1e';
       ctx.fillRect(18, 18, 724, 76);
@@ -575,6 +581,8 @@
       ctx.textAlign = 'center';
       ctx.fillText('إيصال تأكيد تسجيل أسرة - منظومة حصر النازحين', 380, 65);
 
+      var dtLabel = (rec.regDate || '-') + (rec.regTime ? ' - ' + rec.regTime : '');
+
       ctx.textAlign = 'right';
       var fields = [
         ['حالة التسجيل:', 'مسجل ومؤكد'],
@@ -583,18 +591,19 @@
         ['رقم الجوال:', rec.phone || '-'],
         ['عدد الأفراد:', String(rec.cnt || 1) + ' أفراد'],
         ['مكان النزوح:', (rec.loc || '-') + ' (' + (rec.house || '-') + ')'],
+        ['تاريخ ووقت التسجيل:', dtLabel],
         ['ملاحظات:', rec.notes || 'لا يوجد']
       ];
 
       for (var i = 0; i < fields.length; i++) {
-        var y = 140 + i * 46;
+        var y = 136 + i * 46;
         ctx.fillStyle = '#64748b';
-        ctx.font = 'bold 20px Tahoma, Arial, sans-serif';
+        ctx.font = 'bold 19px Tahoma, Arial, sans-serif';
         ctx.fillText(fields[i][0], 710, y);
 
         ctx.fillStyle = i === 0 ? '#15803d' : '#0f172a';
-        ctx.font = 'bold 21px Tahoma, Arial, sans-serif';
-        ctx.fillText(fields[i][1], 530, y);
+        ctx.font = 'bold 20px Tahoma, Arial, sans-serif';
+        ctx.fillText(fields[i][1], 490, y);
 
         ctx.strokeStyle = '#e2e8f0';
         ctx.lineWidth = 1;
@@ -634,6 +643,7 @@
             '<div class="vrow"><span>رقم الجوال:</span><span>' + esc(hit.phone) + '</span></div>' +
             '<div class="vrow"><span>عدد الأفراد:</span><span>' + Number(hit.cnt) + '</span></div>' +
             '<div class="vrow"><span>المكان والسكن:</span><span>' + esc(hit.loc) + ' (' + esc(hit.house) + ')</span></div>' +
+            '<div class="vrow"><span>تاريخ ووقت التسجيل:</span><span>' + esc((hit.regDate || '-') + (hit.regTime ? ' - ' + hit.regTime : '')) + '</span></div>' +
             '<div class="receipt-actions"><button type="button" id="btnSaveReceiptImg" class="btn green full">حفظ صورة الإيصال</button></div>' +
           '</div>';
         var imgBtn = document.getElementById('btnSaveReceiptImg');
