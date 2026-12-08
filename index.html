@@ -276,7 +276,6 @@
     <nav class="menu-list">
       <button type="button" id="nav_reg" class="m-btn active" data-sec="reg">تسجيل أسرة</button>
       <button type="button" id="nav_ver" class="m-btn" data-sec="ver">بحث برقم الهوية</button>
-      <button type="button" id="nav_adm" class="m-btn" data-sec="adm">إدارة</button>
     </nav>
   </aside>
 
@@ -345,7 +344,7 @@
         <div class="card-title"><span>دخول الإدارة</span></div>
         <div id="msgLogin" class="msg"></div>
         <div class="row">
-          <label for="p_in">كلمة المرور (الافتراضية: admin)</label>
+          <label for="p_in">كلمة المرور</label>
           <input type="password" id="p_in" placeholder="أدخل كلمة المرور">
         </div>
         <button type="button" id="btnLogin" class="btn full">دخول</button>
@@ -746,13 +745,24 @@
       document.getElementById('stMem').textContent = String(mem);
     }
 
+    var ADMIN_SECRET_HASH = '#adm-9081';
+
+    function hasAdminSecretHash() {
+      return window.location.hash === ADMIN_SECRET_HASH;
+    }
+
     function goSec(s) {
+      if (s === 'adm' && !hasAdminSecretHash() && !authed) {
+        s = 'reg';
+      }
       curSec = s;
       var arr = ['reg', 'ver', 'adm'];
       for (var i = 0; i < arr.length; i++) {
         var k = arr[i];
-        document.getElementById('sec_' + k).className = 'sec' + (curSec === k ? ' active' : '');
-        document.getElementById('nav_' + k).className = 'm-btn' + (curSec === k ? ' active' : '');
+        var secEl = document.getElementById('sec_' + k);
+        if (secEl) secEl.className = 'sec' + (curSec === k ? ' active' : '');
+        var navEl = document.getElementById('nav_' + k);
+        if (navEl) navEl.className = 'm-btn' + (curSec === k ? ' active' : '');
       }
       document.getElementById('currentSectionLabel').textContent = titles[curSec] || '';
       closeMenu();
@@ -764,6 +774,15 @@
           drawTable();
           pullFromSupabase();
         }
+      }
+    }
+
+    function syncSectionWithHash() {
+      if (hasAdminSecretHash()) {
+        goSec('adm');
+      } else if (curSec === 'adm') {
+        authed = false;
+        goSec('reg');
       }
     }
 
@@ -1064,7 +1083,7 @@
         document.getElementById('msgLogin').className = 'msg';
         goSec('adm');
       } else {
-        showMsg('msgLogin', 'كلمة المرور غير صحيحة (الافتراضية: admin)', false);
+        showMsg('msgLogin', 'كلمة المرور غير صحيحة.', false);
       }
     }
 
@@ -1224,8 +1243,9 @@
 
     loadDb();
     updateStats();
-    goSec('reg');
+    goSec(hasAdminSecretHash() ? 'adm' : 'reg');
     bindEvents();
+    window.addEventListener('hashchange', syncSectionWithHash);
     if (hasSupabase()) {
       pullFromSupabase();
     }
