@@ -1,15 +1,745 @@
-<!DOCTYPE html> <html lang="ar" dir="rtl"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <title>منظومة حصر وتسجيل النازحين</title> <link rel="preconnect" href="https://fonts.googleapis.com"> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"> <style> :root { --bg: #f1f5f9; --card: #ffffff; --primary: #0f766e; --primary-dark: #115e59; --accent: #0284c7; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --danger: #dc2626; --success: #15803d; --shadow: 0 10px 30px rgba(15, 23, 42, 0.06); --radius: 14px; } * { box-sizing: border-box; margin: 0; padding: 0; } body { font-family: 'Cairo', sans-serif; background: linear-gradient(180deg, #e8eff5 0%, var(--bg) 100%); color: var(--text); line-height: 1.6; padding: 24px 16px 80px; } .container { max-width: 740px; margin: 0 auto; } .container.wide-mode { max-width: 1140px; } header { background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); color: #fff; padding: 24px 22px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; } header h1 { font-size: 1.55rem; font-weight: 800; margin-bottom: 4px; } header p { font-size: 0.92rem; opacity: 0.92; } .header-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .stats { display: none; gap: 12px; flex-wrap: wrap; } .container.wide-mode .stats { display: flex; } .stat-box { background: rgba(255, 255, 255, 0.16); padding: 10px 18px; border-radius: 12px; text-align: center; min-width: 130px; } .stat-box span { display: block; font-size: 1.45rem; font-weight: 800; } .stat-box small { font-size: 0.82rem; opacity: 0.92; } .nav-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; } .tab-btn { flex: 1; min-width: 150px; padding: 12px 16px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); border-radius: 12px; font-family: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer; box-shadow: var(--shadow); } .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); } .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-bottom: 18px; } .card h2 { font-size: 1.2rem; margin-bottom: 16px; color: var(--primary-dark); border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; } .view-section { display: none; } .view-section.active { display: block; } .login-card { max-width: 440px; margin: 12px auto; } .form-group { margin-bottom: 14px; } .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } } label { display: block; font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; } input, select, textarea { width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.95rem; color: var(--text); background: #fafcff; } input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; } textarea { resize: vertical; min-height: 70px; } .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border: none; border-radius: 10px; font-family: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; } .btn:disabled { opacity: 0.55; cursor: not-allowed; } .btn-primary { background: var(--primary); color: #fff; } .btn-primary:hover:not(:disabled) { background: var(--primary-dark); } .btn-full { width: 100%; padding: 12px 18px; font-size: 0.96rem; } .btn-accent { background: var(--accent); color: #fff; } .btn-export { background: var(--success); color: #fff; } .btn-pass-change { background: #0f172a; color: #fff; } .btn-logout { background: rgba(255, 255, 255, 0.22); color: #fff; border: 1px solid rgba(255, 255, 255, 0.4); padding: 8px 14px; font-size: 0.88rem; } .btn-danger-sm { background: #fee2e2; color: var(--danger); padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; } .btn-secondary { background: #e2e8f0; color: var(--text); } .feedback-msg { display: none; padding: 11px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.9rem; font-weight: 700; } .feedback-msg.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; } .feedback-msg.success { display: block; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; } .setup-notice { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 11px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 0.86rem; font-weight: 600; display: none; } .panel-box { display: none; background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; } .panel-box.open { display: block; } .verify-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; } .verify-bar input { flex: 1; min-width: 190px; } .verify-result { margin-top: 14px; padding: 14px; border-radius: 12px; font-size: 0.9rem; display: none; } .verify-result.found { display: block; background: #f0fdf4; border: 1px solid #86efac; color: #14532d; } .verify-result.not-found { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #7f1d1d; } .verify-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed rgba(20, 83, 45, 0.18); } .verify-row:last-child { border-bottom: none; } .status-pill { display: inline-block; background: #dcfce7; color: #15803d; font-weight: 800; font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; } .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 16px; } .search-box { flex: 1; min-width: 220px; } .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; } table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 780px; } th { background: #f8fafc; color: var(--muted); font-weight: 700; text-align: right; padding: 12px; border-bottom: 1.5px solid var(--border); } td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; } .badge { display: inline-block; background: #e0f2fe; color: #0369a1; font-weight: 700; font-size: 0.8rem; padding: 3px 9px; border-radius: 999px; } .empty-state { text-align: center; padding: 34px 16px; color: var(--muted); font-size: 0.95rem; } #printSlip { display: none; } #printSlip.open { display: block; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; background: #f1f5f9; overflow: auto; padding: 16px; direction: rtl; font-family: 'Cairo', sans-serif; color: #000; } .ps-card { max-width: 560px; margin: 0 auto 14px; background: #fff; border: 2px solid #000; border-radius: 12px; padding: 22px; } .ps-card h1 { font-size: 1.35rem; text-align: center; margin-bottom: 4px; } .ps-sub { text-align: center; font-size: 0.95rem; margin-bottom: 14px; border-bottom: 2px solid #000; padding-bottom: 10px; } .ps-ok { text-align: center; font-weight: 800; font-size: 1.1rem; margin: 8px 0 12px; } .ps-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed #666; font-size: 1rem; } .ps-foot { margin-top: 16px; font-size: 0.85rem; text-align: center; } .ps-img { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto 14px; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.12); } .ps-actions { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .ps-actions .btn-full { grid-column: 1 / -1; } .ps-hint { max-width: 560px; margin: 10px auto 0; font-size: 0.85rem; color: #475569; text-align: center; } @media print { #psMsg { display: none !important; } body { background: #fff !important; padding: 0 !important; } #appRoot, .setup-notice, .ps-actions, .ps-hint { display: none !important; } #printSlip.open { position: static; background: #fff; padding: 0; overflow: visible; } .ps-card { margin: 0 auto; } .ps-img { box-shadow: none; border-radius: 0; margin: 0 auto; } } #saveView { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2000; background: #0b1220; overflow: auto; padding: 14px; direction: rtl; font-family: 'Cairo', sans-serif; color: #fff; } #saveView.open { display: block; } #saveView .sv-steps { max-width: 560px; margin: 0 auto 12px; background: #fde68a; color: #78350f; border-radius: 12px; padding: 12px 14px; font-weight: 700; font-size: 0.98rem; line-height: 1.8; } #saveView img { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto 12px; border-radius: 10px; background: #fff; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; } #saveView .sv-actions { max-width: 560px; margin: 0 auto; display: grid; gap: 10px; } #saveView .sv-note { max-width: 560px; margin: 10px auto 0; font-size: 0.85rem; color: #cbd5e1; text-align: center; min-height: 1.4em; } @media print { #saveView { display: none !important; } } </style> </head> <body> <div id="appRoot" class="container"> <header> <div> <h1 id="mainTitle">منظومة حصر وتسجيل النازحين</h1> <p id="mainSubtitle">تسجيل الأسر، التحقق برقم الهوية، ولوحة الإدارة الكاملة</p> </div> <div class="header-left"> <div class="stats"> <div class="stat-box"> <span id="totalFamilies">0</span> <small>عدد الأسر المسجلة</small> </div> <div class="stat-box"> <span id="totalMembers">0</span> <small>إجمالي الأفراد</small> </div> </div> <button type="button" id="logoutBtn" class="btn btn-logout" style="display:none;" onclick="appLogout()">خروج من الإدارة</button> </div> </header> <div class="nav-tabs"> <button type="button" id="tabRegister" class="tab-btn active" onclick="switchTab('register')">تسجيل أسرة</button> <button type="button" id="tabVerify" class="tab-btn" onclick="switchTab('verify')">تحقق برقم الهوية</button> <button type="button" id="tabAdmin" class="tab-btn" onclick="switchTab('admin')">لوحة الإدارة</button> </div> <div id="setupNotice" class="setup-notice"> يتم الحفظ حالياً على هذا المتصفح فقط. عند إضافة رابط ومفتاح Supabase في الكود سيظهر الكشف الموحد من أي جهاز. </div> <section id="sectionRegister" class="view-section active"> <div class="card"> <h2>بيانات رب الأسرة</h2> <div id="regMsg" class="feedback-msg"></div> <form id="registerForm" onsubmit="appHandleRegister(event); return false;"> <div class="form-group"> <label for="regFullName">الاسم الرباعي لرب الأسرة *</label> <input type="text" id="regFullName" required placeholder="مثال: محمد أحمد علي محمود" /> </div> <div class="form-row"> <div class="form-group"> <label for="regIdNumber">رقم الهوية *</label> <input type="text" id="regIdNumber" required placeholder="مثال: 901234567" /> </div> <div class="form-group"> <label for="regPhone">رقم الجوال *</label> <input type="tel" id="regPhone" required placeholder="مثال: 0590000000" /> </div> </div> <div class="form-row"> <div class="form-group"> <label for="regMembersCount">عدد الأفراد *</label> <input type="number" id="regMembersCount" min="1" max="50" value="1" required /> </div> <div class="form-group"> <label for="regHousingType">نوع السكن الحالي</label> <select id="regHousingType"> <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option> <option value="خيمة">خيمة</option> <option value="عند أقارب">عند أقارب</option> <option value="شقة مستأجرة">شقة مستأجرة</option> <option value="أخرى">أخرى</option> </select> </div> </div> <div class="form-group"> <label for="regLocation">المنطقة / مكان النزوح الحالي *</label> <input type="text" id="regLocation" required placeholder="مثال: الزوايدة" /> </div> <div class="form-group"> <label for="regNotes">ملاحظات أو احتياجات خاصة</label> <textarea id="regNotes" placeholder="مثال: وجود طفل رضيع، حالة مرضية، نقص بطانيات..."></textarea> </div> <button type="button" id="regSubmitBtn" class="btn btn-primary btn-full" onclick="appHandleRegister(event)">إرسال وحفظ البيانات</button> </form> </div> </section> <section id="sectionVerify" class="view-section"> <div class="card"> <h2>تأكيد حالة التسجيل برقم الهوية</h2> <p style="font-size:0.9rem;color:#64748b;margin-bottom:8px;"> أدخل رقم الهوية للتحقق مباشرة من وصول بياناتك وتأكيد تسجيل الأسرة. </p> <div class="verify-bar"> <input type="text" id="verifyIdInput" placeholder="أدخل رقم الهوية (مثال: 901234567)" onkeydown="if(event.key==='Enter'){event.preventDefault();appVerifyId();}" /> <button type="button" id="verifyBtn" class="btn btn-accent" onclick="appVerifyId()">تحقق الآن</button> </div> <div id="verifyResultBox" class="verify-result"></div> </div> </section> <section id="sectionAdmin" class="view-section"> <div id="adminLoginCard" class="card login-card"> <h2>دخول الإدارة</h2> <div id="loginMsg" class="feedback-msg"></div> <div class="form-group" id="adminEmailGroup" style="display:none;"> <label for="adminEmailInput">البريد الإلكتروني</label> <input type="email" id="adminEmailInput" placeholder="بريد حساب الإدارة" autocomplete="username" onkeydown="if(event.key==='Enter'){event.preventDefault();appLogin();}" /> </div> <div class="form-group"> <label for="adminPassInput">كلمة المرور</label> <input type="password" id="adminPassInput" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter'){event.preventDefault();appLogin();}" /> </div> <label style="display:flex;align-items:center;gap:8px;font-weight:600;margin:-4px 0 12px;"><input type="checkbox" style="width:auto;" onchange="document.getElementById('adminPassInput').type=this.checked?'text':'password'"> إظهار كلمة المرور</label><button type="button" id="loginBtn" class="btn btn-primary btn-full" onclick="appLogin()">دخول إلى لوحة الإدارة</button> </div> <div id="adminDashboardCard" class="card" style="display:none;"> <h2>كشف البيانات المسجلة</h2> <div id="dashMsg" class="feedback-msg"></div> <div id="addRecordBox" class="panel-box"> <h3 style="font-size:1rem;color:var(--primary-dark);margin-bottom:12px;">إضافة أسرة جديدة يدوياً</h3> <form id="manualAddForm" onsubmit="appSaveManual(event); return false;"> <div class="form-group"> <label for="mFullName">الاسم الرباعي لرب الأسرة *</label> <input type="text" id="mFullName" required placeholder="مثال: محمد أحمد علي محمود" /> </div> <div class="form-row"> <div class="form-group"> <label for="mIdNumber">رقم الهوية *</label> <input type="text" id="mIdNumber" required placeholder="مثال: 901234567" /> </div> <div class="form-group"> <label for="mPhone">رقم الجوال *</label> <input type="tel" id="mPhone" required placeholder="مثال: 0590000000" /> </div> </div> <div class="form-row"> <div class="form-group"> <label for="mMembersCount">عدد الأفراد *</label> <input type="number" id="mMembersCount" min="1" max="50" value="1" required /> </div> <div class="form-group"> <label for="mHousingType">نوع السكن الحالي</label> <select id="mHousingType"> <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option> <option value="خيمة">خيمة</option> <option value="عند أقارب">عند أقارب</option> <option value="شقة مستأجرة">شقة مستأجرة</option> <option value="أخرى">أخرى</option> </select> </div> </div> <div class="form-group"> <label for="mLocation">المنطقة / مكان النزوح *</label> <input type="text" id="mLocation" required placeholder="مثال: الزوايدة" /> </div> <div class="form-group"> <label for="mNotes">ملاحظات</label> <textarea id="mNotes" placeholder="أو اتركه فارغاً"></textarea> </div> <div style="display:flex;gap:10px;flex-wrap:wrap;"> <button type="button" id="manualSaveBtn" class="btn btn-primary" onclick="appSaveManual(event)">حفظ السجل</button> <button type="button" class="btn btn-secondary" onclick="appToggleBox('addRecordBox', false)">إلغاء</button> </div> </form> </div> <div id="changePassBox" class="panel-box"> <h3 style="font-size:1rem;color:var(--primary-dark);margin-bottom:12px;">تغيير كلمة مرور الإدارة</h3><div id="cpMsg" class="feedback-msg"></div> <div class="form-group"> <label for="curPass">كلمة المرور الحالية *</label> <input type="password" id="curPass" placeholder="أدخل كلمة المرور الحالية" /> </div> <div class="form-row"> <div class="form-group"> <label for="newPass">كلمة المرور الجديدة *</label> <input type="password" id="newPass" placeholder="4 أحرف على الأقل" /> </div> <div class="form-group"> <label for="confPass">تأكيد كلمة المرور الجديدة *</label> <input type="password" id="confPass" placeholder="أعد كتابة كلمة المرور" /> </div> </div> <div style="display:flex;gap:10px;flex-wrap:wrap;"> <button type="button" class="btn btn-primary" onclick="appSavePassword()">حفظ كلمة المرور</button> <button type="button" class="btn btn-secondary" onclick="appToggleBox('changePassBox', false)">إلغاء</button> </div> </div> <div class="toolbar"> <div class="search-box"> <input type="search" id="searchInput" placeholder="ابحث بالاسم، رقم الهوية، الجوال، أو المنطقة..." oninput="appRenderTable()" /> </div> <div style="display:flex;gap:8px;flex-wrap:wrap;"> <button type="button" class="btn btn-primary" onclick="appToggleBox('addRecordBox')">+ إضافة سجل</button> <button type="button" id="refreshBtn" class="btn btn-accent" onclick="appRefresh()">تحديث</button> <button type="button" class="btn btn-pass-change" onclick="appToggleBox('changePassBox')">كلمة المرور</button> <button type="button" id="exportBtn" class="btn btn-export" onclick="appExportCSV()">تصدير الكل إلى Excel</button> </div> </div> <div class="table-wrap"> <table> <thead> <tr> <th>#</th> <th>الاسم الرباعي</th> <th>رقم الهوية</th> <th>رقم الجوال</th> <th>الأفراد</th> <th>المكان والسكن</th> <th>ملاحظات</th> <th>إجراء</th> </tr> </thead> <tbody id="recordsBody" onclick="appTableClick(event)"></tbody> </table> </div> <div id="emptyState" class="empty-state" style="display:none;"> لا توجد بيانات مسجلة حتى الآن. </div> </div> </section> </div> <div id="printSlip"></div> <div id="saveView"></div> <script> (function () { var SUPABASE_URL = 'YOUR_SUPABASE_URL'; var SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY'; var SUPABASE_TABLE = 'displaced_records'; var SITE_URL = ''; var DEFAULT_PASS = 'Nz#4827Qa'; var PASS_KEY = 'admin_password_v1'; var DATA_KEY = 'displaced_records_v1'; var AUTH_KEY = 'nazihin_admin_auth_v1'; var activeTab = 'register'; var lastMatch = null; var recordsList = []; var memoryFallbackData = []; var memoryPass = DEFAULT_PASS; var isAuthenticated = false; try { isAuthenticated = window.sessionStorage && window.sessionStorage.getItem(AUTH_KEY) === '1'; } catch (e) { isAuthenticated = false; } function isCloudReady() { return ( typeof SUPABASE_URL === 'string' && typeof SUPABASE_ANON_KEY === 'string' && SUPABASE_URL.trim().indexOf('https://') === 0 && SUPABASE_URL.indexOf('YOUR_SUPABASE_URL') === -1 && SUPABASE_ANON_KEY.trim().length > 20 && SUPABASE_ANON_KEY.indexOf('YOUR_SUPABASE_ANON_KEY') === -1 ); } function getPass() { try { if (window.localStorage) { return window.localStorage.getItem(PASS_KEY) || memoryPass; } } catch (e) {} return memoryPass; } function savePass(val) { memoryPass = val; try { if (window.localStorage) { window.localStorage.setItem(PASS_KEY, val); } } catch (e) {} } function getLocalData() { try { if (window.localStorage) { var raw = window.localStorage.getItem(DATA_KEY); if (raw) { var arr = JSON.parse(raw); if (Array.isArray(arr)) { memoryFallbackData = arr; return arr.slice(); } } } } catch (e) {} return memoryFallbackData.slice(); } function saveLocalData(arr) { memoryFallbackData = Array.isArray(arr) ? arr.slice() : []; try { if (window.localStorage) { window.localStorage.setItem(DATA_KEY, JSON.stringify(memoryFallbackData)); } } catch (e) {} } function escapeHTML(str) { return String(str == null ? '' : str) .replace(/&/g, '&amp;') .replace(/</g, '&lt;') .replace(/>/g, '&gt;') .replace(/"/g, '&quot;'); } function normalizeDigits(str) { return String(str == null ? '' : str) .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); }) .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 1776); }) .replace(/\s+/g, '') .trim(); } function showMsg(elId, text, type) { var el = document.getElementById(elId); if (!el) return; el.textContent = text; el.className = 'feedback-msg ' + (type || 'success'); el.style.display = 'block'; } function hideMsg(elId) { var el = document.getElementById(elId); if (el) { el.style.display = 'none'; el.textContent = ''; } } function fmtDate(v) { try { var d = new Date(v); if (isNaN(d.getTime())) return String(v); return d.toLocaleString('ar-EG'); } catch (e) { return String(v); } } function normalizeRow(row) { return { id: String(row.id != null ? row.id : Date.now()), fullName: row.full_name != null ? row.full_name : (row.fullName || ''), idNumber: row.id_number != null ? row.id_number : (row.idNumber || ''), phone: row.phone || '', membersCount: Number(row.members_count != null ? row.members_count : (row.membersCount || 1)), housingType: row.housing_type != null ? row.housing_type : (row.housingType || ''), location: row.location || '', notes: row.notes || '', createdAt: row.created_at != null ? fmtDate(row.created_at) : (row.createdAt || '') }; } var ADMIN_TOKEN_KEY = 'nazihin_admin_token_v1'; var adminToken = ''; try { adminToken = (window.sessionStorage && window.sessionStorage.getItem(ADMIN_TOKEN_KEY)) || ''; } catch (e) { adminToken = ''; } if (isCloudReady() && !adminToken) { isAuthenticated = false; }
-function cloudBase() { return SUPABASE_URL.trim().replace(/\/+$/, ''); }
-function cloudKey() { return SUPABASE_ANON_KEY.trim(); }
-function cloudHeaders(useToken, extra) { var h = { 'apikey': cloudKey(), 'Authorization': 'Bearer ' + ((useToken && adminToken) ? adminToken : cloudKey()) }; if (extra) { for (var k in extra) { h[k] = extra[k]; } } return h; }
-function checkRes(res) { if (res.status === 401) { throw new Error('auth'); } if (!res.ok) { throw new Error('http ' + res.status); } return res; }
-function cloudLogin(email, password) { return fetch(cloudBase() + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { 'apikey': cloudKey(), 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, password: password }) }).then(function (res) { return res.json().then(function (j) { if (!res.ok || !j.access_token) { throw new Error('login'); } return j.access_token; }); }); }
-function fetchCloud() { if (!adminToken) { return Promise.reject(new Error('auth')); } return fetch(cloudBase() + '/rest/v1/' + SUPABASE_TABLE + '?select=*&order=id.desc', { headers: cloudHeaders(true) }).then(checkRes).then(function (res) { return res.json(); }).then(function (rows) { return Array.isArray(rows) ? rows.map(normalizeRow) : []; }); }
-function findCloudById(idNum) { return fetch(cloudBase() + '/rest/v1/rpc/verify_registration', { method: 'POST', headers: cloudHeaders(false, { 'Content-Type': 'application/json' }), body: JSON.stringify({ p_id: idNum }) }).then(checkRes).then(function (res) { return res.json(); }).then(function (rows) { return Array.isArray(rows) ? rows.map(normalizeRow) : []; }); }
-function insertCloud(rec, useToken) { return fetch(cloudBase() + '/rest/v1/' + SUPABASE_TABLE, { method: 'POST', headers: cloudHeaders(!!useToken, { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }), body: JSON.stringify({ full_name: rec.fullName, id_number: rec.idNumber, phone: rec.phone, members_count: rec.membersCount, housing_type: rec.housingType, location: rec.location, notes: rec.notes }) }).then(function (res) { if (res.status === 409) { throw new Error('duplicate'); } return checkRes(res); }).then(function () { return rec; }); }
-function deleteCloud(id) { return fetch(cloudBase() + '/rest/v1/' + SUPABASE_TABLE + '?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: cloudHeaders(true) }).then(checkRes); }
-function cloudFail(err, targetId) { if (err && err.message === 'auth') { appLogout(); showMsg('loginMsg', 'انتهت الجلسة، سجّل الدخول من جديد.', 'error'); return; } showMsg(targetId || 'dashMsg', 'تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت وحاول مرة أخرى.', 'error'); }
-function updateStats(arr) { var famEl = document.getElementById('totalFamilies'); var memEl = document.getElementById('totalMembers'); if (famEl) famEl.textContent = String(arr.length); var total = 0; for (var i = 0; i < arr.length; i++) { total += Number(arr[i].membersCount || 0); } if (memEl) memEl.textContent = String(total); } function normAr(str) { return normalizeDigits(String(str == null ? '' : str)).toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه'); } function getSearchText() { var qEl = document.getElementById('searchInput'); return qEl ? qEl.value.trim() : ''; } function getFiltered() { var q = normAr(getSearchText()); if (!q) return recordsList.slice(); return recordsList.filter(function (r) { return ( normAr(r.fullName).indexOf(q) !== -1 || normAr(r.idNumber).indexOf(q) !== -1 || normAr(r.phone).indexOf(q) !== -1 || normAr(r.location).indexOf(q) !== -1 || normAr(r.housingType).indexOf(q) !== -1 ); }); } function appRenderTable() { var filtered = getFiltered(); var exb = document.getElementById('exportBtn'); if (exb) exb.textContent = getSearchText() ? ('تصدير النتائج إلى Excel (' + filtered.length + ')') : ('تصدير الكل إلى Excel (' + recordsList.length + ')'); updateStats(recordsList); var tbody = document.getElementById('recordsBody'); var emptyEl = document.getElementById('emptyState'); if (!tbody) return; tbody.innerHTML = ''; if (filtered.length === 0) { if (emptyEl) emptyEl.style.display = 'block'; return; } if (emptyEl) emptyEl.style.display = 'none'; for (var i = 0; i < filtered.length; i++) { var r = filtered[i]; var tr = document.createElement('tr'); tr.innerHTML = '<td>' + (i + 1) + '</td>' + '<td><strong>' + escapeHTML(r.fullName) + '</strong></td>' + '<td>' + escapeHTML(r.idNumber) + '</td>' + '<td>' + escapeHTML(r.phone) + '</td>' + '<td><span class="badge">' + Number(r.membersCount) + ' أفراد</span></td>' + '<td>' + escapeHTML(r.location) + '<br><small style="color:#64748b">' + escapeHTML(r.housingType) + '</small></td>' + '<td>' + escapeHTML(r.notes || '-') + '</td>' + '<td><button type="button" class="btn btn-danger-sm" data-del-id="' + escapeHTML(r.id) + '">حذف</button></td>'; tbody.appendChild(tr); } } function syncAllUI() { var root = document.getElementById('appRoot'); var notice = document.getElementById('setupNotice'); if (notice) notice.style.display = isCloudReady() ? 'none' : 'block'; var cloudOn = isCloudReady(); var eg = document.getElementById('adminEmailGroup'); if (eg) eg.style.display = cloudOn ? 'block' : 'none'; var pb = document.querySelector('.btn-pass-change'); if (pb) pb.style.display = cloudOn ? 'none' : ''; var secReg = document.getElementById('sectionRegister'); var secVer = document.getElementById('sectionVerify'); var secAdm = document.getElementById('sectionAdmin'); if (secReg) secReg.classList.toggle('active', activeTab === 'register'); if (secVer) secVer.classList.toggle('active', activeTab === 'verify'); if (secAdm) secAdm.classList.toggle('active', activeTab === 'admin'); var tabReg = document.getElementById('tabRegister'); var tabVer = document.getElementById('tabVerify'); var tabAdm = document.getElementById('tabAdmin'); if (tabReg) tabReg.classList.toggle('active', activeTab === 'register'); if (tabVer) tabVer.classList.toggle('active', activeTab === 'verify'); if (tabAdm) tabAdm.classList.toggle('active', activeTab === 'admin'); var showWide = activeTab === 'admin' && isAuthenticated; if (root) root.classList.toggle('wide-mode', showWide); var logoutBtn = document.getElementById('logoutBtn'); if (logoutBtn) logoutBtn.style.display = isAuthenticated ? 'inline-flex' : 'none'; var loginCard = document.getElementById('adminLoginCard'); var dashCard = document.getElementById('adminDashboardCard'); if (activeTab === 'admin') { if (loginCard) loginCard.style.display = isAuthenticated ? 'none' : 'block'; if (dashCard) dashCard.style.display = isAuthenticated ? 'block' : 'none'; if (isAuthenticated) { if (isCloudReady()) { recordsList = []; appRenderTable(); fetchCloud().then(function (rows) { recordsList = rows; appRenderTable(); }).catch(function (err) { cloudFail(err, 'dashMsg'); }); } else { recordsList = getLocalData(); appRenderTable(); } } } } function switchTab(tabName) { activeTab = tabName; syncAllUI(); } function finishLogin() { isAuthenticated = true; try { if (window.sessionStorage) window.sessionStorage.setItem(AUTH_KEY, '1'); } catch (e) {} hideMsg('loginMsg'); syncAllUI(); }
-function appLogin() { var inp = document.getElementById('adminPassInput'); var val = inp ? inp.value.trim() : ''; if (isCloudReady()) { var em = document.getElementById('adminEmailInput'); var email = em ? em.value.trim() : ''; var raw = inp ? inp.value : ''; if (!email || !raw) { showMsg('loginMsg', 'اكتب البريد الإلكتروني وكلمة المرور.', 'error'); return; } var lb = document.getElementById('loginBtn'); if (lb) { lb.disabled = true; lb.textContent = 'جاري الدخول...'; } cloudLogin(email, raw).then(function (tok) { adminToken = tok; try { if (window.sessionStorage) window.sessionStorage.setItem(ADMIN_TOKEN_KEY, tok); } catch (e) {} if (inp) inp.value = ''; finishLogin(); }).catch(function () { showMsg('loginMsg', 'البريد أو كلمة المرور غير صحيحة، أو تعذر الاتصال.', 'error'); }).then(function () { if (lb) { lb.disabled = false; lb.textContent = 'دخول إلى لوحة الإدارة'; } }); return; } if (val === getPass()) { if (inp) inp.value = ''; finishLogin(); } else { showMsg('loginMsg', 'كلمة المرور غير صحيحة', 'error'); } }
-function appLogout() { isAuthenticated = false; adminToken = ''; try { if (window.sessionStorage) { window.sessionStorage.removeItem(AUTH_KEY); window.sessionStorage.removeItem(ADMIN_TOKEN_KEY); } } catch (e) {} recordsList = []; syncAllUI(); }
-function appToggleBox(boxId, forceState) { var box = document.getElementById(boxId); if (!box) return; var otherId = boxId === 'addRecordBox' ? 'changePassBox' : 'addRecordBox'; var other = document.getElementById(otherId); if (other) other.classList.remove('open'); if (typeof forceState === 'boolean') { box.classList.toggle('open', forceState); } else { box.classList.toggle('open'); } } function appHandleRegister(e) { if (e && e.preventDefault) e.preventDefault(); var btn = document.getElementById('regSubmitBtn'); var msgEl = document.getElementById('regMsg'); var fullName = document.getElementById('regFullName').value.trim(); var idNumber = normalizeDigits(document.getElementById('regIdNumber').value); var phone = normalizeDigits(document.getElementById('regPhone').value); var members = Number(document.getElementById('regMembersCount').value) || 0; var location = document.getElementById('regLocation').value.trim(); function fail(t) { showMsg('regMsg', t, 'error'); if (msgEl && msgEl.scrollIntoView) msgEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } if (!fullName) return fail('يرجى كتابة الاسم الرباعي.'); if (!idNumber) return fail('يرجى كتابة رقم الهوية.'); if (!phone) return fail('يرجى كتابة رقم الجوال.'); if (members < 1) return fail('يرجى إدخال عدد الأفراد (1 على الأقل).'); if (!location) return fail('يرجى كتابة المنطقة / مكان النزوح.'); var rec = { id: String(Date.now()), fullName: fullName, idNumber: idNumber, phone: phone, membersCount: members, housingType: document.getElementById('regHousingType').value, location: location, notes: document.getElementById('regNotes').value.trim(), createdAt: new Date().toLocaleString('ar-EG') }; if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; } function done(text, type, keep) { if (btn) { btn.disabled = false; btn.textContent = 'إرسال وحفظ البيانات'; } if (!keep) { document.getElementById('registerForm').reset(); document.getElementById('regMembersCount').value = '1'; } showMsg('regMsg', text, type); if (msgEl && msgEl.scrollIntoView) msgEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } if (isCloudReady()) { insertCloud(rec, false).then(function () { done('تم تسجيل بياناتك بنجاح. شكراً لك.', 'success', false); }).catch(function (err) { if (err && err.message === 'duplicate') { done('رقم الهوية هذا مسجّل مسبقاً. يمكنك التحقق من تسجيلك من تبويب «تحقق برقم الهوية».', 'error', true); } else { done('تعذر إرسال البيانات. تحقق من الإنترنت وحاول مرة أخرى.', 'error', true); } }); } else { addLocalOnly(rec); done('تم تسجيل بياناتك بنجاح. شكراً لك.', 'success', false); } return false; } function addLocalOnly(rec) { var localArr = getLocalData(); localArr.unshift(rec); saveLocalData(localArr); recordsList = localArr; if (isAuthenticated) appRenderTable(); } function appSaveManual(e) { if (e && e.preventDefault) e.preventDefault(); var btn = document.getElementById('manualSaveBtn'); var fullName = document.getElementById('mFullName').value.trim(); var idNumber = normalizeDigits(document.getElementById('mIdNumber').value); var phone = normalizeDigits(document.getElementById('mPhone').value); var members = Number(document.getElementById('mMembersCount').value) || 0; var location = document.getElementById('mLocation').value.trim(); function fail(t) { showMsg('dashMsg', t, 'error'); var m = document.getElementById('dashMsg'); if (m && m.scrollIntoView) m.scrollIntoView({ behavior: 'smooth', block: 'center' }); } if (!fullName) return fail('يرجى كتابة الاسم الرباعي.'); if (!idNumber) return fail('يرجى كتابة رقم الهوية.'); if (!phone) return fail('يرجى كتابة رقم الجوال.'); if (members < 1) return fail('يرجى إدخال عدد الأفراد (1 على الأقل).'); if (!location) return fail('يرجى كتابة المنطقة / مكان النزوح.'); var rec = { id: String(Date.now()), fullName: fullName, idNumber: idNumber, phone: phone, membersCount: members, housingType: document.getElementById('mHousingType').value, location: location, notes: document.getElementById('mNotes').value.trim(), createdAt: new Date().toLocaleString('ar-EG') }; if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; } function done(text, type, keep) { if (btn) { btn.disabled = false; btn.textContent = 'حفظ السجل'; } if (!keep) { document.getElementById('manualAddForm').reset(); document.getElementById('mMembersCount').value = '1'; appToggleBox('addRecordBox', false); } showMsg('dashMsg', text, type); var m = document.getElementById('dashMsg'); if (m && m.scrollIntoView) m.scrollIntoView({ behavior: 'smooth', block: 'center' }); } if (isCloudReady()) { insertCloud(rec, true).then(function () { done('تم حفظ السجل بنجاح.', 'success', false); fetchCloud().then(function (rows) { recordsList = rows; appRenderTable(); }).catch(function (err) { cloudFail(err, 'dashMsg'); }); }).catch(function (err) { if (err && err.message === 'auth') { if (btn) { btn.disabled = false; btn.textContent = 'حفظ السجل'; } cloudFail(err); } else if (err && err.message === 'duplicate') { done('رقم الهوية هذا مسجّل مسبقاً.', 'error', true); } else { done('تعذر الحفظ. تحقق من الاتصال وحاول مرة أخرى.', 'error', true); } }); } else { addLocalOnly(rec); done('تم حفظ السجل بنجاح.', 'success', false); } return false; } function renderVerifyCard(item) { return ( '<div class="verify-row"><span>حالة التسجيل:</span><span class="status-pill">تم التأكيد</span></div>' + '<div class="verify-row"><span>الاسم:</span><strong>' + escapeHTML(item.fullName) + '</strong></div>' + '<div class="verify-row"><span>رقم الهوية:</span><span>' + escapeHTML(item.idNumber) + '</span></div>' + '<div class="verify-row"><span>عدد الأفراد:</span><span>' + Number(item.membersCount) + ' أفراد</span></div>' + '<div class="verify-row"><span>المنطقة والسكن:</span><span>' + escapeHTML(item.location) + ' (' + escapeHTML(item.housingType || '-') + ')</span></div>' ); } function slipRows(r) { var rows = [['الاسم', r.fullName], ['رقم الهوية', r.idNumber]]; if (r.phone) { rows.push(['رقم الجوال', r.phone]); } rows.push(['عدد الأفراد', String(Number(r.membersCount))], ['المنطقة', r.location], ['نوع السكن', r.housingType || '-'], ['تاريخ التسجيل', r.createdAt || '-']); return rows; } function appPrintResult() { var r = lastMatch; if (!r) return; var slip = document.getElementById('printSlip'); var now = new Date().toLocaleString('ar-EG'); var rows = slipRows(r).map(function (x) { return '<div class="ps-row"><span>' + x[0] + ':</span><strong>' + escapeHTML(x[1]) + '</strong></div>'; }).join(''); slip.innerHTML = '<div class="ps-card"><h1>منظومة حصر وتسجيل النازحين</h1><div class="ps-sub">إيصال تأكيد تسجيل</div><div class="ps-ok">✔ تم تأكيد تسجيل الأسرة</div>' + rows + '<div class="ps-foot">تاريخ الطباعة: ' + escapeHTML(now) + '</div></div>' + '<div class="ps-actions"><button type="button" class="btn btn-accent btn-full" onclick="appSaveView()">حفظ كصورة</button><button type="button" class="btn btn-secondary btn-full" onclick="appSlipClose()">إغلاق</button></div>' + '<div id="psMsg" class="ps-hint" style="display:none;padding:10px 12px;border-radius:10px;font-weight:700;"></div>'; try { var card = slip.querySelector('.ps-card'); var img = document.createElement('img'); img.className = 'ps-img'; img.alt = 'إيصال التسجيل'; img.src = slipCanvas().toDataURL('image/png'); card.parentNode.replaceChild(img, card); } catch (err) {} slip.setAttribute('data-now', now); slip.classList.add('open'); slip.scrollTop = 0; } function appSlipPrint() { try { window.print(); } catch (e) { showMsg('verifyHint', 'الطباعة غير متاحة هنا، استخدم حفظ كصورة.', 'error'); } } function appSlipClose() { var slip = document.getElementById('printSlip'); if (slip) slip.classList.remove('open'); } function slipCanvas() { var r = lastMatch; var rows = slipRows(r); var W = 800, pad = 40, rowH = 56; var H = 250 + rows.length * rowH + 80; var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'); var font = '"Cairo", Tahoma, Arial, sans-serif'; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.strokeStyle = '#000'; x.lineWidth = 3; x.strokeRect(12, 12, W - 24, H - 24); x.direction = 'rtl'; x.fillStyle = '#000'; x.textAlign = 'center'; x.font = '700 34px ' + font; x.fillText('منظومة حصر وتسجيل النازحين', W / 2, 80); x.font = '600 24px ' + font; x.fillText('إيصال تأكيد تسجيل', W / 2, 122); x.beginPath(); x.moveTo(pad, 145); x.lineTo(W - pad, 145); x.stroke(); x.font = '700 28px ' + font; x.fillText('✔ تم تأكيد تسجيل الأسرة', W / 2, 195); var y = 250; for (var i = 0; i < rows.length; i++) { x.font = '600 24px ' + font; x.textAlign = 'right'; x.fillText(rows[i][0] + ':', W - pad, y); x.textAlign = 'left'; x.font = '700 24px ' + font; x.direction = 'ltr'; x.fillText(String(rows[i][1]), pad, y); x.direction = 'rtl'; x.strokeStyle = '#999'; x.lineWidth = 1; x.beginPath(); x.moveTo(pad, y + 16); x.lineTo(W - pad, y + 16); x.stroke(); y += rowH; } x.textAlign = 'center'; x.font = '400 20px ' + font; x.fillStyle = '#444'; x.fillText('تاريخ الطباعة: ' + new Date().toLocaleString('ar-EG'), W / 2, H - 40); return c; } function psStatus(t, ok) { var el = document.getElementById('psMsg'); if (!el) return; el.textContent = t; el.style.display = 'block'; el.style.background = ok ? '#f0fdf4' : '#fffbeb'; el.style.color = ok ? '#166534' : '#92400e'; el.style.border = '1px solid ' + (ok ? '#bbf7d0' : '#fde68a'); } function slipDownload(blob, name) { try { var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 8000); psStatus('تم طلب حفظ الصورة (' + name + '). تفقد التنزيلات أو الصور. وإن لم تجدها فاضغط مطولاً على الصورة واختر حفظ.', true); } catch (e) { psStatus('تعذر الحفظ التلقائي هنا. اضغط مطولاً على الصورة أعلاه واختر حفظ الصورة.', false); } } function appSlipImage(share) { if (!lastMatch) return; var c = slipCanvas(); var name = 'receipt_' + lastMatch.idNumber + '.png'; psStatus('جاري تجهيز الصورة...', true); c.toBlob(function (blob) { if (!blob) { psStatus('تعذر تجهيز الصورة. خذ لقطة شاشة للإيصال.', false); return; } var canShareFile = false; var file = null; try { if (window.File && navigator.canShare && navigator.share) { file = new File([blob], name, { type: 'image/png' }); canShareFile = navigator.canShare({ files: [file] }); } } catch (e) { canShareFile = false; } var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0); if (canShareFile && (share || isTouch)) { navigator.share({ files: [file], title: 'إيصال تسجيل' }).then(function () { psStatus('تمت العملية. اختر «حفظ الصورة» من القائمة لتحفظها في المعرض.', true); }).catch(function (err) { if (err && err.name === 'AbortError') { psStatus('تم إلغاء الحفظ.', false); return; } if (share) { psStatus('المشاركة غير متاحة هنا. اضغط مطولاً على الصورة واختر حفظ.', false); } else { slipDownload(blob, name); } }); return; } if (share) { psStatus('المشاركة غير مدعومة في هذا المتصفح. اضغط مطولاً على الصورة واختر مشاركة أو حفظ.', false); return; } slipDownload(blob, name); }, 'image/png'); } function appSaveView(shared) { if (!lastMatch) return; var v = document.getElementById('saveView'); var url = ''; try { url = slipCanvas().toDataURL('image/png'); } catch (e) {} if (!url) { psStatus('تعذر تجهيز الصورة. خذ لقطة شاشة للإيصال.', false); return; } v.innerHTML = '<img id="svImg" alt="إيصال التسجيل" src="' + url + '">' + '<div class="sv-actions">' + (shared ? '' : '<button type="button" class="btn btn-secondary btn-full" onclick="appSaveViewClose()">رجوع</button>') + '<button type="button" class="btn btn-accent btn-full" onclick="appSvDownload()">تنزيل الصورة</button></div><div class="sv-note" id="svNote"></div>'; v.classList.add('open'); v.scrollTop = 0; } function appSaveViewClose() { var v = document.getElementById('saveView'); if (v) v.classList.remove('open'); } function appSvDownload() { var img = document.getElementById('svImg'); var note = document.getElementById('svNote'); if (!img || !lastMatch) return; try { var a = document.createElement('a'); a.href = img.src; a.download = 'receipt_' + lastMatch.idNumber + '.png'; a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a); if (note) note.textContent = 'أُرسل طلب التنزيل.'; } catch (e) { if (note) note.textContent = 'التنزيل غير متاح هنا.'; } } function b64enc(str) { return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } function b64dec(str) { var t = String(str).replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return decodeURIComponent(escape(atob(t))); } function buildReceiptLink() { var r = lastMatch; var o = { n: r.fullName, i: r.idNumber, m: Number(r.membersCount), l: r.location, h: r.housingType || '', d: r.createdAt || '' }; var base = (SITE_URL && SITE_URL.trim()) ? SITE_URL.trim().split('#')[0] : String(window.location.href).split('#')[0]; return base + '#receipt=' + b64enc(JSON.stringify(o)); } function appShareLink() { if (!lastMatch) return; var hosted = (SITE_URL && SITE_URL.trim().indexOf('http') === 0) || /^https?:$/.test(window.location.protocol); if (!hosted) { var bx = document.getElementById('psLinkBox'); if (bx) bx.style.display = 'none'; psStatus('الرابط لا يعمل لأن الصفحة غير مرفوعة على الإنترنت، وهي مفتوحة الآن من ملف أو معاينة. ارفع index.html على Netlify Drop أو GitHub Pages، ثم ضع عنوان موقعك في SITE_URL داخل الكود. وحتى ذلك الوقت استخدم «حفظ كصورة».', false); return; } var link = ''; try { link = buildReceiptLink(); } catch (e) { psStatus('تعذر إنشاء الرابط.', false); return; } var box = document.getElementById('psLinkBox'); var inp = document.getElementById('psLinkInput'); if (inp) inp.value = link; if (box) box.style.display = 'block'; var warn = (window.location.protocol === 'file:') ? ' تنبيه: أنت تفتح الصفحة من ملف على جهازك، فلن يعمل الرابط عند غيرك إلا بعد رفع الصفحة على استضافة.' : ''; if (navigator.share) { navigator.share({ title: 'إيصال تأكيد تسجيل', url: link }).then(function () { psStatus('تمت المشاركة.' + warn, true); }).catch(function (err) { if (err && err.name === 'AbortError') { psStatus('تم إلغاء المشاركة. يمكنك نسخ الرابط من الخانة.' + warn, false); } else { psStatus('اضغط «نسخ الرابط» أو انسخه من الخانة وأرسله.' + warn, false); } }); } else { psStatus('اضغط «نسخ الرابط» ثم أرسله.' + warn, true); } } function appCopyLink() { var inp = document.getElementById('psLinkInput'); if (!inp) return; inp.focus(); inp.select(); try { inp.setSelectionRange(0, 99999); } catch (e) {} var done = false; try { done = document.execCommand('copy'); } catch (e) {} if (done) { psStatus('تم نسخ الرابط. الصقه في واتساب أو الرسائل.', true); } else if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(inp.value).then(function () { psStatus('تم نسخ الرابط. الصقه في واتساب أو الرسائل.', true); }).catch(function () { psStatus('اضغط مطولاً على الرابط في الخانة واختر «نسخ».', false); }); } else { psStatus('اضغط مطولاً على الرابط في الخانة واختر «نسخ».', false); } } function openReceiptFromHash() { var h = String(window.location.hash || ''); var i = h.indexOf('receipt='); if (i === -1) return; try { var o = JSON.parse(b64dec(h.slice(i + 8))); lastMatch = { fullName: o.n || '', idNumber: o.i || '', phone: '', membersCount: Number(o.m) || 1, location: o.l || '', housingType: o.h || '', createdAt: o.d || '' }; var root = document.getElementById('appRoot'); if (root) root.style.display = 'none'; var ps = document.getElementById('printSlip'); if (ps) ps.classList.remove('open'); appSaveView(true); } catch (e) {} } function appVerifyId() { var inp = document.getElementById('verifyIdInput'); var btn = document.getElementById('verifyBtn'); var resBox = document.getElementById('verifyResultBox'); var target = inp ? normalizeDigits(inp.value) : ''; if (!target) { if (resBox) { resBox.style.display = 'block'; resBox.className = 'verify-result not-found'; resBox.innerHTML = '<strong>يرجى إدخال رقم الهوية أولاً.</strong>'; } return; } if (btn) { btn.disabled = true; btn.textContent = 'جاري البحث...'; } var localMatch = getLocalData().filter(function (r) { return normalizeDigits(r.idNumber) === target; }); function done(matches) { if (resBox) { resBox.style.display = 'block'; if (matches && matches.length > 0) { resBox.className = 'verify-result found'; resBox.innerHTML = renderVerifyCard(matches[0]) + '<button type="button" class="btn btn-primary btn-full print-btn" onclick="appPrintResult()">عرض الإيصال وحفظه كصورة</button>'; lastMatch = matches[0]; } else { resBox.className = 'verify-result not-found'; resBox.innerHTML = '<strong>لم يتم العثور على تسجيل بهذا الرقم</strong><p style="margin-top:4px;font-size:0.85rem;">تأكد من كتابة رقم الهوية بشكل صحيح أو قم بتعبئة نموذج التسجيل.</p>'; } } if (btn) { btn.disabled = false; btn.textContent = 'تحقق الآن'; } } if (isCloudReady()) { findCloudById(target).then(function (m) { done(m); }).catch(function () { if (resBox) { resBox.style.display = 'block'; resBox.className = 'verify-result not-found'; resBox.innerHTML = '<strong>تعذر الاتصال بقاعدة البيانات</strong><p style="margin-top:4px;font-size:0.85rem;">تحقق من الإنترنت وحاول مرة أخرى.</p>'; } if (btn) { btn.disabled = false; btn.textContent = 'تحقق الآن'; } }); } else { done(localMatch); } } function appTableClick(e) { if (!isAuthenticated || !e || !e.target) return; var btn = e.target.closest ? e.target.closest('[data-del-id]') : null; if (!btn) return; if (btn.getAttribute('data-armed') !== '1') { btn.setAttribute('data-armed', '1'); btn.textContent = 'تأكيد الحذف'; setTimeout(function () { btn.removeAttribute('data-armed'); btn.textContent = 'حذف'; }, 3000); return; } var id = btn.getAttribute('data-del-id'); function removeFromView() { recordsList = recordsList.filter(function (r) { return String(r.id) !== String(id); }); appRenderTable(); showMsg('dashMsg', 'تم حذف السجل.', 'success'); } if (isCloudReady()) { deleteCloud(id).then(removeFromView).catch(function (err) { cloudFail(err, 'dashMsg'); }); } else { saveLocalData(getLocalData().filter(function (r) { return String(r.id) !== String(id); })); removeFromView(); } } function appRefresh() { var btn = document.getElementById('refreshBtn'); if (btn) btn.disabled = true; if (isCloudReady()) { fetchCloud().then(function (rows) { recordsList = rows; appRenderTable(); showMsg('dashMsg', 'تم تحديث الكشف من قاعدة البيانات.', 'success'); }).catch(function (err) { cloudFail(err, 'dashMsg'); }).then(function () { if (btn) btn.disabled = false; }); } else { recordsList = getLocalData(); appRenderTable(); showMsg('dashMsg', 'تم تحديث البيانات المحلية.', 'success'); if (btn) btn.disabled = false; } } function appSavePassword() { function cp(t, type) { showMsg('cpMsg', t, type); var m = document.getElementById('cpMsg'); if (m && m.scrollIntoView) m.scrollIntoView({ behavior: 'smooth', block: 'center' }); } var curVal = document.getElementById('curPass').value.trim(); var newVal = document.getElementById('newPass').value.trim(); var confVal = document.getElementById('confPass').value.trim(); if (!curVal) { cp('اكتب كلمة المرور الحالية.', 'error'); return; } if (curVal !== getPass()) { cp('كلمة المرور الحالية غير صحيحة.', 'error'); return; } if (newVal.length < 4) { cp('كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل.', 'error'); return; } if (newVal !== confVal) { cp('تأكيد كلمة المرور غير متطابق.', 'error'); return; } savePass(newVal); var persisted = false; try { persisted = !!(window.localStorage && window.localStorage.getItem(PASS_KEY) === newVal); } catch (e) {} document.getElementById('curPass').value = ''; document.getElementById('newPass').value = ''; document.getElementById('confPass').value = ''; if (persisted) { hideMsg('cpMsg'); appToggleBox('changePassBox', false); showMsg('dashMsg', 'تم تغيير كلمة المرور بنجاح. تُطبَّق على هذا المتصفح فقط.', 'success'); var d = document.getElementById('dashMsg'); if (d && d.scrollIntoView) d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else { cp('تم التغيير لهذه الجلسة فقط ولن يُحفظ بعد إغلاق الصفحة، لأن المتصفح أو المعاينة تمنع الحفظ. لتثبيتها غيّر القيمة DEFAULT_PASS داخل الكود.', 'error'); } } function appExportCSV() { var rows = getFiltered(); var term = getSearchText(); if (!rows.length) { showMsg('dashMsg', term ? 'لا توجد نتائج مطابقة للبحث لتصديرها.' : 'لا توجد بيانات لتصديرها.', 'error'); return; } function txt(v) { return '="' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; } function cell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; } var headers = ['الاسم الرباعي', 'رقم الهوية', 'رقم الجوال', 'عدد الأفراد', 'نوع السكن', 'مكان النزوح', 'ملاحظات', 'تاريخ الإدخال']; var lines = [headers.map(cell).join(',')]; for (var i = 0; i < rows.length; i++) { var r = rows[i]; lines.push([cell(r.fullName), txt(r.idNumber), txt(r.phone), cell(r.membersCount), cell(r.housingType), cell(r.location), cell(r.notes), cell(r.createdAt)].join(',')); } var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }); var fname = term ? ('كشف_' + term.replace(/[\\/:*?"<>|\s]+/g, '_') + '.csv') : 'كشف_النازحين_الكل.csv'; try { var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href = url; a.download = fname; a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 8000); showMsg('dashMsg', 'تم تصدير ' + rows.length + ' سجل' + (term ? ' (نتائج البحث: ' + term + ')' : ' (الكل)') + ' إلى ملف يفتح في Excel.', 'success'); } catch (e) { showMsg('dashMsg', 'تعذر التصدير في هذا المتصفح. افتح الصفحة في Chrome أو Safari مباشرة.', 'error'); } } window.switchTab = switchTab; window.appLogin = appLogin; window.appLogout = appLogout; window.appToggleBox = appToggleBox; window.appHandleRegister = appHandleRegister; window.appSaveManual = appSaveManual; window.appVerifyId = appVerifyId; window.appPrintResult = appPrintResult; window.appShareLink = appShareLink; window.appCopyLink = appCopyLink; window.appSaveView = appSaveView; window.appSaveViewClose = appSaveViewClose; window.appSvDownload = appSvDownload; window.appSlipPrint = appSlipPrint; window.appSlipClose = appSlipClose; window.appSlipImage = appSlipImage; window.appTableClick = appTableClick; window.appRefresh = appRefresh; window.appSavePassword = appSavePassword; window.appExportCSV = appExportCSV; window.appRenderTable = appRenderTable; function bindEvents() { var tReg = document.getElementById('tabRegister'); var tVer = document.getElementById('tabVerify'); var tAdm = document.getElementById('tabAdmin'); if (tReg) tReg.addEventListener('click', function () { switchTab('register'); }); if (tVer) tVer.addEventListener('click', function () { switchTab('verify'); }); if (tAdm) tAdm.addEventListener('click', function () { switchTab('admin'); }); recordsList = getLocalData(); syncAllUI(); openReceiptFromHash(); window.addEventListener("hashchange", openReceiptFromHash); } if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', bindEvents); } else { bindEvents(); } })(); </script> </body> </html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منظومة حصر وتسجيل النازحين</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Tahoma, Arial, sans-serif;
+    background: #f4f5f7;
+    color: #1e293b;
+    line-height: 1.6;
+  }
+  .shell {
+    display: flex;
+    min-height: 100vh;
+  }
+  .sidebar {
+    width: 240px;
+    background: #c59b27;
+    color: #fff;
+    padding: 20px 12px;
+    flex-shrink: 0;
+  }
+  .brand {
+    text-align: center;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.28);
+  }
+  .brand-badge {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: bold;
+  }
+  .brand h1 { font-size: 1.05rem; margin-bottom: 3px; }
+  .brand small { font-size: 0.78rem; opacity: 0.92; display: block; }
+
+  .side-nav { display: flex; flex-direction: column; gap: 6px; }
+  .nav-item {
+    width: 100%;
+    text-align: right;
+    background: transparent;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 0.92rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.14); }
+  .nav-item.active {
+    background: #fff;
+    color: #8f6d12;
+  }
+
+  .main-area {
+    flex: 1;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .top-banner {
+    background: #f5e6b3;
+    border: 1px solid #e6cb73;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .top-banner h2 { font-size: 1.15rem; color: #7c5d0b; margin-bottom: 2px; }
+  .top-banner p { font-size: 0.86rem; color: #6b5312; }
+  .banner-pill {
+    background: #fff;
+    border: 1px solid #dec064;
+    color: #7c5d0b;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: bold;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 820px) {
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; padding: 14px; }
+    .side-nav { flex-direction: row; flex-wrap: wrap; }
+    .nav-item { flex: 1; min-width: 130px; justify-content: center; }
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #1e293b;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .center-box {
+    background: #fafafa;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .center-name { font-size: 1.05rem; font-weight: bold; color: #0f172a; margin-bottom: 6px; }
+  .status-tag {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    font-size: 0.78rem;
+    font-weight: bold;
+    padding: 2px 9px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  .info-note {
+    background: #fffbeb;
+    border-right: 3px solid #d97706;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+    color: #78350f;
+    border-radius: 6px;
+  }
+
+  .coord-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .coord-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px dashed #e2e8f0;
+    font-size: 0.88rem;
+  }
+  .coord-row:last-child { border-bottom: none; }
+  .call-link {
+    display: inline-block;
+    margin-top: 10px;
+    background: #0f766e;
+    color: #fff;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: bold;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .row { margin-bottom: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+
+  label { display: block; font-size: 0.88rem; font-weight: bold; margin-bottom: 5px; color: #334155; }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    background: #fff;
+    color: #0f172a;
+  }
+  textarea { min-height: 75px; resize: vertical; }
+
+  .btn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+    color: #fff;
+    background: #b48918;
+  }
+  .btn:hover { opacity: 0.94; }
+  .btn.teal { background: #0f766e; }
+  .btn.blue { background: #0284c7; }
+  .btn.green { background: #15803d; }
+  .btn.gray { background: #64748b; }
+  .btn.red { background: #dc2626; padding: 6px 10px; font-size: 0.8rem; }
+  .btn.full { width: 100%; padding: 11px; }
+
+  .msg {
+    display: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+    font-weight: bold;
+  }
+  .msg.ok { display: block; background: #dcfce7; color: #166534; }
+  .msg.err { display: block; background: #fee2e2; color: #991b1b; }
+
+  .vbar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .vbar input { flex: 1; min-width: 180px; }
+  .vres { display: none; margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 0.9rem; }
+  .vres.ok { display: block; background: #dcfce7; color: #14532d; }
+  .vres.err { display: block; background: #fee2e2; color: #7f1d1d; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) { .stats-row { grid-template-columns: 1fr; } }
+  .stat-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-box strong { display: block; font-size: 1.3rem; color: #8f6d12; }
+  .stat-box span { font-size: 0.82rem; color: #64748b; }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .toolbar .search { flex: 1; min-width: 200px; }
+
+  .twrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; min-width: 700px; font-size: 0.88rem; }
+  th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #e2e8f0; }
+  th { background: #f8fafc; color: #475569; }
+  .empty { display: none; text-align: center; padding: 20px; color: #64748b; }
+
+  .footer {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #64748b;
+    padding: 16px 8px;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">م</div>
+      <h1>منظومة حصر النازحين</h1>
+      <small>نظام متابعة وتسجيل الأسر</small>
+    </div>
+    <nav class="side-nav">
+      <button type="button" id="nav_update" class="nav-item active" onclick="openSec('update')">تحديث البيانات</button>
+      <button type="button" id="nav_account" class="nav-item" onclick="openSec('account')">حسابي والتحقق</button>
+      <button type="button" id="nav_center" class="nav-item" onclick="openSec('center')">مركز الإيواء</button>
+      <button type="button" id="nav_complaint" class="nav-item" onclick="openSec('complaint')">تقديم شكوى</button>
+      <button type="button" id="nav_admin" class="nav-item" onclick="openSec('admin')">تسجيل الدخول (إدارة)</button>
+    </nav>
+  </aside>
+
+  <main class="main-area">
+    <div class="top-banner">
+      <div>
+        <h2 id="bannerTitle">مركز الإيواء والبيانات</h2>
+        <p id="bannerSub">يرجى التأكد من صحة البيانات وتحديثها بشكل دوري لضمان وصول الخدمات</p>
+      </div>
+      <span class="banner-pill">النسخة التجريبية المعتمدة</span>
+    </div>
+
+    <!-- 1: تحديث البيانات / تسجيل أسرة -->
+    <section id="sec_update" class="section active">
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-title"><span>بيانات المركز والحالة الحالية</span></div>
+          <div class="center-box">
+            <div class="center-name" id="dispCenterName">مخيم / مركز إيواء الزوايدة</div>
+            <span class="status-tag">قيد المتابعة والتحديث</span>
+            <p style="font-size:0.88rem;color:#475569;margin-bottom:8px;">
+              الجهة المسؤولة: لجنة حصر ومتابعة النازحين
+            </p>
+          </div>
+          <div class="info-note">
+            بيانات مركز الإيواء أو مكان النزوح يتم تحديثها عند حفظ النموذج أو تعديلها من قبل منسق المركز.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>بيانات منسقي المركز</span></div>
+          <div class="coord-card">
+            <div class="coord-row"><span>منسق المركز:</span><strong>أ. محمد أبو رامي</strong></div>
+            <div class="coord-row"><span>رقم الجوال:</span><strong id="dispCoordPhone">0590000000</strong></div>
+            <div class="coord-row"><span>المنطقة:</span><strong id="dispCoordArea">الزوايدة</strong></div>
+            <a id="callCoordBtn" href="tel:0590000000" class="call-link">اتصال بالمنسق</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>نموذج تسجيل وتحديث بيانات الأسرة</span></div>
+        <div id="msgUpdate" class="msg"></div>
+        <form id="formUpdate" onsubmit="return handleSaveFamily(event);">
+          <div class="row">
+            <label>الاسم الرباعي لرب الأسرة *</label>
+            <input type="text" id="f_name" required placeholder="مثال: محمد أحمد علي محمود">
+          </div>
+          <div class="grid2">
+            <div class="row">
+              <label>رقم الهوية *</label>
+              <input type="text" id="f_id" required placeholder="مثال: 901234567">
+            </div>
+            <div class="row">
+              <label>رقم الجوال *</label>
+              <input type="text" id="f_phone" required placeholder="مثال: 0590000000">
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="row">
+              <label>عدد الأفراد *</label>
+              <input type="number" id="f_cnt" min="1" max="50" value="1" required>
+            </div>
+            <div class="row">
+              <label>نوع السكن الحالي</label>
+              <select id="f_house">
+                <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option>
+                <option value="خيمة">خيمة</option>
+                <option value="عند أقارب">عند أقارب</option>
+                <option value="شقة مستأجرة">شقة مستأجرة</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <label>اسم المركز / مكان النزوح الحالي *</label>
+            <input type="text" id="f_loc" required placeholder="مثال: الزوايدة">
+          </div>
+          <div class="row">
+            <label>ملاحظات أو احتياجات</label>
+            <textarea id="f_notes" placeholder="أدخل أي ملاحظات أو احتياجات خاصة..."></textarea>
+          </div>
+          <button type="submit" class="btn full">حفظ وتحديث البيانات</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2: حسابي والتحقق برقم الهوية -->
+    <section id="sec_account" class="section">
+      <div class="card">
+        <div class="card-title"><span>الاستعلام عن حالة الأسرة برقم الهوية</span></div>
+        <p style="font-size:0.88rem;color:#64748b;margin-bottom:10px;">
+          أدخل رقم الهوية لعرض بيانات الأسرة المسجلة والتأكد من وجودها في الكشف.
+        </p>
+        <div class="vbar">
+          <input type="text" id="v_id_input" placeholder="أدخل رقم الهوية" onkeydown="if(event.key==='Enter'){event.preventDefault();runVerify();}">
+          <button type="button" class="btn blue" onclick="runVerify()">تحقق الآن</button>
+        </div>
+        <div id="v_output" class="vres"></div>
+      </div>
+    </section>
+
+    <!-- 3: مركز الإيواء -->
+    <section id="sec_center" class="section">
+      <div class="card">
+        <div class="card-title"><span>تفاصيل مركز الإيواء والمنسق</span></div>
+        <div class="center-box">
+          <div class="center-name" id="cTabName">مخيم / مركز إيواء الزوايدة</div>
+          <span class="status-tag">نشط لاستقبال التحديثات</span>
+          <p style="font-size:0.88rem;color:#475569;">
+            يمكنك تحديث اسم المركز أو مكان النزوح مباشرة من خلال نموذج تحديث البيانات أو عبر لوحة الإدارة.
+          </p>
+        </div>
+        <div class="coord-card">
+          <div class="coord-row"><span>منسق المركز:</span><strong>أ. محمد أبو رامي</strong></div>
+          <div class="coord-row"><span>رقم التواصل:</span><strong id="cTabPhone">0590000000</strong></div>
+          <div class="coord-row"><span>الموقع:</span><strong id="cTabLoc">الزوايدة</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4: تقديم شكوى أو ملاحظة -->
+    <section id="sec_complaint" class="section">
+      <div class="card">
+        <div class="card-title"><span>تقديم شكوى أو ملاحظة</span></div>
+        <div id="msgComp" class="msg"></div>
+        <form id="formComp" onsubmit="return handleComplaint(event);">
+          <div class="grid2">
+            <div class="row">
+              <label>الاسم *</label>
+              <input type="text" id="c_name" required placeholder="الاسم الكامل">
+            </div>
+            <div class="row">
+              <label>رقم الهوية / الجوال *</label>
+              <input type="text" id="c_contact" required placeholder="رقم الهوية أو الجوال">
+            </div>
+          </div>
+          <div class="row">
+            <label>نص الشكوى أو الملاحظة *</label>
+            <textarea id="c_text" required placeholder="اكتب تفاصيل الشكوى أو الملاحظة هنا..."></textarea>
+          </div>
+          <button type="submit" class="btn teal full">إرسال الشكوى</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 5: تسجيل الدخول والإدارة -->
+    <section id="sec_admin" class="section">
+      <div id="adminLoginBox" class="card" style="max-width:420px;margin:0 auto 16px;">
+        <div class="card-title"><span>تسجيل دخول الإدارة</span></div>
+        <div id="msgLogin" class="msg"></div>
+        <div class="row">
+          <label>كلمة المرور (الافتراضية: admin)</label>
+          <input type="password" id="adm_pass" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter'){event.preventDefault();runLogin();}">
+        </div>
+        <button type="button" class="btn full" onclick="runLogin()">دخول إلى لوحة الإدارة</button>
+      </div>
+
+      <div id="adminDashBox" style="display:none;">
+        <div class="card">
+          <div class="card-title">
+            <span>لوحة الإدارة والكشوفات</span>
+            <button type="button" class="btn gray" onclick="runLogout()">خروج</button>
+          </div>
+          <div id="msgDash" class="msg"></div>
+
+          <div class="stats-row">
+            <div class="stat-box"><strong id="st_fam">0</strong><span>عدد الأسر المسجلة</span></div>
+            <div class="stat-box"><strong id="st_mem">0</strong><span>إجمالي الأفراد</span></div>
+            <div class="stat-box"><strong id="st_cmp">0</strong><span>الشكاوى والملاحظات</span></div>
+          </div>
+
+          <div class="toolbar">
+            <input type="search" id="adm_search" class="search" placeholder="بحث بالاسم أو الهوية أو المكان..." oninput="renderAdmin()">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn green" onclick="exportFamiliesCsv()">تصدير الأسر CSV</button>
+            </div>
+          </div>
+
+          <div class="twrap" style="margin-bottom:18px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>الاسم الرباعي</th>
+                  <th>رقم الهوية</th>
+                  <th>الجوال</th>
+                  <th>الأفراد</th>
+                  <th>المكان والسكن</th>
+                  <th>ملاحظات</th>
+                  <th>حذف</th>
+                </tr>
+              </thead>
+              <tbody id="adm_tbody" onclick="onAdmClick(event)"></tbody>
+            </table>
+          </div>
+          <div id="adm_empty" class="empty">لا توجد بيانات أسر مسجلة حتى الآن.</div>
+
+          <div class="card-title" style="margin-top:10px;"><span>الشكاوى والملاحظات الواردة</span></div>
+          <div class="twrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>الاسم</th>
+                  <th>الهوية / الجوال</th>
+                  <th>الشكوى / الملاحظة</th>
+                </tr>
+              </thead>
+              <tbody id="cmp_tbody"></tbody>
+            </table>
+          </div>
+          <div id="cmp_empty" class="empty">لا توجد شكاوى مسجلة.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">جميع الحقوق محفوظة — منظومة حصر وتسجيل النازحين</div>
+  </main>
+</div>
+
+<script>
+var K_FAM = 'nazihin_model_fam_v1';
+var K_CMP = 'nazihin_model_cmp_v1';
+var famList = [];
+var cmpList = [];
+var isAdmin = false;
+var curSec = 'update';
+
+function cleanDigits(v) {
+  return String(v == null ? '' : v)
+    .replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 1632); })
+    .replace(/[۰-۹]/g, function(d){ return String(d.charCodeAt(0) - 1776); })
+    .replace(/\s+/g, '').trim();
+}
+
+function esc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function loadStore() {
+  try {
+    var f = localStorage.getItem(K_FAM);
+    if (f) { var pf = JSON.parse(f); if (Array.isArray(pf)) famList = pf; }
+    var c = localStorage.getItem(K_CMP);
+    if (c) { var pc = JSON.parse(c); if (Array.isArray(pc)) cmpList = pc; }
+  } catch (e) {}
+}
+
+function saveStore() {
+  try {
+    localStorage.setItem(K_FAM, JSON.stringify(famList));
+    localStorage.setItem(K_CMP, JSON.stringify(cmpList));
+  } catch (e) {}
+}
+
+function setMsg(id, txt, ok) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = txt;
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+}
+
+function syncCenterCards(latestLoc) {
+  var label = latestLoc ? ('مركز / موقع النزوح: ' + latestLoc) : 'مخيم / مركز إيواء الزوايدة';
+  document.getElementById('dispCenterName').textContent = label;
+  document.getElementById('cTabName').textContent = label;
+  if (latestLoc) {
+    document.getElementById('dispCoordArea').textContent = latestLoc;
+    document.getElementById('cTabLoc').textContent = latestLoc;
+  }
+}
+
+function openSec(sec) {
+  curSec = sec;
+  var secs = ['update', 'account', 'center', 'complaint', 'admin'];
+  for (var i = 0; i < secs.length; i++) {
+    var s = secs[i];
+    document.getElementById('sec_' + s).className = 'section' + (curSec === s ? ' active' : '');
+    document.getElementById('nav_' + s).className = 'nav-item' + (curSec === s ? ' active' : '');
+  }
+  if (curSec === 'admin') {
+    document.getElementById('adminLoginBox').style.display = isAdmin ? 'none' : 'block';
+    document.getElementById('adminDashBox').style.display = isAdmin ? 'block' : 'none';
+    if (isAdmin) renderAdmin();
+  }
+}
+
+function handleSaveFamily(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  var locVal = document.getElementById('f_loc').value.trim();
+  famList.unshift({
+    id: String(Date.now()),
+    name: document.getElementById('f_name').value.trim(),
+    idNum: cleanDigits(document.getElementById('f_id').value),
+    phone: cleanDigits(document.getElementById('f_phone').value),
+    cnt: Number(document.getElementById('f_cnt').value) || 1,
+    house: document.getElementById('f_house').value,
+    loc: locVal,
+    notes: document.getElementById('f_notes').value.trim()
+  });
+  saveStore();
+  syncCenterCards(locVal);
+  document.getElementById('formUpdate').reset();
+  document.getElementById('f_cnt').value = '1';
+  setMsg('msgUpdate', 'تم حفظ وتحديث بيانات الأسرة بنجاح.', true);
+  if (isAdmin) renderAdmin();
+  return false;
+}
+
+function runVerify() {
+  var target = cleanDigits(document.getElementById('v_id_input').value);
+  var out = document.getElementById('v_output');
+  if (!target) {
+    out.className = 'vres err';
+    out.innerHTML = '<b>يرجى إدخال رقم الهوية أولاً.</b>';
+    return;
+  }
+  var found = null;
+  for (var i = 0; i < famList.length; i++) {
+    if (cleanDigits(famList[i].idNum) === target) { found = famList[i]; break; }
+  }
+  if (found) {
+    out.className = 'vres ok';
+    out.innerHTML = '<b>مسجل ومؤكد</b> — الاسم: ' + esc(found.name) + ' | رقم الهوية: ' + esc(found.idNum) + ' | الأفراد: ' + Number(found.cnt) + ' | المكان: ' + esc(found.loc) + ' (' + esc(found.house) + ')';
+  } else {
+    out.className = 'vres err';
+    out.innerHTML = '<b>لم يتم العثور على تسجيل بهذا الرقم.</b>';
+  }
+}
+
+function handleComplaint(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  cmpList.unshift({
+    id: String(Date.now()),
+    name: document.getElementById('c_name').value.trim(),
+    contact: document.getElementById('c_contact').value.trim(),
+    text: document.getElementById('c_text').value.trim()
+  });
+  saveStore();
+  document.getElementById('formComp').reset();
+  setMsg('msgComp', 'تم إرسال الشكوى أو الملاحظة بنجاح.', true);
+  if (isAdmin) renderAdmin();
+  return false;
+}
+
+function runLogin() {
+  var v = document.getElementById('adm_pass').value.trim();
+  if (v === 'admin') {
+    isAdmin = true;
+    document.getElementById('adm_pass').value = '';
+    document.getElementById('msgLogin').className = 'msg';
+    openSec('admin');
+  } else {
+    setMsg('msgLogin', 'كلمة المرور غير صحيحة (الافتراضية: admin)', false);
+  }
+}
+
+function runLogout() {
+  isAdmin = false;
+  openSec('admin');
+}
+
+function renderAdmin() {
+  var memSum = 0;
+  for (var i = 0; i < famList.length; i++) memSum += Number(famList[i].cnt || 0);
+  document.getElementById('st_fam').textContent = String(famList.length);
+  document.getElementById('st_mem').textContent = String(memSum);
+  document.getElementById('st_cmp').textContent = String(cmpList.length);
+
+  var q = document.getElementById('adm_search').value.trim().toLowerCase();
+  var tb = document.getElementById('adm_tbody');
+  var emp = document.getElementById('adm_empty');
+  tb.innerHTML = '';
+
+  var filtered = [];
+  for (var j = 0; j < famList.length; j++) {
+    var r = famList[j];
+    var hay = (r.name + ' ' + r.idNum + ' ' + r.phone + ' ' + r.loc + ' ' + r.house).toLowerCase();
+    if (!q || hay.indexOf(q) !== -1) filtered.push(r);
+  }
+
+  if (!filtered.length) {
+    emp.style.display = 'block';
+  } else {
+    emp.style.display = 'none';
+    for (var k = 0; k < filtered.length; k++) {
+      var x = filtered[k];
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + (k + 1) + '</td><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.idNum) + '</td><td>' + esc(x.phone) + '</td><td>' + Number(x.cnt) + '</td><td>' + esc(x.loc) + ' (' + esc(x.house) + ')</td><td>' + esc(x.notes || '-') + '</td><td><button type="button" class="btn red" data-del="' + esc(x.id) + '">حذف</button></td>';
+      tb.appendChild(tr);
+    }
+  }
+
+  var ctb = document.getElementById('cmp_tbody');
+  var cemp = document.getElementById('cmp_empty');
+  ctb.innerHTML = '';
+  if (!cmpList.length) {
+    cemp.style.display = 'block';
+  } else {
+    cemp.style.display = 'none';
+    for (var m = 0; m < cmpList.length; m++) {
+      var c = cmpList[m];
+      var ctr = document.createElement('tr');
+      ctr.innerHTML = '<td>' + (m + 1) + '</td><td><b>' + esc(c.name) + '</b></td><td>' + esc(c.contact) + '</td><td>' + esc(c.text) + '</td>';
+      ctb.appendChild(ctr);
+    }
+  }
+}
+
+function onAdmClick(e) {
+  if (!isAdmin || !e || !e.target) return;
+  var delId = e.target.getAttribute('data-del');
+  if (!delId) return;
+  var next = [];
+  for (var i = 0; i < famList.length; i++) {
+    if (String(famList[i].id) !== String(delId)) next.push(famList[i]);
+  }
+  famList = next;
+  saveStore();
+  renderAdmin();
+  setMsg('msgDash', 'تم حذف السجل.', true);
+}
+
+function exportFamiliesCsv() {
+  if (!famList.length) { setMsg('msgDash', 'لا توجد بيانات لتصديرها.', false); return; }
+  var lines = ['الاسم,رقم الهوية,الجوال,الأفراد,السكن,المكان,ملاحظات'];
+  for (var i = 0; i < famList.length; i++) {
+    var r = famList[i];
+    lines.push([r.name, r.idNum, r.phone, r.cnt, r.house, r.loc, r.notes].map(function(v){
+      return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    }).join(','));
+  }
+  var blob = new Blob(['﻿' + lines.join('
+')], { type: 'text/csv;charset=utf-8;' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'كشف_النازحين.csv';
+  a.click();
+}
+
+loadStore();
+if (famList.length && famList[0].loc) syncCenterCards(famList[0].loc);
+openSec('update');
+</script>
+</body>
+  </html>
