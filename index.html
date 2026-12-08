@@ -269,7 +269,7 @@
   <!-- الشريط العلوي مع أيقونة الثلاث نقاط -->
   <header class="topbar">
     <div class="topbar-right">
-      <button type="button" id="dotsBtn" class="dots-btn" aria-label="القائمة">&#8942;</button>
+      <button type="button" id="dotsBtn" class="dots-btn" aria-label="القائمة" onclick="window.__toggleMenu && window.__toggleMenu(true)">⋮</button>
       <div>
         <h1>منظومة حصر النازحين</h1>
         <small id="currentSectionLabel">تسجيل أسرة</small>
@@ -278,13 +278,13 @@
   </header>
 
   <!-- خلفية معتمة عند فتح القائمة -->
-  <div id="menuOverlay" class="overlay"></div>
+  <div id="menuOverlay" class="overlay" onclick="window.__toggleMenu && window.__toggleMenu(false)"></div>
 
   <!-- القائمة الجانبية المخفية افتراضياً -->
   <aside id="sideDrawer" class="sidebar">
     <div class="side-head">
       <span>القائمة الرئيسية</span>
-      <button type="button" id="closeDrawerBtn" class="close-btn" aria-label="إغلاق">&#10005;</button>
+      <button type="button" id="closeDrawerBtn" class="close-btn" aria-label="إغلاق" onclick="window.__toggleMenu && window.__toggleMenu(false)">✕</button>
     </div>
     <nav class="side-nav">
       <button type="button" id="nav_reg" class="nav-btn active" data-sec="reg">تسجيل أسرة</button>
@@ -498,6 +498,21 @@
         el.textContent = txt;
         el.className = 'msg ' + (ok ? 'ok' : 'err');
       }
+
+      
+      window.__toggleMenu = function(openState) {
+        var drawer = byId('sideDrawer');
+        var overlay = byId('menuOverlay');
+        if (!drawer || !overlay) return;
+        var shouldOpen = typeof openState === 'boolean' ? openState : !drawer.classList.contains('open');
+        if (shouldOpen) {
+          drawer.classList.add('open');
+          overlay.classList.add('show');
+        } else {
+          drawer.classList.remove('open');
+          overlay.classList.remove('show');
+        }
+      };
 
       function openDrawer() {
         byId('sideDrawer').classList.add('open');
