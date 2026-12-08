@@ -463,8 +463,8 @@
     var K_SB_TABLE = 'nazihin_v2200_sb_table';
 
     var formEndpoint = '';
-    var sbUrl = '';
-    var sbKey = '';
+    var sbUrl = 'https://ugsuufpxxetdhosxidoq.supabase.co';
+    var sbKey = 'sb_publishable_Zzob01w45BsRwYU2yOiAow_qFkZTslI';
     var sbTable = 'nazihin_records';
     var rows = [];
     var adminPass = 'admin';
@@ -567,13 +567,25 @@
         if (ep) formEndpoint = String(ep).trim();
 
         var sbu = localStorage.getItem(K_SB_URL);
-        if (sbu) sbUrl = String(sbu).trim().replace(/\/+$/, '');
+        if (sbu && String(sbu).trim()) {
+          sbUrl = String(sbu).trim().replace(/\/+$/, '');
+        } else {
+          sbUrl = 'https://ugsuufpxxetdhosxidoq.supabase.co';
+        }
 
         var sbk = localStorage.getItem(K_SB_KEY);
-        if (sbk) sbKey = String(sbk).trim();
+        if (sbk && String(sbk).trim()) {
+          sbKey = String(sbk).trim();
+        } else {
+          sbKey = 'sb_publishable_Zzob01w45BsRwYU2yOiAow_qFkZTslI';
+        }
 
         var sbt = localStorage.getItem(K_SB_TABLE);
-        if (sbt && String(sbt).trim()) sbTable = String(sbt).trim();
+        if (sbt && String(sbt).trim()) {
+          sbTable = String(sbt).trim();
+        } else {
+          sbTable = 'nazihin_records';
+        }
       } catch (e) {}
     }
 
