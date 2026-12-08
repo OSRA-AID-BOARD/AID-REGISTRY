@@ -2110,14 +2110,38 @@
       }
     }
 
-    loadDb();
-    updateStats();
-    goSec(hasAdminSecretHash() ? 'adm' : 'reg');
-    bindEvents();
+    function initPortalApp() {
+      loadDb();
+      updateStats();
+      goSec(hasAdminSecretHash() ? 'adm' : 'reg');
+      bindEvents();
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPortalApp);
+    } else {
+      initPortalApp();
+    }
+    document.addEventListener('click', function(e) {
+      var t = e && e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#dotsBtn')) {
+        toggleMenu();
+        return;
+      }
+      if (t.closest('#closeMenuBtn') || t.id === 'menuBackdrop') {
+        closeMenu();
+        return;
+      }
+      var navItem = t.closest('[data-sec], [data-quick-sec]');
+      if (navItem) {
+        var targetSec = navItem.getAttribute('data-sec') || navItem.getAttribute('data-quick-sec');
+        if (targetSec) goSec(targetSec);
+      }
+    });
     window.addEventListener('hashchange', syncSectionWithHash);
     if (hasSupabase()) {
       pullFromSupabase();
     }
   </script>
 </body>
-                                                                              </html>
+                </html>
