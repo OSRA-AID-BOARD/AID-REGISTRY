@@ -1019,16 +1019,27 @@
 
     var titles = { reg: 'تسجيل أسرة', ver: 'بحث برقم الهوية', self: 'تحديث بياناتي', adm: 'إدارة' };
 
+    function syncMenuDom() {
+      var isOpen = document.body.classList.contains('menu-is-open');
+      var m = document.getElementById('sideMenu');
+      var b = document.getElementById('menuBackdrop');
+      if (m) m.style.display = isOpen ? 'block' : 'none';
+      if (b) b.style.display = isOpen ? 'block' : 'none';
+    }
+
     function openMenu() {
       document.body.classList.add('menu-is-open');
+      syncMenuDom();
     }
 
     function closeMenu() {
       document.body.classList.remove('menu-is-open');
+      syncMenuDom();
     }
 
     function toggleMenu() {
       document.body.classList.toggle('menu-is-open');
+      syncMenuDom();
     }
 
     function normNum(v) {
@@ -1937,13 +1948,28 @@
 
     function bindEvents() {
       var dotsBtn = document.getElementById('dotsBtn');
-      if (dotsBtn) dotsBtn.onclick = toggleMenu;
+      if (dotsBtn) {
+        dotsBtn.onclick = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          toggleMenu();
+        };
+      }
 
       var closeMenuBtn = document.getElementById('closeMenuBtn');
-      if (closeMenuBtn) closeMenuBtn.onclick = closeMenu;
+      if (closeMenuBtn) {
+        closeMenuBtn.onclick = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          closeMenu();
+        };
+      }
 
       var menuBackdrop = document.getElementById('menuBackdrop');
-      if (menuBackdrop) menuBackdrop.onclick = closeMenu;
+      if (menuBackdrop) {
+        menuBackdrop.onclick = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          closeMenu();
+        };
+      }
 
       var navBtns = document.querySelectorAll('.m-btn[data-sec]');
       for (var i = 0; i < navBtns.length; i++) {
@@ -2125,23 +2151,7 @@
     } else {
       initPortalApp();
     }
-    document.addEventListener('click', function(e) {
-      var t = e && e.target;
-      if (!t || !t.closest) return;
-      if (t.closest('#dotsBtn')) {
-        toggleMenu();
-        return;
-      }
-      if (t.closest('#closeMenuBtn') || t.id === 'menuBackdrop') {
-        closeMenu();
-        return;
-      }
-      var navItem = t.closest('[data-sec], [data-quick-sec]');
-      if (navItem) {
-        var targetSec = navItem.getAttribute('data-sec') || navItem.getAttribute('data-quick-sec');
-        if (targetSec) goSec(targetSec);
-      }
-    });
+
     window.addEventListener('hashchange', syncSectionWithHash);
     if (hasSupabase()) {
       pullFromSupabase();
