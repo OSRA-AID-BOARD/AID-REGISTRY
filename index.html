@@ -9,32 +9,34 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f8fafc;
-    --bg-accent: #f1f5f9;
+    --bg: #f4f6f9;
+    --bg-accent: #eef2f6;
     --surface: #ffffff;
     --surface-muted: #f8fafc;
     --border: #e2e8f0;
     --border-strong: #cbd5e1;
-    --text: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
-    --primary: #0f766e;
-    --primary-hover: #115e59;
-    --primary-soft: #f0fdfa;
-    --primary-border: #99f6e4;
-    --blue: #0369a1;
-    --blue-hover: #075985;
+    --text: #111827;
+    --text-secondary: #4b5563;
+    --text-muted: #6b7280;
+    --primary: #1b5e9e;
+    --primary-hover: #144778;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
+    --accent: #d97706;
+    --accent-soft: #fffbeb;
+    --blue: #1d4ed8;
+    --blue-hover: #1e40af;
     --green: #15803d;
     --green-hover: #166534;
     --red: #dc2626;
     --dark: #1e293b;
-    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-    --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
-    --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
-    --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.16);
+    --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
+    --shadow-sm: 0 4px 12px rgba(17, 24, 39, 0.05);
+    --shadow-md: 0 10px 28px rgba(17, 24, 39, 0.08);
+    --shadow-lg: 0 20px 44px rgba(17, 24, 39, 0.16);
     --radius-sm: 10px;
     --radius-md: 14px;
-    --radius-lg: 20px;
+    --radius-lg: 18px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -43,8 +45,8 @@
     font-family: 'Cairo', Tahoma, Arial, sans-serif;
     background-color: var(--bg);
     background-image:
-      radial-gradient(at 12% 0%, rgba(15, 118, 110, 0.08) 0px, transparent 52%),
-      radial-gradient(at 88% 4%, rgba(3, 105, 161, 0.06) 0px, transparent 48%);
+      radial-gradient(at 10% 0%, rgba(27, 94, 158, 0.07) 0px, transparent 52%),
+      radial-gradient(at 90% 4%, rgba(217, 119, 6, 0.05) 0px, transparent 48%);
     color: var(--text);
     line-height: 1.65;
     min-height: 100vh;
@@ -53,12 +55,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Top Glass Navigation Bar */
+  /* Top Portal Header */
   .topbar {
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(226, 232, 240, 0.92);
+    border-bottom: 1px solid var(--border);
     color: var(--text);
     padding: 12px 20px;
     position: sticky;
@@ -67,7 +69,7 @@
     box-shadow: var(--shadow-xs);
   }
   .topbar-inner {
-    max-width: 1040px;
+    max-width: 1080px;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -111,21 +113,21 @@
     gap: 12px;
   }
   .brand-badge {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+    background: linear-gradient(135deg, #1b5e9e 0%, #2563eb 100%);
     color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
     font-size: 1.05rem;
-    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    box-shadow: 0 4px 12px rgba(27, 94, 158, 0.24);
     flex-shrink: 0;
   }
   .topbar h1 {
-    font-size: 1.06rem;
+    font-size: 1.08rem;
     font-weight: 800;
     color: var(--text);
     letter-spacing: -0.01em;
@@ -144,7 +146,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #10b981;
+    background: #16a34a;
     display: inline-block;
   }
 
@@ -171,7 +173,7 @@
     transition: all 0.18s ease;
     white-space: nowrap;
   }
-  .q-tab:hover { color: var(--text); background: rgba(255,255,255,0.65); }
+  .q-tab:hover { color: var(--text); background: rgba(255,255,255,0.75); }
   .q-tab.active {
     background: var(--surface);
     color: var(--primary);
@@ -260,27 +262,27 @@
     color: #fff;
   }
   .m-btn.active {
-    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+    background: linear-gradient(135deg, #1b5e9e 0%, #2563eb 100%);
     color: #fff;
-    box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
   }
 
   /* Main Container */
   .main {
     padding: 26px 16px 40px;
-    max-width: 1040px;
+    max-width: 1080px;
     margin: 0 auto;
     width: 100%;
     flex: 1 0 auto;
   }
 
-  /* Hero Banner */
+  /* Portal Hero Banner (Community / Civic Editorial Style) */
   .hero-banner {
-    background: linear-gradient(135deg, #0f172a 0%, #134e4a 58%, #0f766e 100%);
+    background: linear-gradient(135deg, #0f2942 0%, #1b5e9e 62%, #2563eb 100%);
     color: #fff;
     border-radius: var(--radius-lg);
-    padding: 24px 28px;
-    margin-bottom: 22px;
+    padding: 26px 30px;
+    margin-bottom: 20px;
     box-shadow: var(--shadow-md);
     position: relative;
     overflow: hidden;
@@ -288,21 +290,21 @@
   .hero-banner::after {
     content: "";
     position: absolute;
-    top: -40px;
-    left: -40px;
-    width: 190px;
-    height: 190px;
+    top: -45px;
+    left: -45px;
+    width: 210px;
+    height: 210px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 72%);
     pointer-events: none;
   }
   .hero-tag {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    color: #ccfbf1;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #eff6ff;
     font-size: 0.76rem;
     font-weight: 700;
     padding: 4px 12px;
@@ -310,22 +312,71 @@
     margin-bottom: 10px;
   }
   .hero-banner h2 {
-    font-size: 1.32rem;
+    font-size: 1.35rem;
     font-weight: 800;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
     letter-spacing: -0.01em;
   }
   .hero-banner .hero-sub {
     font-size: 1rem;
     font-weight: 700;
-    color: #e2e8f0;
+    color: #dbeafe;
     margin-top: 2px;
     display: none;
   }
   .hero-banner p {
+    font-size: 0.92rem;
+    color: #e2e8f0;
+    max-width: 720px;
+  }
+
+  /* Quick Service Highlights Strip */
+  .service-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .srv-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: right;
+  }
+  .srv-card:hover {
+    border-color: var(--primary-border);
+    background: var(--primary-soft);
+    transform: translateY(-1px);
+  }
+  .srv-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--primary);
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .srv-card strong {
+    display: block;
     font-size: 0.9rem;
-    color: #cbd5e1;
-    max-width: 640px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .srv-card span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  @media (max-width: 720px) {
+    .service-strip { grid-template-columns: 1fr; }
   }
 
   /* Cards */
@@ -338,7 +389,7 @@
     box-shadow: var(--shadow-sm);
   }
   .form-card-narrow {
-    max-width: 760px;
+    max-width: 780px;
     margin-left: auto;
     margin-right: auto;
   }
@@ -365,7 +416,7 @@
     width: 5px;
     height: 22px;
     border-radius: 99px;
-    background: linear-gradient(180deg, #0f766e 0%, #14b8a6 100%);
+    background: linear-gradient(180deg, #1b5e9e 0%, #3b82f6 100%);
     display: inline-block;
   }
 
@@ -411,10 +462,10 @@
     outline: none;
     background: #ffffff;
     border-color: var(--primary);
-    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+    box-shadow: 0 0 0 4px rgba(27, 94, 158, 0.12);
   }
   input::placeholder, textarea::placeholder {
-    color: #94a3b8;
+    color: #9ca3af;
   }
   textarea { min-height: 78px; resize: vertical; }
 
@@ -428,8 +479,8 @@
     font-weight: 700;
     cursor: pointer;
     color: #fff;
-    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
-    box-shadow: 0 2px 6px rgba(15, 118, 110, 0.22);
+    background: linear-gradient(135deg, #1b5e9e 0%, #2563eb 100%);
+    box-shadow: 0 2px 6px rgba(27, 94, 158, 0.22);
     transition: all 0.18s ease;
     display: inline-flex;
     align-items: center;
@@ -437,9 +488,9 @@
     gap: 6px;
   }
   .btn:hover {
-    background: linear-gradient(135deg, #115e59 0%, #0f766e 100%);
+    background: linear-gradient(135deg, #144778 0%, #1d4ed8 100%);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+    box-shadow: 0 4px 12px rgba(27, 94, 158, 0.28);
   }
   .btn:active { transform: translateY(0); }
 
@@ -672,7 +723,7 @@
     font-size: 0.84rem;
     font-weight: 700;
     border-top: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.8);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     flex-shrink: 0;
@@ -725,10 +776,34 @@
 
   <main class="main">
     <div id="heroBanner" class="hero-banner">
-      <span class="hero-tag">البوابة الإلكترونية الموحدة</span>
+      <span class="hero-tag">البوابة المجتمعية الموحدة للخدمات والبيانات</span>
       <h2 id="heroTitle">منظومة حصر وتسجيل بيانات الأسر</h2>
       <div id="heroSub" class="hero-sub"></div>
-      <p id="heroDesc">سجّل بيانات أسرتك، أو تحقق من حالة تسجيلك، أو حدّث بيانات السكن والتواصل بسهولة وأمان.</p>
+      <p id="heroDesc">منصة خدمية منظمة لتسجيل بيانات الأسر، التحقق الفوري برقم الهوية مع إيصال إلكتروني، وتحديث بيانات السكن والتواصل بوضوح وأمان.</p>
+    </div>
+
+    <div class="service-strip" aria-label="خدمات المنصة">
+      <button type="button" class="srv-card" onclick="goSec('reg')">
+        <span class="srv-dot"></span>
+        <div>
+          <strong>تسجيل بيانات الأسرة</strong>
+          <span>إدخال بيانات رب الأسرة ومكان السكن الحالي مباشرة.</span>
+        </div>
+      </button>
+      <button type="button" class="srv-card" onclick="goSec('ver')">
+        <span class="srv-dot"></span>
+        <div>
+          <strong>التحقق وطباعة الإيصال</strong>
+          <span>استعلام فوري برقم الهوية وحفظ إيصال بالتاريخ والوقت الإنجليزي.</span>
+        </div>
+      </button>
+      <button type="button" class="srv-card" onclick="goSec('self')">
+        <span class="srv-dot"></span>
+        <div>
+          <strong>تحديث البيانات</strong>
+          <span>تعديل رقم الجوال أو مكان الإيواء عند تغير الظروف.</span>
+        </div>
+      </button>
     </div>
 
     <section id="sec_reg" class="sec active">
@@ -1626,11 +1701,11 @@
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, 760, 550);
-      ctx.strokeStyle = '#0f766e';
+      ctx.strokeStyle = '#1b5e9e';
       ctx.lineWidth = 6;
       ctx.strokeRect(18, 18, 724, 514);
 
-      ctx.fillStyle = '#0f766e';
+      ctx.fillStyle = '#1b5e9e';
       ctx.fillRect(18, 18, 724, 76);
 
       ctx.fillStyle = '#ffffff';
