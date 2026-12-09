@@ -1633,7 +1633,7 @@
       var dateStr = nowObj.toLocaleDateString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit' });
       var timeStr = nowObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 
-      rows.unshift({
+      var newRec = {
         id: String(Date.now()) + '_' + String(Math.floor(Math.random() * 1000)),
         name: nameVal,
         idNum: idVal,
@@ -1644,47 +1644,53 @@
         notes: notesVal,
         regDate: dateStr,
         regTime: timeStr
-      });
+      };
 
-      saveDb();
-      updateStats();
-
-      var recSaved = rows[0];
       var targetMsgId = mode === 'man' ? 'msgDash' : 'msgReg';
-      if (recSaved) {
-        pushToSupabase(recSaved, function(ok, errDetail) {
-          if (ok) {
-            showMsg(targetMsgId, 'تم حفظ البيانات ورفعها إلى قاعدة البيانات بنجاح.', true);
-          } else if (hasSupabase()) {
-            showMsg(targetMsgId, 'تم الحفظ محلياً، ولكن تعذر الرفع إلى Supabase (' + errDetail + '). تحقق من صلاحيات RLS للجدول.', false);
-          }
-        });
-      }
-      if (formEndpoint && /^https?:\/\//i.test(formEndpoint) && recSaved) {
-        try {
-          fetch(formEndpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
-            },
-            body: JSON.stringify(recSaved)
-          }).catch(function() {});
-        } catch (eSend) {}
+
+      if (!hasSupabase()) {
+        showMsg(targetMsgId, 'خطأ: إعدادات قاعدة البيانات غير مفعلة، لا يمكن حفظ البيانات.', false);
+        return;
       }
 
-      if (mode === 'man') {
-        document.getElementById('fMan').reset();
-        document.getElementById('m_cnt').value = '1';
-        togglePanel('pAdd', false);
-        showMsg('msgDash', 'تمت إضافة السجل بنجاح.', true);
-        drawTable();
-      } else {
-        document.getElementById('formReg').reset();
-        document.getElementById('r_cnt').value = '1';
-        showMsg('msgReg', 'تم حفظ البيانات بنجاح.', true);
-        if (authed) drawTable();
-      }
+      showMsg(targetMsgId, 'جاري حفظ البيانات في قاعدة البيانات...', true);
+
+      pushToSupabase(newRec, function(ok, errDetail) {
+        if (!ok) {
+          showMsg(targetMsgId, 'خطأ: لم يتم حفظ البيانات في قاعدة البيانات' + (errDetail ? ' (' + errDetail + ')' : '') + '.', false);
+          return;
+        }
+
+        rows.unshift(newRec);
+        saveDb();
+        updateStats();
+
+        if (formEndpoint && /^https?:\/\//i.test(formEndpoint)) {
+          try {
+            fetch(formEndpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify(newRec)
+            }).catch(function() {});
+          } catch (eSend) {}
+        }
+
+        if (mode === 'man') {
+          document.getElementById('fMan').reset();
+          document.getElementById('m_cnt').value = '1';
+          togglePanel('pAdd', false);
+          showMsg('msgDash', 'تم حفظ البيانات بنجاح.', true);
+          drawTable();
+        } else {
+          document.getElementById('formReg').reset();
+          document.getElementById('r_cnt').value = '1';
+          showMsg('msgReg', 'تم حفظ البيانات بنجاح.', true);
+          if (authed) drawTable();
+        }
+      });
     }
 
     function toAsciiDigits(str) {
@@ -2329,4 +2335,4 @@
     }
   </script>
 </body>
-  </html>
+            </html>
