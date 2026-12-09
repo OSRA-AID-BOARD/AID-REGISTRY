@@ -1690,18 +1690,12 @@
 
     function formatEnglishDateTime(rec) {
       if (!rec) return '-';
-      var rawD = toAsciiDigits(rec.regDate || '').trim();
-      var rawT = toAsciiDigits(rec.regTime || '')
-        .replace(/[\u200e\u200f\u202a-\u202e]/g, '')
-        .replace(/ص/g, ' AM')
-        .replace(/م/g, ' PM')
-        .trim();
-      var combined = (rawD + ' ' + rawT).trim();
-      if (!combined) return '-';
+      var rawD = toAsciiDigits(rec.regDate || '').replace(/[\u200e\u200f\u202a-\u202e]/g, '').trim();
+      var rawT = toAsciiDigits(rec.regTime || '').replace(/[\u200e\u200f\u202a-\u202e]/g, '').trim();
 
       var datePart = '';
-      var mDmy = combined.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\b/);
-      var mYmd = combined.match(/\b(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/);
+      var mDmy = rawD.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      var mYmd = rawD.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
       if (mDmy) {
         var day = Number(mDmy[1]);
         var mon = Number(mDmy[2]);
@@ -1714,12 +1708,18 @@
         datePart = pad2(day) + '/' + pad2(mon) + '/' + yr;
       } else if (mYmd) {
         datePart = pad2(mYmd[3]) + '/' + pad2(mYmd[2]) + '/' + mYmd[1];
-      } else if (rawD) {
-        datePart = rawD;
+      } else {
+        var mAnyDate = (rawD + ' ' + rawT).match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        if (mAnyDate) {
+          datePart = pad2(mAnyDate[1]) + '/' + pad2(mAnyDate[2]) + '/' + mAnyDate[3];
+        } else {
+          datePart = rawD;
+        }
       }
 
       var timePart = '';
-      var mTime = combined.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?/i);
+      var cleanT = rawT.replace(/ص/g, ' AM').replace(/م/g, ' PM').trim();
+      var mTime = cleanT.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?/i);
       if (mTime) {
         var hr = Number(mTime[1]);
         var mn = pad2(mTime[2]);
@@ -1734,11 +1734,11 @@
           if (hr > 12) hr = hr - 12;
         }
         timePart = pad2(hr) + ':' + mn + ' ' + ap;
-      } else if (rawT) {
-        timePart = rawT.replace(/\s*(AM|PM)\s*/i, function(_, p){ return ' ' + p.toUpperCase(); }).trim();
+      } else if (cleanT) {
+        timePart = cleanT;
       }
 
-      if (datePart && timePart) return datePart + ' - ' + timePart;
+      if (datePart && timePart) return datePart + '  |  ' + timePart;
       return datePart || timePart || '-';
     }
 
@@ -1765,8 +1765,6 @@
 
       var dtLabel = formatEnglishDateTime(rec);
 
-      if ('direction' in ctx) ctx.direction = 'rtl';
-      ctx.textAlign = 'right';
       var fields = [
         ['حالة التسجيل', 'مسجل ومؤكد'],
         ['الاسم الرباعي', rec.name || '-'],
@@ -1778,29 +1776,33 @@
         ['ملاحظات', rec.notes || 'لا يوجد']
       ];
 
+      var labelX = 710;
       var valX = 470;
 
       for (var i = 0; i < fields.length; i++) {
         var y = 136 + i * 46;
-        ctx.fillStyle = '#64748b';
-        ctx.font = 'bold 19px Tahoma, Arial, sans-serif';
+
+        ctx.save();
         if ('direction' in ctx) ctx.direction = 'rtl';
         ctx.textAlign = 'right';
-        ctx.fillText(fields[i][0] + ' :', 710, y);
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 19px Tahoma, Arial, sans-serif';
+        ctx.fillText(fields[i][0] + ' :', labelX, y);
+        ctx.restore();
 
+        ctx.save();
         ctx.fillStyle = i === 0 ? '#15803d' : '#0f172a';
         ctx.font = 'bold 20px Tahoma, Arial, sans-serif';
         if (i === 6) {
-          ctx.save();
           if ('direction' in ctx) ctx.direction = 'ltr';
-          ctx.textAlign = 'left';
-          ctx.fillText(String(fields[i][1]), valX - 245, y);
-          ctx.restore();
+          ctx.textAlign = 'right';
+          ctx.fillText(String(fields[i][1]), valX, y);
         } else {
           if ('direction' in ctx) ctx.direction = 'rtl';
           ctx.textAlign = 'right';
           ctx.fillText(String(fields[i][1]), valX, y);
         }
+        ctx.restore();
 
         ctx.strokeStyle = '#e2e8f0';
         ctx.lineWidth = 1;
