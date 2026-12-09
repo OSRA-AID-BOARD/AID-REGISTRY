@@ -1273,21 +1273,30 @@
       var isOpen = document.body.classList.contains('menu-is-open');
       var m = document.getElementById('sideMenu');
       var b = document.getElementById('menuBackdrop');
-      if (m) m.style.display = isOpen ? 'block' : 'none';
-      if (b) b.style.display = isOpen ? 'block' : 'none';
+      if (m) {
+        m.style.setProperty('display', isOpen ? 'block' : 'none', 'important');
+        m.style.zIndex = '10000';
+      }
+      if (b) {
+        b.style.setProperty('display', isOpen ? 'block' : 'none', 'important');
+        b.style.zIndex = '9990';
+      }
     }
 
     function openMenu() {
+      if (!document.body) return;
       document.body.classList.add('menu-is-open');
       syncMenuDom();
     }
 
     function closeMenu() {
+      if (!document.body) return;
       document.body.classList.remove('menu-is-open');
       syncMenuDom();
     }
 
     function toggleMenu() {
+      if (!document.body) return;
       document.body.classList.toggle('menu-is-open');
       syncMenuDom();
     }
@@ -2765,28 +2774,57 @@
     }
 
     function bindEvents() {
+      var lastMenuToggleAt = 0;
+      function safeToggleMenu(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if (e && e.stopPropagation) e.stopPropagation();
+        var now = Date.now();
+        if (now - lastMenuToggleAt < 140) return;
+        lastMenuToggleAt = now;
+        toggleMenu();
+      }
+
+      function safeCloseMenu(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if (e && e.stopPropagation) e.stopPropagation();
+        closeMenu();
+      }
+
       var dotsBtn = document.getElementById('dotsBtn');
       if (dotsBtn) {
-        dotsBtn.onclick = function(e) {
-          if (e && e.preventDefault) e.preventDefault();
-          toggleMenu();
-        };
+        dotsBtn.onclick = safeToggleMenu;
+        dotsBtn.addEventListener('click', safeToggleMenu, true);
       }
 
       var closeMenuBtn = document.getElementById('closeMenuBtn');
       if (closeMenuBtn) {
-        closeMenuBtn.onclick = function(e) {
-          if (e && e.preventDefault) e.preventDefault();
-          closeMenu();
-        };
+        closeMenuBtn.onclick = safeCloseMenu;
+        closeMenuBtn.addEventListener('click', safeCloseMenu, true);
       }
 
       var menuBackdrop = document.getElementById('menuBackdrop');
       if (menuBackdrop) {
-        menuBackdrop.onclick = function(e) {
-          if (e && e.preventDefault) e.preventDefault();
-          closeMenu();
-        };
+        menuBackdrop.onclick = safeCloseMenu;
+        menuBackdrop.addEventListener('click', safeCloseMenu, true);
+      }
+
+      if (!window.__menuDocDelegationBound) {
+        window.__menuDocDelegationBound = true;
+        document.addEventListener('click', function(e) {
+          var target = e && e.target ? e.target : null;
+          if (!target) return;
+          if (target.id === 'dotsBtn' || (target.closest && target.closest('#dotsBtn'))) {
+            safeToggleMenu(e);
+            return;
+          }
+          if (target.id === 'closeMenuBtn' || (target.closest && target.closest('#closeMenuBtn'))) {
+            safeCloseMenu(e);
+            return;
+          }
+          if (target.id === 'menuBackdrop') {
+            safeCloseMenu(e);
+          }
+        }, false);
       }
 
       var navBtns = document.querySelectorAll('.m-btn[data-sec]');
@@ -3026,6 +3064,12 @@
     }
 
     function initPortalApp() {
+      if (window.__portalAppInitialized) {
+        bindEvents();
+        syncSectionWithHash();
+        return;
+      }
+      window.__portalAppInitialized = true;
       loadDb();
       updateStats();
       drawAidTable();
@@ -3037,6 +3081,10 @@
     } else {
       initPortalApp();
     }
+    window.addEventListener('load', function() {
+      initPortalApp();
+      syncMenuDom();
+    });
 
     window.addEventListener('hashchange', syncSectionWithHash);
     if (hasSupabase()) {
@@ -3045,4 +3093,4 @@
     }
   </script>
 </body>
-                                                                              </html>
+  </html>
