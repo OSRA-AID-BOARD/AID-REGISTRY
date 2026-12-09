@@ -1240,7 +1240,7 @@
           </div>
         </div>
       </div>
-    </section>    </section>
+    </section>
   </main>
 
   <footer class="site-footer">حقوق النشر محفوظة – Ibrahem@2026</footer>
@@ -2772,58 +2772,43 @@
       a.click();
     }
 
+    function setMenuOpenState(shouldOpen) {
+      if (!document.body) return;
+      if (shouldOpen) {
+        document.body.classList.add('menu-is-open');
+      } else {
+        document.body.classList.remove('menu-is-open');
+      }
+      syncMenuDom();
+    }
+
     function bindEvents() {
-      var lastMenuToggleAt = 0;
-      function safeToggleMenu(e) {
-        if (e && e.preventDefault) e.preventDefault();
-        if (e && e.stopPropagation) e.stopPropagation();
-        var now = Date.now();
-        if (now - lastMenuToggleAt < 140) return;
-        lastMenuToggleAt = now;
-        toggleMenu();
-      }
-
-      function safeCloseMenu(e) {
-        if (e && e.preventDefault) e.preventDefault();
-        if (e && e.stopPropagation) e.stopPropagation();
-        closeMenu();
-      }
-
       var dotsBtn = document.getElementById('dotsBtn');
       if (dotsBtn) {
-        dotsBtn.onclick = safeToggleMenu;
-        dotsBtn.addEventListener('click', safeToggleMenu, true);
+        dotsBtn.onclick = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          if (e && e.stopPropagation) e.stopPropagation();
+          var currentlyOpen = document.body.classList.contains('menu-is-open');
+          setMenuOpenState(!currentlyOpen);
+        };
       }
 
       var closeMenuBtn = document.getElementById('closeMenuBtn');
       if (closeMenuBtn) {
-        closeMenuBtn.onclick = safeCloseMenu;
-        closeMenuBtn.addEventListener('click', safeCloseMenu, true);
+        closeMenuBtn.onclick = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          if (e && e.stopPropagation) e.stopPropagation();
+          setMenuOpenState(false);
+        };
       }
 
       var menuBackdrop = document.getElementById('menuBackdrop');
       if (menuBackdrop) {
-        menuBackdrop.onclick = safeCloseMenu;
-        menuBackdrop.addEventListener('click', safeCloseMenu, true);
-      }
-
-      if (!window.__menuDocDelegationBound) {
-        window.__menuDocDelegationBound = true;
-        document.addEventListener('click', function(e) {
-          var target = e && e.target ? e.target : null;
-          if (!target) return;
-          if (target.id === 'dotsBtn' || (target.closest && target.closest('#dotsBtn'))) {
-            safeToggleMenu(e);
-            return;
-          }
-          if (target.id === 'closeMenuBtn' || (target.closest && target.closest('#closeMenuBtn'))) {
-            safeCloseMenu(e);
-            return;
-          }
-          if (target.id === 'menuBackdrop') {
-            safeCloseMenu(e);
-          }
-        }, false);
+        menuBackdrop.onclick = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          if (e && e.stopPropagation) e.stopPropagation();
+          setMenuOpenState(false);
+        };
       }
 
       var navBtns = document.querySelectorAll('.m-btn[data-sec]');
