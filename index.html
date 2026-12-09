@@ -1602,6 +1602,21 @@
       }
     }
 
+    function formatEnglishDateTime(rec) {
+      if (!rec) return '-';
+      var d = String(rec.regDate || '').trim();
+      var t = String(rec.regTime || '').trim();
+      if (!d && !t) return '-';
+      // Convert any Arabic-Indic digits if present and normalize AM/PM to English
+      d = d.replace(/[٠-٩]/g, function(ch){ return String(ch.charCodeAt(0) - 1632); })
+           .replace(/[۰-۹]/g, function(ch){ return String(ch.charCodeAt(0) - 1776); });
+      t = t.replace(/[٠-٩]/g, function(ch){ return String(ch.charCodeAt(0) - 1632); })
+           .replace(/[۰-۹]/g, function(ch){ return String(ch.charCodeAt(0) - 1776); })
+           .replace(/ص/g, 'AM')
+           .replace(/م/g, 'PM');
+      return d + (t ? ' - ' + t : '');
+    }
+
     function downloadReceiptImage(rec) {
       if (!rec) return;
       var canvas = document.createElement('canvas');
@@ -1623,7 +1638,7 @@
       ctx.textAlign = 'center';
       ctx.fillText('إيصال تأكيد تسجيل أسرة - منظومة حصر النازحين', 380, 65);
 
-      var dtLabel = (rec.regDate || '-') + (rec.regTime ? ' - ' + rec.regTime : '');
+      var dtLabel = formatEnglishDateTime(rec);
 
       if ('direction' in ctx) ctx.direction = 'rtl';
       ctx.textAlign = 'right';
@@ -1646,7 +1661,15 @@
 
         ctx.fillStyle = i === 0 ? '#15803d' : '#0f172a';
         ctx.font = 'bold 20px Tahoma, Arial, sans-serif';
-        ctx.fillText(String(fields[i][1]), 470, y);
+        if (i === 6) {
+          ctx.save();
+          if ('direction' in ctx) ctx.direction = 'ltr';
+          ctx.textAlign = 'left';
+          ctx.fillText(String(fields[i][1]), 140, y);
+          ctx.restore();
+        } else {
+          ctx.fillText(String(fields[i][1]), 470, y);
+        }
 
         ctx.strokeStyle = '#e2e8f0';
         ctx.lineWidth = 1;
@@ -1783,7 +1806,7 @@
             '<div class="vrow"><span>رقم الجوال:</span><span>' + esc(hit.phone) + '</span></div>' +
             '<div class="vrow"><span>عدد الأفراد:</span><span>' + Number(hit.cnt) + '</span></div>' +
             '<div class="vrow"><span>المكان والسكن:</span><span>' + esc(hit.loc) + ' (' + esc(hit.house) + ')</span></div>' +
-            '<div class="vrow"><span>تاريخ ووقت التسجيل:</span><span>' + esc((hit.regDate || '-') + (hit.regTime ? ' - ' + hit.regTime : '')) + '</span></div>' +
+            '<div class="vrow"><span>تاريخ ووقت التسجيل:</span><span dir="ltr" style="font-weight:700;font-family:Tahoma,Arial,sans-serif;">' + esc(formatEnglishDateTime(hit)) + '</span></div>' +
             '<div class="receipt-actions" style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="btnSaveReceiptImg" class="btn green" style="flex:1;">حفظ صورة الإيصال</button><button type="button" id="btnGoSelfUpd" class="btn blue" style="flex:1;">تعديل البيانات</button></div>' +
           '</div>';
         var imgBtn = document.getElementById('btnSaveReceiptImg');
