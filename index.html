@@ -782,28 +782,28 @@
       <p id="heroDesc">منصة خدمية منظمة لتسجيل بيانات الأسر، التحقق الفوري برقم الهوية مع إيصال إلكتروني، وتحديث بيانات السكن والتواصل بوضوح وأمان.</p>
     </div>
 
-    <div class="service-strip" aria-label="خدمات المنصة">
-      <button type="button" class="srv-card" onclick="goSec('reg')">
+    <div id="serviceStrip" class="service-strip" style="grid-template-columns: 1fr;" aria-label="خدمة الصفحة الحالية">
+      <div id="srv_reg" class="srv-card" style="cursor:default;">
         <span class="srv-dot"></span>
         <div>
           <strong>تسجيل بيانات الأسرة</strong>
           <span>إدخال بيانات رب الأسرة ومكان السكن الحالي مباشرة.</span>
         </div>
-      </button>
-      <button type="button" class="srv-card" onclick="goSec('ver')">
+      </div>
+      <div id="srv_ver" class="srv-card" style="display:none;cursor:default;">
         <span class="srv-dot"></span>
         <div>
           <strong>التحقق وطباعة الإيصال</strong>
           <span>استعلام فوري برقم الهوية وحفظ إيصال بالتاريخ والوقت الإنجليزي.</span>
         </div>
-      </button>
-      <button type="button" class="srv-card" onclick="goSec('self')">
+      </div>
+      <div id="srv_self" class="srv-card" style="display:none;cursor:default;">
         <span class="srv-dot"></span>
         <div>
           <strong>تحديث البيانات</strong>
           <span>تعديل رقم الجوال أو مكان الإيواء عند تغير الظروف.</span>
         </div>
-      </button>
+      </div>
     </div>
 
     <section id="sec_reg" class="sec active">
@@ -1485,6 +1485,16 @@
       for (var q = 0; q < qTabs.length; q++) {
         var isAct = qTabs[q].getAttribute('data-quick-sec') === curSec;
         qTabs[q].className = 'q-tab' + (isAct ? ' active' : '');
+      }
+      var srvStrip = document.getElementById('serviceStrip');
+      if (srvStrip) {
+        srvStrip.style.display = (curSec === 'adm') ? 'none' : 'grid';
+      }
+      var srvKeys = ['reg', 'ver', 'self'];
+      for (var sv = 0; sv < srvKeys.length; sv++) {
+        var sk = srvKeys[sv];
+        var srvEl = document.getElementById('srv_' + sk);
+        if (srvEl) srvEl.style.display = (curSec === sk) ? 'flex' : 'none';
       }
       document.getElementById('currentSectionLabel').textContent = titles[curSec] || '';
       syncHeroForSection(curSec);
