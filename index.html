@@ -1647,15 +1647,31 @@
       };
 
       var targetMsgId = mode === 'man' ? 'msgDash' : 'msgReg';
+      var submitBtn = mode === 'man'
+        ? document.querySelector('#fMan button[type="submit"]')
+        : document.getElementById('btnSaveReg');
 
       if (!hasSupabase()) {
         showMsg(targetMsgId, 'خطأ: إعدادات قاعدة البيانات غير مفعلة، لا يمكن حفظ البيانات.', false);
         return;
       }
 
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.dataset.origText = submitBtn.textContent;
+        submitBtn.textContent = 'جاري الحفظ...';
+      }
+
       showMsg(targetMsgId, 'جاري حفظ البيانات في قاعدة البيانات...', true);
 
       pushToSupabase(newRec, function(ok, errDetail) {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          if (submitBtn.dataset.origText) {
+            submitBtn.textContent = submitBtn.dataset.origText;
+          }
+        }
+
         if (!ok) {
           showMsg(targetMsgId, 'خطأ: لم يتم حفظ البيانات في قاعدة البيانات' + (errDetail ? ' (' + errDetail + ')' : '') + '.', false);
           return;
@@ -2335,4 +2351,4 @@
     }
   </script>
 </body>
-            </html>
+  </html>
