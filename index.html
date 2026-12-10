@@ -2236,7 +2236,8 @@
     var ADMIN_SECRET_HASH = '#adm-9081';
 
     function hasAdminSecretHash() {
-      return window.location.hash === ADMIN_SECRET_HASH;
+      var h = String(window.location.hash || '').trim().toLowerCase();
+      return h === '#adm-9081' || h === 'adm-9081';
     }
 
     function syncHeroForSection(secName) {
@@ -2304,8 +2305,14 @@
 
       if (curSec === 'adm') {
         try { sessionStorage.setItem('nazihin_from_admin', '1'); } catch (e) {}
-        document.getElementById('loginBox').style.display = authed ? 'none' : 'block';
-        document.getElementById('dashBox').style.display = authed ? 'block' : 'none';
+        var lb = document.getElementById('loginBox');
+        var dbx = document.getElementById('dashBox');
+        if (lb) lb.style.display = authed ? 'none' : 'block';
+        if (dbx) dbx.style.display = authed ? 'block' : 'none';
+        if (!authed && lb) {
+          var pInput = document.getElementById('p_in');
+          if (pInput) setTimeout(function() { try { pInput.focus(); } catch (err) {} }, 60);
+        }
         if (authed) {
           drawTable();
           drawAidTable();
@@ -2991,8 +2998,13 @@
       }
       var navDbAdmin = document.getElementById('nav_db_admin');
       if (navDbAdmin) {
-        navDbAdmin.onclick = function() {
+        navDbAdmin.onclick = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
           closeMenu();
+          if (window.location.hash !== ADMIN_SECRET_HASH) {
+            window.location.hash = ADMIN_SECRET_HASH;
+          }
+          goSec('adm');
         };
       }
       var qTabs = document.querySelectorAll('.q-tab[data-quick-sec]');
@@ -3280,4 +3292,4 @@
     }
   </script>
 </body>
-                  </html>
+                                                 </html>
