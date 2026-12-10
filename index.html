@@ -472,6 +472,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
+    text-decoration: none;
   }
   .btn:hover {
     background: linear-gradient(135deg, #144778 0%, #1d4ed8 100%);
@@ -536,6 +537,27 @@
   }
 
   .btn.full { width: 100%; padding: 13px 18px; font-size: 0.96rem; }
+
+  /* Action row beside update button */
+  .update-action-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .update-action-row .btn.full {
+    flex: 1.4;
+  }
+  .update-action-row .btn.back-admin-btn {
+    flex: 1;
+    padding: 13px 16px;
+    font-size: 0.94rem;
+    white-space: nowrap;
+  }
+  @media (max-width: 600px) {
+    .update-action-row {
+      flex-direction: column;
+    }
+  }
 
   /* Alerts & Messages */
   .msg {
@@ -999,7 +1021,10 @@
             <label for="s_notes">ملاحظات</label>
             <textarea id="s_notes"></textarea>
           </div>
-          <button type="submit" id="btnSelfSave" class="btn green full">حفظ التعديلات</button>
+          <div class="update-action-row">
+            <button type="submit" id="btnSelfSave" class="btn green full">تحديث بيانات</button>
+            <button type="button" id="btnSelfBackAdmin" class="btn gray back-admin-btn">رجوع للإدارة</button>
+          </div>
         </form>
       </div>
     </section>
@@ -1094,7 +1119,8 @@
                 <div class="row"><label>مكان النزوح *</label><input type="text" id="u_loc" required></div>
                 <div class="row"><label>ملاحظات</label><textarea id="u_notes"></textarea></div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button type="submit" class="btn blue">حفظ التعديلات</button>
+                  <button type="submit" class="btn blue">تحديث بيانات</button>
+                  <button type="button" id="btnUpdBackAdmin" class="btn gray">رجوع للإدارة</button>
                   <button type="button" id="btnCancelUpd" class="btn gray">إلغاء</button>
                 </div>
               </form>
@@ -2201,6 +2227,15 @@
       return window.location.hash === ADMIN_SECRET_HASH;
     }
 
+    function goBackToAdmin() {
+      togglePanel('pUpd', false);
+      authed = true;
+      if (window.location.hash !== ADMIN_SECRET_HASH) {
+        window.location.hash = ADMIN_SECRET_HASH;
+      }
+      goSec('adm');
+    }
+
     function syncHeroForSection(secName) {
       var heroTitleEl = document.getElementById('heroTitle');
       var heroSubEl = document.getElementById('heroSub');
@@ -2659,7 +2694,7 @@
       document.getElementById('s_loc').value = hit.loc || '';
       document.getElementById('s_notes').value = hit.notes || '';
       formEl.style.display = 'block';
-      showMsg('msgSelf', 'تم التحقق بنجاح، يمكنك تعديل بياناتك بالأسفل ثم الضغط على حفظ التعديلات.', true);
+      showMsg('msgSelf', 'تم التحقق بنجاح، يمكنك تعديل بياناتك بالأسفل ثم الضغط على تحديث بيانات.', true);
     }
 
     function saveSelfUpdate() {
@@ -2995,6 +3030,20 @@
         };
       }
 
+      var btnSelfBackAdmin = document.getElementById('btnSelfBackAdmin');
+      if (btnSelfBackAdmin) {
+        btnSelfBackAdmin.onclick = function() {
+          goBackToAdmin();
+        };
+      }
+
+      var btnUpdBackAdmin = document.getElementById('btnUpdBackAdmin');
+      if (btnUpdBackAdmin) {
+        btnUpdBackAdmin.onclick = function() {
+          goBackToAdmin();
+        };
+      }
+
       var vId = document.getElementById('v_id');
       if (vId) {
         vId.onkeydown = function(e) {
@@ -3223,4 +3272,4 @@
     }
   </script>
 </body>
-  </html>
+                                                                </html>
