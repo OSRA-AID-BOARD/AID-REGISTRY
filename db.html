@@ -369,7 +369,6 @@
   </header>
 
   <main class="container">
-    <!-- شاشة قفل لحماية البيانات -->
     <div id="dbLoginView" class="login-card">
       <h2>الدخول إلى قاعدة البيانات</h2>
       <p>أدخل كلمة مرور الإدارة لعرض جداول الأسر المسجلة وسجلات المساعدات.</p>
@@ -380,7 +379,6 @@
       <button type="button" id="btnDbLogin" class="btn full">فتح الجداول</button>
     </div>
 
-    <!-- واجهة الجداول الرئيسية -->
     <div id="dbMainView" style="display:none;">
       <div class="kpi-grid">
         <div class="kpi-card">
@@ -412,7 +410,6 @@
 
       <div id="dbAlert" class="msg-box"></div>
 
-      <!-- تبويب 1: جدول الأسر -->
       <div id="viewFamTable" class="panel-card">
         <div class="toolbar">
           <input type="search" id="searchFam" class="search-inp" placeholder="بحث بالاسم الرباعي، رقم الهوية، الجوال، أو مكان النزوح...">
@@ -449,7 +446,6 @@
         <div id="emptyFam" class="empty-state">لا توجد سجلات أسر مطابقة للبحث.</div>
       </div>
 
-      <!-- تبويب 2: جدول المساعدات -->
       <div id="viewAidTable" class="panel-card" style="display:none;">
         <div class="toolbar">
           <input type="search" id="searchAid" class="search-inp" placeholder="بحث باسم المستفيد، رقم الهوية، الجوال، أو المكان...">
