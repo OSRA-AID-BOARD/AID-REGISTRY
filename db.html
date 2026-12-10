@@ -2,399 +2,769 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>قاعدة البيانات — منظومة حصر النازحين</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f2942">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>قاعدة بيانات المنظومة | AID-REGISTRY</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f4f6f9;
+    --bg: #f1f5f9;
     --surface: #ffffff;
-    --surface-muted: #f8fafc;
+    --surface-soft: #f8fafc;
     --border: #e2e8f0;
     --border-strong: #cbd5e1;
-    --text: #111827;
-    --text-secondary: #4b5563;
-    --text-muted: #6b7280;
+    --text: #0f172a;
+    --text-sec: #475569;
+    --text-muted: #64748b;
     --primary: #1b5e9e;
-    --primary-hover: #144778;
+    --primary-dark: #0f2942;
     --primary-soft: #eff6ff;
-    --primary-border: #bfdbfe;
     --green: #15803d;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
     --red: #dc2626;
-    --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
-    --shadow-sm: 0 4px 12px rgba(17, 24, 39, 0.05);
-    --radius-sm: 10px;
-    --radius-md: 14px;
-    --radius-lg: 18px;
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.08);
+    --radius: 14px;
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
   body {
     font-family: 'Cairo', Tahoma, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.65;
+    line-height: 1.6;
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
   }
-  .topbar {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 20px;
+
+  /* App Header */
+  .app-bar {
+    background: linear-gradient(135deg, #0f2942 0%, #1b5e9e 100%);
+    color: #fff;
+    padding: 14px 18px;
     position: sticky;
     top: 0;
-    z-index: 500;
-    box-shadow: var(--shadow-xs);
+    z-index: 100;
+    box-shadow: 0 4px 14px rgba(15, 41, 66, 0.18);
   }
-  .topbar-inner {
-    max-width: 1120px;
+  .app-bar-inner {
+    max-width: 1180px;
     margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    flex-wrap: wrap;
   }
-  .brand {
+  .app-title-wrap {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
   }
-  .brand h1 {
-    font-size: 1.08rem;
+  .app-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .app-bar h1 {
+    font-size: 1.05rem;
     font-weight: 800;
-    color: var(--text);
+    line-height: 1.25;
   }
-  .brand span {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--primary);
-    background: var(--primary-soft);
-    border: 1px solid var(--primary-border);
-    padding: 2px 10px;
-    border-radius: 999px;
-  }
-  .btn {
-    padding: 9px 16px;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-family: inherit;
-    font-size: 0.88rem;
-    font-weight: 700;
-    cursor: pointer;
-    text-decoration: none;
+  .app-status {
+    font-size: 0.76rem;
+    color: #dbeafe;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: all 0.18s ease;
+    font-weight: 600;
   }
-  .btn-back-admin {
-    background: linear-gradient(135deg, #1b5e9e 0%, #2563eb 100%);
-    color: #fff;
-    box-shadow: 0 2px 8px rgba(27, 94, 158, 0.25);
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
   }
-  .btn-back-admin:hover {
-    background: linear-gradient(135deg, #144778 0%, #1d4ed8 100%);
-    transform: translateY(-1px);
-  }
-  .btn-green {
-    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
-    color: #fff;
-  }
-  .btn-refresh {
-    background: var(--surface-muted);
-    color: var(--text);
-    border: 1px solid var(--border-strong);
-  }
-  .btn-refresh:hover { background: #e2e8f0; }
+  .status-dot.syncing { background: #fbbf24; }
+  .status-dot.err { background: #f87171; }
 
-  .container {
-    max-width: 1120px;
-    margin: 24px auto 40px;
-    padding: 0 16px;
-  }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 22px;
-    box-shadow: var(--shadow-sm);
-    margin-bottom: 18px;
-  }
-  .top-actions-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .stats-row { display: flex; gap: 10px; flex-wrap: wrap; }
-  .stat-pill {
-    background: var(--primary-soft);
-    border: 1px solid var(--primary-border);
-    color: var(--primary-hover);
-    padding: 6px 14px;
-    border-radius: 999px;
+  .refresh-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-family: inherit;
     font-size: 0.84rem;
     font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.18s ease;
+  }
+  .refresh-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+  /* Main Container */
+  .container {
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 14px 36px;
+    flex: 1;
+  }
+
+  /* Login Card */
+  .login-card {
+    max-width: 420px;
+    margin: 36px auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px 22px;
+    box-shadow: var(--shadow-md);
+  }
+  .login-card h2 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: var(--primary-dark);
+  }
+  .login-card p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 760px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    border-right: 4px solid var(--primary);
+  }
+  .kpi-card.green { border-right-color: var(--green); }
+  .kpi-card.amber { border-right-color: #d97706; }
+  .kpi-card.slate { border-right-color: #334155; }
+  .kpi-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  .kpi-val {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  /* Tabs Switcher */
+  .tabs-bar {
+    display: flex;
+    gap: 8px;
+    background: #e2e8f0;
+    padding: 5px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--text-sec);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+  .tab-count {
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+  }
+
+  /* Data Panel */
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
   }
   .toolbar {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
+    align-items: center;
   }
-  input[type="search"] {
-    flex: 1;
-    min-width: 220px;
-    padding: 10px 14px;
+  input, select {
+    padding: 10px 13px;
     border: 1.5px solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: 10px;
     font-family: inherit;
-    font-size: 0.92rem;
-    background: var(--surface-muted);
+    font-size: 0.9rem;
+    background: var(--surface-soft);
+    color: var(--text);
   }
-  input[type="search"]:focus {
+  input:focus, select:focus {
     outline: none;
     background: #fff;
     border-color: var(--primary);
   }
-  .twrap {
+  .search-inp { flex: 1; min-width: 220px; background: #fff; }
+
+  .btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    background: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn.green { background: var(--green); }
+  .btn.gray { background: #f1f5f9; color: #334155; border: 1px solid var(--border-strong); }
+  .btn.red { background: #fef2f2; color: var(--red); border: 1px solid #fecaca; padding: 5px 10px; font-size: 0.78rem; }
+  .btn.full { width: 100%; padding: 12px; }
+
+  /* Table */
+  .table-wrap {
     overflow-x: auto;
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: 12px;
   }
   table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 720px;
-    font-size: 0.88rem;
+    min-width: 760px;
+    font-size: 0.87rem;
   }
   th, td {
-    padding: 11px 14px;
+    padding: 11px 13px;
     text-align: right;
     border-bottom: 1px solid var(--border);
+    vertical-align: middle;
   }
   th {
-    background: var(--surface-muted);
-    color: var(--text-secondary);
+    background: #f8fafc;
+    color: var(--text-sec);
     font-weight: 800;
-    font-size: 0.82rem;
+    font-size: 0.81rem;
+    white-space: nowrap;
   }
   tbody tr:hover { background: #f8fafc; }
-  .empty {
+  tbody tr:last-child td { border-bottom: none; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge.once { background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe; }
+  .badge.multi { background: var(--amber-soft); color: var(--amber); border: 1px solid #fcd34d; }
+
+  .empty-state {
     text-align: center;
-    padding: 28px 16px;
+    padding: 36px 16px;
     color: var(--text-muted);
     font-weight: 700;
+    display: none;
+  }
+
+  .msg-box {
+    display: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .msg-box.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .msg-box.err { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+  .footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
   }
 </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <h1>قاعدة البيانات — منظومة حصر النازحين</h1>
-        <span>عرض السجلات</span>
+
+  <header class="app-bar">
+    <div class="app-bar-inner">
+      <div class="app-title-wrap">
+        <div class="app-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <ellipse cx="12" cy="5" rx="8" ry="3" stroke="currentColor" stroke-width="2"/>
+            <path d="M4 5V12C4 13.66 7.58 15 12 15C16.42 15 20 13.66 20 12V5" stroke="currentColor" stroke-width="2"/>
+            <path d="M4 12V19C4 20.66 7.58 22 12 22C16.42 22 20 20.66 20 19V12" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </div>
+        <div>
+          <h1>قاعدة بيانات المنظومة</h1>
+          <div class="app-status">
+            <span id="connDot" class="status-dot"></span>
+            <span id="connText">متصل بقاعدة البيانات السحابية</span>
+          </div>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <button type="button" id="btnBackToAdmin" class="btn btn-back-admin">← رجوع إلى صفحة الإدارة</button>
-        <button type="button" id="btnReloadDb" class="btn btn-refresh">تحديث البيانات</button>
-        <button type="button" id="btnExportDbCsv" class="btn btn-green">تصدير CSV</button>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" id="btnRefreshAll" class="refresh-btn">تحديث البيانات</button>
+        <button type="button" id="btnLogoutDb" class="refresh-btn" style="display:none;">خروج</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <div class="card">
-      <div class="top-actions-bar">
-        <div class="stats-row">
-          <span class="stat-pill">إجمالي الأسر: <strong id="dbTotalFam">0</strong></span>
-          <span class="stat-pill">إجمالي الأفراد: <strong id="dbTotalMem">0</strong></span>
+    <!-- شاشة قفل لحماية البيانات -->
+    <div id="dbLoginView" class="login-card">
+      <h2>الدخول إلى قاعدة البيانات</h2>
+      <p>أدخل كلمة مرور الإدارة لعرض جداول الأسر المسجلة وسجلات المساعدات.</p>
+      <div id="loginMsg" class="msg-box"></div>
+      <div style="margin-bottom:14px;">
+        <input type="password" id="dbPassInput" style="width:100%;" placeholder="كلمة مرور الإدارة">
+      </div>
+      <button type="button" id="btnDbLogin" class="btn full">فتح الجداول</button>
+    </div>
+
+    <!-- واجهة الجداول الرئيسية -->
+    <div id="dbMainView" style="display:none;">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">إجمالي الأسر المسجلة</div>
+          <div class="kpi-val" id="kpiFamilies">0</div>
         </div>
-        <span id="dbSyncStatus" style="font-size:0.84rem;font-weight:700;color:var(--text-secondary);">جاري تحميل السجلات...</span>
+        <div class="kpi-card slate">
+          <div class="kpi-label">إجمالي الأفراد</div>
+          <div class="kpi-val" id="kpiMembers">0</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">عمليات تسليم المساعدات</div>
+          <div class="kpi-val" id="kpiAidOps">0</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">المستفيدون الفعليون</div>
+          <div class="kpi-val" id="kpiAidUnique">0</div>
+        </div>
       </div>
 
-      <div class="toolbar">
-        <input type="search" id="dbSearchInput" placeholder="ابحث بالاسم، رقم الهوية، الجوال، أو مكان النزوح...">
+      <div class="tabs-bar">
+        <button type="button" id="tabFamBtn" class="tab-btn active">
+          جدول الأسر المسجلة <span class="tab-count" id="cntFamTab">0</span>
+        </button>
+        <button type="button" id="tabAidBtn" class="tab-btn">
+          جدول تسليم المساعدات <span class="tab-count" id="cntAidTab">0</span>
+        </button>
       </div>
 
-      <div class="twrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>الاسم الرباعي</th>
-              <th>رقم الهوية</th>
-              <th>رقم الجوال</th>
-              <th>عدد الأفراد</th>
-              <th>مكان النزوح ونوع السكن</th>
-              <th>ملاحظات</th>
-            </tr>
-          </thead>
-          <tbody id="dbTableBody"></tbody>
-        </table>
+      <div id="dbAlert" class="msg-box"></div>
+
+      <!-- تبويب 1: جدول الأسر -->
+      <div id="viewFamTable" class="panel-card">
+        <div class="toolbar">
+          <input type="search" id="searchFam" class="search-inp" placeholder="بحث بالاسم الرباعي، رقم الهوية، الجوال، أو مكان النزوح...">
+          <select id="filterHouse">
+            <option value="">كل أنواع السكن</option>
+            <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option>
+            <option value="خيمة">خيمة</option>
+            <option value="عند أقارب">عند أقارب</option>
+            <option value="شقة مستأجرة">شقة مستأجرة</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+          <button type="button" id="btnCsvFam" class="btn green">تصدير CSV</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الاسم الرباعي</th>
+                <th>رقم الهوية</th>
+                <th>رقم الجوال</th>
+                <th>الأفراد</th>
+                <th>نوع السكن</th>
+                <th>مكان النزوح</th>
+                <th>تاريخ التسجيل</th>
+                <th>ملاحظات</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyFam"></tbody>
+          </table>
+        </div>
+        <div id="emptyFam" class="empty-state">لا توجد سجلات أسر مطابقة للبحث.</div>
       </div>
-      <div id="dbEmptyMsg" class="empty" style="display:none;">لا توجد سجلات مطابقة.</div>
+
+      <!-- تبويب 2: جدول المساعدات -->
+      <div id="viewAidTable" class="panel-card" style="display:none;">
+        <div class="toolbar">
+          <input type="search" id="searchAid" class="search-inp" placeholder="بحث باسم المستفيد، رقم الهوية، الجوال، أو المكان...">
+          <select id="filterAidType">
+            <option value="">كل أنواع المساعدات</option>
+            <option value="طرد غذائي">طرد غذائي</option>
+            <option value="طرد صحي">طرد صحي</option>
+            <option value="كود مالي">كود مالي</option>
+            <option value="حرامات">حرامات</option>
+            <option value="شوادر">شوادر</option>
+          </select>
+          <button type="button" id="btnCsvAid" class="btn green">تصدير CSV</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>المستفيد</th>
+                <th>رقم الهوية</th>
+                <th>الجوال</th>
+                <th>المكان</th>
+                <th>نوع المساعدة</th>
+                <th>الكمية / القيمة</th>
+                <th>تاريخ ووقت التسليم</th>
+                <th>ملاحظات</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAid"></tbody>
+          </table>
+        </div>
+        <div id="emptyAid" class="empty-state">لا توجد سجلات مساعدات مطابقة للبحث.</div>
+      </div>
     </div>
   </main>
 
-  <script>
-    var K_DATA = 'nazihin_v2200_rows';
-    var sbUrl = localStorage.getItem('nazihin_v2200_sb_url') || 'https://ugsuufpxxetdhosxidoq.supabase.co';
-    var sbKey = localStorage.getItem('nazihin_v2200_sb_key') || 'sb_publishable_Zzob01w45BsRwYU2yOiAow_qFkZTslI';
-    var sbTable = localStorage.getItem('nazihin_v2200_sb_table') || 'nazihin_records';
-    var records = [];
+  <footer class="footer">قاعدة بيانات منظومة حصر النازحين – Ibrahem@2026</footer>
 
-    function esc(v) {
-      return String(v == null ? '' : v)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
+<script>
+  var SB_URL = localStorage.getItem('nazihin_v2200_sb_url') || 'https://ugsuufpxxetdhosxidoq.supabase.co';
+  var SB_KEY = localStorage.getItem('nazihin_v2200_sb_key') || 'sb_publishable_Zzob01w45BsRwYU2yOiAow_qFkZTslI';
+  var TABLE_FAM = localStorage.getItem('nazihin_v2200_sb_table') || 'nazihin_records';
+  var TABLE_AID = localStorage.getItem('nazihin_v2200_sb_aid_table') || 'nazihin_aid_records';
+  var ADMIN_PASS = localStorage.getItem('nazihin_v2200_pass') || 'admin';
 
-    function normNum(v) {
-      return String(v == null ? '' : v)
-        .replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 1632); })
-        .replace(/[۰-۹]/g, function(d){ return String(d.charCodeAt(0) - 1776); })
-        .replace(/\s+/g, '').trim();
-    }
+  var famList = [];
+  var aidList = [];
+  var activeTab = 'fam';
 
-    function normalizeRec(item, idx) {
-      if (!item || typeof item !== 'object') return null;
-      var idNum = normNum(item.idNum || item.id_num || item.nationalId || '');
-      var name = String(item.name || item.fullName || '').trim();
-      if (!idNum && !name) return null;
-      return {
-        id: String(item.id || (idx + 1)),
-        name: name,
-        idNum: idNum,
-        phone: normNum(item.phone || ''),
-        cnt: Number(item.cnt || item.members || 1) || 1,
-        house: item.house || item.housing || 'مركز إيواء / مدرسة',
-        loc: item.loc || item.location || '',
-        notes: item.notes || ''
-      };
-    }
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
-    function loadLocalRecords() {
-      try {
-        var raw = localStorage.getItem(K_DATA);
-        if (raw) {
-          var arr = JSON.parse(raw);
-          if (Array.isArray(arr)) {
-            records = arr.map(normalizeRec).filter(Boolean);
-          }
-        }
-      } catch (e) {}
-    }
+  function normNum(v) {
+    return String(v == null ? '' : v)
+      .replace(/[٠-٩]/g, function(d) { return String(d.charCodeAt(0) - 1632); })
+      .replace(/[۰-۹]/g, function(d) { return String(d.charCodeAt(0) - 1776); })
+      .replace(/\s+/g, '').trim();
+  }
 
-    function renderTable() {
-      var q = (document.getElementById('dbSearchInput').value || '').trim().toLowerCase();
-      var tbody = document.getElementById('dbTableBody');
-      var empty = document.getElementById('dbEmptyMsg');
-      var totalMem = 0;
-      for (var i = 0; i < records.length; i++) {
-        totalMem += Number(records[i].cnt || 0);
-      }
-      document.getElementById('dbTotalFam').textContent = String(records.length);
-      document.getElementById('dbTotalMem').textContent = String(totalMem);
+  function setStatus(state, text) {
+    var dot = document.getElementById('connDot');
+    var txt = document.getElementById('connText');
+    if (dot) dot.className = 'status-dot' + (state ? ' ' + state : '');
+    if (txt) txt.textContent = text;
+  }
 
-      var filtered = records.filter(function(r) {
-        if (!q) return true;
-        var hay = (r.name + ' ' + r.idNum + ' ' + r.phone + ' ' + r.loc + ' ' + r.house + ' ' + r.notes).toLowerCase();
-        return hay.indexOf(q) !== -1;
-      });
+  function showAlert(id, text, isOk) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'msg-box ' + (isOk ? 'ok' : 'err');
+  }
 
-      tbody.innerHTML = '';
-      if (!filtered.length) {
-        empty.style.display = 'block';
-        return;
-      }
-      empty.style.display = 'none';
-
-      for (var j = 0; j < filtered.length; j++) {
-        var x = filtered[j];
-        var tr = document.createElement('tr');
-        tr.innerHTML =
-          '<td>' + (j + 1) + '</td>' +
-          '<td><b>' + esc(x.name) + '</b></td>' +
-          '<td>' + esc(x.idNum) + '</td>' +
-          '<td>' + esc(x.phone) + '</td>' +
-          '<td>' + Number(x.cnt) + '</td>' +
-          '<td>' + esc(x.loc) + ' (' + esc(x.house) + ')</td>' +
-          '<td>' + esc(x.notes || '-') + '</td>';
-        tbody.appendChild(tr);
-      }
-    }
-
-    function fetchSupabaseRecords() {
-      var statusEl = document.getElementById('dbSyncStatus');
-      if (!sbUrl || !sbKey || !sbTable) {
-        statusEl.textContent = 'معروض من التخزين المحلي';
-        return;
-      }
-      statusEl.textContent = 'جاري المزامنة مع قاعدة البيانات...';
-      fetch(sbUrl.replace(/\/+$/, '') + '/rest/v1/' + encodeURIComponent(sbTable) + '?select=*&order=id.desc', {
-        method: 'GET',
-        headers: {
-          'apikey': sbKey,
-          'Authorization': 'Bearer ' + sbKey
-        }
-      })
-      .then(function(r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      })
-      .then(function(data) {
-        if (Array.isArray(data)) {
-          records = data.map(normalizeRec).filter(Boolean);
-          try { localStorage.setItem(K_DATA, JSON.stringify(records)); } catch (e) {}
-          renderTable();
-          statusEl.textContent = 'مزامَن مع قاعدة البيانات (' + records.length + ' أسرة)';
-        }
-      })
-      .catch(function() {
-        statusEl.textContent = 'معروض من التخزين المحلي (' + records.length + ' أسرة)';
-      });
-    }
-
-    function goBackToAdmin() {
-      if (window.history.length > 1 && document.referrer) {
-        try {
-          var refUrl = new URL(document.referrer);
-          if (refUrl.origin === window.location.origin) {
-            window.location.href = refUrl.pathname + refUrl.search + '#adm-9081';
-            return;
-          }
-        } catch (e) {}
-      }
-      window.location.href = 'index.html#adm-9081';
-    }
-
-    document.getElementById('btnBackToAdmin').onclick = goBackToAdmin;
-    document.getElementById('btnReloadDb').onclick = fetchSupabaseRecords;
-    document.getElementById('dbSearchInput').oninput = renderTable;
-    document.getElementById('btnExportDbCsv').onclick = function() {
-      if (!records.length) return;
-      var lines = ['الاسم الرباعي,رقم الهوية,رقم الجوال,عدد الأفراد,مكان النزوح,نوع السكن,ملاحظات'];
-      for (var i = 0; i < records.length; i++) {
-        var r = records[i];
-        lines.push([r.name, r.idNum, r.phone, r.cnt, r.loc, r.house, r.notes].map(function(v) {
-          return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-        }).join(','));
-      }
-      var blob = new Blob(['﻿' + lines.join('
-')], { type: 'text/csv;charset=utf-8;' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'قاعدة_البيانات.csv';
-      a.click();
+  function headers() {
+    return {
+      'Content-Type': 'application/json',
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY
     };
+  }
 
-    loadLocalRecords();
-    renderTable();
-    fetchSupabaseRecords();
-  </script>
+  function fetchAllData() {
+    setStatus('syncing', 'جاري تحديث البيانات من القاعدة...');
+    var p1 = fetch(SB_URL + '/rest/v1/' + encodeURIComponent(TABLE_FAM) + '?select=*&order=id.desc', { headers: headers() })
+      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+
+    var p2 = fetch(SB_URL + '/rest/v1/' + encodeURIComponent(TABLE_AID) + '?select=*&order=id.desc', { headers: headers() })
+      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+
+    Promise.all([p1, p2]).then(function(res) {
+      famList = Array.isArray(res[0]) ? res[0] : [];
+      aidList = Array.isArray(res[1]) ? res[1] : [];
+      renderAll();
+      var now = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+      setStatus('', 'متصل ومحدّث (' + now + ')');
+    }).catch(function(err) {
+      setStatus('err', 'تعذر الاتصال بقاعدة البيانات');
+      showAlert('dbAlert', 'حدث خطأ أثناء جلب البيانات: ' + err.message, false);
+    });
+  }
+
+  function renderAll() {
+    var totalMembers = 0;
+    for (var i = 0; i < famList.length; i++) {
+      totalMembers += Number(famList[i].cnt || 0);
+    }
+
+    var uniqBenef = {};
+    var uniqCount = 0;
+    for (var j = 0; j < aidList.length; j++) {
+      var k = normNum(aidList[j].id_num || aidList[j].idNum) || String(aidList[j].name || '').trim();
+      if (k && !uniqBenef[k]) {
+        uniqBenef[k] = true;
+        uniqCount++;
+      }
+    }
+
+    document.getElementById('kpiFamilies').textContent = famList.length;
+    document.getElementById('kpiMembers').textContent = totalMembers;
+    document.getElementById('kpiAidOps').textContent = aidList.length;
+    document.getElementById('kpiAidUnique').textContent = uniqCount;
+    document.getElementById('cntFamTab').textContent = famList.length;
+    document.getElementById('cntAidTab').textContent = aidList.length;
+
+    renderFamTable();
+    renderAidTable();
+  }
+
+  function renderFamTable() {
+    var q = (document.getElementById('searchFam').value || '').trim().toLowerCase();
+    var hFilter = document.getElementById('filterHouse').value;
+    var tbody = document.getElementById('tbodyFam');
+    var empty = document.getElementById('emptyFam');
+    tbody.innerHTML = '';
+
+    var filtered = famList.filter(function(r) {
+      if (hFilter && r.house !== hFilter) return false;
+      if (!q) return true;
+      var hay = [r.name, r.id_num, r.phone, r.loc, r.house, r.notes].join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    if (!filtered.length) {
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    filtered.forEach(function(r, idx) {
+      var tr = document.createElement('tr');
+      var dt = [r.reg_date || '', r.reg_time || ''].filter(Boolean).join(' | ') || '-';
+      tr.innerHTML =
+        '<td>' + (idx + 1) + '</td>' +
+        '<td><b>' + esc(r.name) + '</b></td>' +
+        '<td>' + esc(r.id_num || '-') + '</td>' +
+        '<td>' + esc(r.phone || '-') + '</td>' +
+        '<td>' + Number(r.cnt || 1) + '</td>' +
+        '<td>' + esc(r.house || '-') + '</td>' +
+        '<td>' + esc(r.loc || '-') + '</td>' +
+        '<td dir="ltr" style="font-size:0.8rem;">' + esc(dt) + '</td>' +
+        '<td>' + esc(r.notes || '-') + '</td>' +
+        '<td><button type="button" class="btn red" data-del-fam="' + esc(r.id) + '">حذف</button></td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderAidTable() {
+    var q = (document.getElementById('searchAid').value || '').trim().toLowerCase();
+    var tFilter = document.getElementById('filterAidType').value;
+    var tbody = document.getElementById('tbodyAid');
+    var empty = document.getElementById('emptyAid');
+    tbody.innerHTML = '';
+
+    var countsMap = {};
+    aidList.forEach(function(item) {
+      var key = normNum(item.id_num) || String(item.name || '').trim();
+      if (key) countsMap[key] = (countsMap[key] || 0) + 1;
+    });
+
+    var filtered = aidList.filter(function(r) {
+      if (tFilter && r.aid_type !== tFilter) return false;
+      if (!q) return true;
+      var hay = [r.name, r.id_num, r.phone, r.loc, r.aid_type, r.qty, r.notes].join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    if (!filtered.length) {
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    filtered.forEach(function(r, idx) {
+      var key = normNum(r.id_num) || String(r.name || '').trim();
+      var cnt = countsMap[key] || 1;
+      var badgeLabel = cnt === 1 ? '(1 مرة)' : '(' + cnt + ' مرات)';
+      var badgeCls = cnt > 1 ? 'badge multi' : 'badge once';
+      var dt = [r.aid_date || '', r.aid_time || ''].filter(Boolean).join(' | ') || '-';
+
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + (idx + 1) + '</td>' +
+        '<td><b>' + esc(r.name) + '</b> <span class="' + badgeCls + '">' + badgeLabel + '</span></td>' +
+        '<td>' + esc(r.id_num || '-') + '</td>' +
+        '<td>' + esc(r.phone || '-') + '</td>' +
+        '<td>' + esc(r.loc || '-') + '</td>' +
+        '<td><b>' + esc(r.aid_type || '-') + '</b></td>' +
+        '<td>' + esc(r.qty || '-') + '</td>' +
+        '<td dir="ltr" style="font-size:0.8rem;">' + esc(dt) + '</td>' +
+        '<td>' + esc(r.notes || '-') + '</td>' +
+        '<td><button type="button" class="btn red" data-del-aid="' + esc(r.id) + '">حذف</button></td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function deleteRow(tableName, rowId) {
+    if (!confirm('هل أنت متأكد من حذف هذا السجل نهائياً من قاعدة البيانات؟')) return;
+    fetch(SB_URL + '/rest/v1/' + encodeURIComponent(tableName) + '?id=eq.' + encodeURIComponent(String(rowId)), {
+      method: 'DELETE',
+      headers: headers()
+    }).then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      showAlert('dbAlert', 'تم حذف السجل من قاعدة البيانات بنجاح.', true);
+      fetchAllData();
+    }).catch(function(err) {
+      showAlert('dbAlert', 'فشل الحذف: ' + err.message, false);
+    });
+  }
+
+  function downloadCsv(filename, headerRow, rowsData) {
+    if (!rowsData.length) {
+      showAlert('dbAlert', 'لا توجد بيانات لتصديرها.', false);
+      return;
+    }
+    var lines = [headerRow.join(',')];
+    rowsData.forEach(function(arr) {
+      lines.push(arr.map(function(v) {
+        return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      }).join(','));
+    });
+    var blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.getElementById('tabFamBtn').className = 'tab-btn' + (tab === 'fam' ? ' active' : '');
+    document.getElementById('tabAidBtn').className = 'tab-btn' + (tab === 'aid' ? ' active' : '');
+    document.getElementById('viewFamTable').style.display = tab === 'fam' ? 'block' : 'none';
+    document.getElementById('viewAidTable').style.display = tab === 'aid' ? 'block' : 'none';
+  }
+
+  function unlockDb() {
+    var val = (document.getElementById('dbPassInput').value || '').trim();
+    if (val === ADMIN_PASS) {
+      sessionStorage.setItem('db_app_unlocked', '1');
+      document.getElementById('dbLoginView').style.display = 'none';
+      document.getElementById('dbMainView').style.display = 'block';
+      document.getElementById('btnLogoutDb').style.display = 'inline-flex';
+      fetchAllData();
+    } else {
+      showAlert('loginMsg', 'كلمة المرور غير صحيحة.', false);
+    }
+  }
+
+  document.getElementById('btnDbLogin').onclick = unlockDb;
+  document.getElementById('dbPassInput').onkeydown = function(e) { if (e.key === 'Enter') unlockDb(); };
+  document.getElementById('btnLogoutDb').onclick = function() {
+    sessionStorage.removeItem('db_app_unlocked');
+    location.reload();
+  };
+  document.getElementById('btnRefreshAll').onclick = fetchAllData;
+  document.getElementById('tabFamBtn').onclick = function() { switchTab('fam'); };
+  document.getElementById('tabAidBtn').onclick = function() { switchTab('aid'); };
+  document.getElementById('searchFam').oninput = renderFamTable;
+  document.getElementById('filterHouse').onchange = renderFamTable;
+  document.getElementById('searchAid').oninput = renderAidTable;
+  document.getElementById('filterAidType').onchange = renderAidTable;
+
+  document.getElementById('tbodyFam').onclick = function(e) {
+    var id = e.target && e.target.getAttribute('data-del-fam');
+    if (id) deleteRow(TABLE_FAM, id);
+  };
+  document.getElementById('tbodyAid').onclick = function(e) {
+    var id = e.target && e.target.getAttribute('data-del-aid');
+    if (id) deleteRow(TABLE_AID, id);
+  };
+
+  document.getElementById('btnCsvFam').onclick = function() {
+    downloadCsv('كشف_الاسر_المسجلة.csv',
+      ['الاسم الرباعي', 'رقم الهوية', 'رقم الجوال', 'الأفراد', 'نوع السكن', 'مكان النزوح', 'التاريخ', 'الوقت', 'ملاحظات'],
+      famList.map(function(r) { return [r.name, r.id_num, r.phone, r.cnt, r.house, r.loc, r.reg_date, r.reg_time, r.notes]; })
+    );
+  };
+
+  document.getElementById('btnCsvAid').onclick = function() {
+    downloadCsv('سجل_تسليم_المساعدات.csv',
+      ['المستفيد', 'رقم الهوية', 'رقم الجوال', 'المكان', 'نوع المساعدة', 'الكمية / القيمة', 'التاريخ', 'الوقت', 'ملاحظات'],
+      aidList.map(function(r) { return [r.name, r.id_num, r.phone, r.loc, r.aid_type, r.qty, r.aid_date, r.aid_time, r.notes]; })
+    );
+  };
+
+  if (sessionStorage.getItem('db_app_unlocked') === '1') {
+    document.getElementById('dbLoginView').style.display = 'none';
+    document.getElementById('dbMainView').style.display = 'block';
+    document.getElementById('btnLogoutDb').style.display = 'inline-flex';
+    fetchAllData();
+  }
+</script>
 </body>
 </html>
