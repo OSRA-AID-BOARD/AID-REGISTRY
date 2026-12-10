@@ -1062,6 +1062,7 @@
               <span class="stat-pill">الأفراد: <strong id="stMem">0</strong></span>
               <span class="stat-pill">عمليات المساعدات: <strong id="stAidCount">0</strong></span>
               <span class="stat-pill">المستفيدون: <strong id="stAidBenef">0</strong></span>
+              <button type="button" id="btnOpenDbTop" class="btn green">صفحة قاعدة البيانات</button>
               <button type="button" id="btnLogout" class="btn gray">خروج</button>
             </div>
           </div>
@@ -1315,7 +1316,51 @@
                 <button type="button" id="btnExportAidCsv" class="btn green">تصدير جدول المساعدات CSV</button>
               </div>
             </div>
+
+
+
           </div>
+        </div>
+        <!-- صفحة قاعدة البيانات المستقلة داخل الإدارة -->
+        <div id="dbPageBox" class="card" style="display:none;">
+          <div class="card-title">
+            <span class="title-accent">صفحة قاعدة البيانات</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btnBackToAdminDash" class="btn gray">← لوحة الإدارة</button>
+              <button type="button" id="btnRefreshDbPage" class="btn blue">تحديث ومزامنة</button>
+            </div>
+          </div>
+          <div id="msgDbPage" class="msg"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+            <span class="stat-pill">سجلات الأسر: <strong id="dbPageFamCount">0</strong></span>
+            <span class="stat-pill">سجلات المساعدات: <strong id="dbPageAidCount">0</strong></span>
+            <span class="stat-pill" id="dbPageConnBadge">حالة الاتصال: جاري الفحص</span>
+          </div>
+          <div class="toolbar">
+            <input type="search" id="qDbPageSearch" class="search" placeholder="بحث في قاعدة البيانات (الاسم، الهوية، الجوال، المكان، أو نوع المساعدة)...">
+            <select id="fDbPageSource" style="max-width:210px;background:#fff;">
+              <option value="all">كل الجداول (الأسر + المساعدات)</option>
+              <option value="families">جدول الأسر المسجلة</option>
+              <option value="aids">جدول تسليم المساعدات</option>
+            </select>
+          </div>
+          <div class="twrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>الجدول</th>
+                  <th>الاسم / المستفيد</th>
+                  <th>رقم الهوية</th>
+                  <th>الجوال / المكان</th>
+                  <th>التفاصيل / المساعدة</th>
+                  <th>التاريخ والوقت</th>
+                </tr>
+              </thead>
+              <tbody id="tbDbPageRows"></tbody>
+            </table>
+          </div>
+          <div id="emptyDbPageMsg" class="empty">لا توجد سجلات مطابقة في قاعدة البيانات.</div>
         </div>
       </div>
     </section>
@@ -1644,7 +1689,7 @@
           rows = cleanRemote;
           saveDb();
           updateStats();
-          if (authed && curSec === 'adm') drawTable();
+          if (authed && curSec === 'adm') { drawTable(); drawDbPage(); }
         }
         if (typeof callback === 'function') callback(true);
       })
@@ -2270,6 +2315,145 @@
       }
     }
 
+
+    var adminViewMode = 'dash'; // 'dash' | 'db'
+
+    function syncAdminSubViews() {
+      var dashTop = document.querySelector('#dashBox > .card:first-child');
+      var famCard = document.getElementById('famCollapseBody') ? document.getElementById('famCollapseBody').closest('.card') : null;
+      var aidCard = document.getElementById('aidCollapseBody') ? document.getElementById('aidCollapseBody').closest('.card') : null;
+      var dbBox = document.getElementById('dbPageBox');
+      var navDb = document.getElementById('nav_db_admin');
+      var secLabel = document.getElementById('currentSectionLabel');
+      var heroSub = document.getElementById('heroSub');
+
+      var isDb = (authed && curSec === 'adm' && adminViewMode === 'db');
+
+      if (dashTop) dashTop.style.display = isDb ? 'none' : 'block';
+      if (famCard) famCard.style.display = isDb ? 'none' : 'block';
+      if (aidCard) aidCard.style.display = isDb ? 'none' : 'block';
+      if (dbBox) dbBox.style.display = isDb ? 'block' : 'none';
+
+      if (navDb) {
+        if (isDb) navDb.classList.add('active');
+        else navDb.classList.remove('active');
+      }
+
+      if (authed && curSec === 'adm') {
+        var labelText = isDb ? 'قاعدة البيانات' : 'إدارة';
+        if (secLabel) secLabel.textContent = labelText;
+        if (heroSub && heroSub.style.display !== 'none') heroSub.textContent = labelText;
+      }
+    }
+
+    function drawDbPage() {
+      var famCntEl = document.getElementById('dbPageFamCount');
+      var aidCntEl = document.getElementById('dbPageAidCount');
+      var connEl = document.getElementById('dbPageConnBadge');
+      var qEl = document.getElementById('qDbPageSearch');
+      var srcEl = document.getElementById('fDbPageSource');
+      var tb = document.getElementById('tbDbPageRows');
+      var emp = document.getElementById('emptyDbPageMsg');
+
+      if (famCntEl) famCntEl.textContent = String(rows.length);
+      if (aidCntEl) aidCntEl.textContent = String(aidRows.length);
+      if (connEl) {
+        connEl.textContent = hasSupabase()
+          ? ('حالة الاتصال: Supabase (' + (sbTable || 'nazihin_records') + ')')
+          : 'حالة الاتصال: تخزين محلي';
+      }
+      if (!tb || !emp) return;
+
+      var q = qEl ? qEl.value.trim().toLowerCase() : '';
+      var srcFilter = srcEl ? srcEl.value : 'all';
+      var combined = [];
+
+      if (srcFilter === 'all' || srcFilter === 'families') {
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          combined.push({
+            tblLabel: 'الأسر',
+            name: r.name || '-',
+            idNum: r.idNum || '-',
+            contactLoc: [r.phone, r.loc].filter(Boolean).join(' - ') || '-',
+            details: (Number(r.cnt || 1)) + ' أفراد • ' + (r.house || '-'),
+            dt: formatEnglishDateTime(r)
+          });
+        }
+      }
+
+      if (srcFilter === 'all' || srcFilter === 'aids') {
+        for (var j = 0; j < aidRows.length; j++) {
+          var a = aidRows[j];
+          combined.push({
+            tblLabel: 'المساعدات',
+            name: a.name || '-',
+            idNum: a.idNum || '-',
+            contactLoc: [a.phone, a.loc].filter(Boolean).join(' - ') || '-',
+            details: (a.aidType || '-') + ' (' + (a.qty || '-') + ')',
+            dt: formatEnglishDateTime({ regDate: a.aidDate, regTime: a.aidTime })
+          });
+        }
+      }
+
+      var filtered = [];
+      for (var k = 0; k < combined.length; k++) {
+        var item = combined[k];
+        var hay = (item.tblLabel + ' ' + item.name + ' ' + item.idNum + ' ' + item.contactLoc + ' ' + item.details + ' ' + item.dt).toLowerCase();
+        if (!q || hay.indexOf(q) !== -1) filtered.push(item);
+      }
+
+      tb.innerHTML = '';
+      if (!filtered.length) {
+        emp.style.display = 'block';
+        return;
+      }
+      emp.style.display = 'none';
+
+      for (var m = 0; m < filtered.length; m++) {
+        var row = filtered[m];
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + (m + 1) + '</td>' +
+          '<td><b>' + esc(row.tblLabel) + '</b></td>' +
+          '<td><b>' + esc(row.name) + '</b></td>' +
+          '<td>' + esc(row.idNum) + '</td>' +
+          '<td>' + esc(row.contactLoc) + '</td>' +
+          '<td>' + esc(row.details) + '</td>' +
+          '<td dir="ltr" style="font-family:Tahoma,Arial,sans-serif;font-size:0.82rem;">' + esc(row.dt) + '</td>';
+        tb.appendChild(tr);
+      }
+    }
+
+    function openDatabasePage() {
+      if (window.location.hash !== ADMIN_SECRET_HASH) {
+        window.location.hash = ADMIN_SECRET_HASH;
+      }
+      if (!authed) {
+        adminViewMode = 'db';
+        goSec('adm');
+        showMsg('msgLogin', 'سجّل كلمة مرور الإدارة لفتح صفحة قاعدة البيانات.', true);
+        return;
+      }
+      adminViewMode = 'db';
+      goSec('adm');
+      syncAdminSubViews();
+      drawDbPage();
+      if (hasSupabase()) {
+        showMsg('msgDbPage', 'جاري تحديث بيانات قاعدة البيانات...', true);
+        var doneCount = 0;
+        function finishPull() {
+          doneCount++;
+          if (doneCount >= 2) {
+            drawDbPage();
+            showMsg('msgDbPage', 'تم تحديث بيانات قاعدة البيانات بنجاح.', true);
+          }
+        }
+        pullFromSupabase(finishPull);
+        pullAidFromSupabase(finishPull);
+      }
+    }
+
     function goSec(s) {
       if (s === 'adm' && !hasAdminSecretHash() && !authed) {
         s = 'reg';
@@ -2313,9 +2497,11 @@
           var pInput = document.getElementById('p_in');
           if (pInput) setTimeout(function() { try { pInput.focus(); } catch (err) {} }, 60);
         }
+        syncAdminSubViews();
         if (authed) {
           drawTable();
           drawAidTable();
+          drawDbPage();
           pullFromSupabase();
           pullAidFromSupabase();
         }
@@ -2993,6 +3179,7 @@
       var navBtns = document.querySelectorAll('.m-btn[data-sec]');
       for (var i = 0; i < navBtns.length; i++) {
         navBtns[i].onclick = function() {
+          adminViewMode = 'dash';
           goSec(this.getAttribute('data-sec'));
         };
       }
@@ -3001,12 +3188,35 @@
         navDbAdmin.onclick = function(e) {
           if (e && e.preventDefault) e.preventDefault();
           closeMenu();
-          if (window.location.hash !== ADMIN_SECRET_HASH) {
-            window.location.hash = ADMIN_SECRET_HASH;
-          }
-          goSec('adm');
+          openDatabasePage();
         };
       }
+
+      var btnOpenDbTop = document.getElementById('btnOpenDbTop');
+      if (btnOpenDbTop) btnOpenDbTop.onclick = openDatabasePage;
+
+      var btnBackToAdminDash = document.getElementById('btnBackToAdminDash');
+      if (btnBackToAdminDash) {
+        btnBackToAdminDash.onclick = function() {
+          adminViewMode = 'dash';
+          syncAdminSubViews();
+          drawTable();
+          drawAidTable();
+        };
+      }
+
+      var btnRefreshDbPage = document.getElementById('btnRefreshDbPage');
+      if (btnRefreshDbPage) {
+        btnRefreshDbPage.onclick = function() {
+          openDatabasePage();
+        };
+      }
+
+      var qDbPageSearch = document.getElementById('qDbPageSearch');
+      if (qDbPageSearch) qDbPageSearch.oninput = drawDbPage;
+
+      var fDbPageSource = document.getElementById('fDbPageSource');
+      if (fDbPageSource) fDbPageSource.onchange = drawDbPage;
       var qTabs = document.querySelectorAll('.q-tab[data-quick-sec]');
       for (var q = 0; q < qTabs.length; q++) {
         qTabs[q].onclick = function() {
@@ -3082,6 +3292,7 @@
 
       var btnBackFromAdmin = document.getElementById('btnBackFromAdmin');
       if (btnBackFromAdmin) btnBackFromAdmin.onclick = function() {
+        adminViewMode = 'dash';
         setFamSectionOpen(true);
         drawTable();
         goSec('reg');
@@ -3292,4 +3503,4 @@
     }
   </script>
 </body>
-                                                 </html>
+                                                              </html>
