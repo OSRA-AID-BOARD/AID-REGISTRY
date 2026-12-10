@@ -862,11 +862,6 @@
           </div>
         </div>
       </div>
-      <div class="top-quick-tabs" aria-label="التنقل السريع">
-        <button type="button" class="q-tab" data-quick-sec="reg">تسجيل أسرة</button>
-        <button type="button" class="q-tab" data-quick-sec="ver">بحث برقم الهوية</button>
-        <button type="button" class="q-tab" data-quick-sec="self">تحديث بياناتي</button>
-      </div>
     </div>
   </header>
 
@@ -2114,8 +2109,7 @@
           return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
         }).join(','));
       }
-      var blob = new Blob(['﻿' + out.join('
-')], { type: 'text/csv;charset=utf-8;' });
+      var blob = new Blob(['\uFEFF' + out.join('\n')], { type: 'text/csv;charset=utf-8;' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'كشف_تسليم_المساعدات.csv';
@@ -2531,8 +2525,8 @@
 
     function formatEnglishDateTime(rec) {
       if (!rec) return '-';
-      var rawD = toAsciiDigits(rec.regDate || '').replace(/[‎‏‪-‮]/g, '').trim();
-      var rawT = toAsciiDigits(rec.regTime || '').replace(/[‎‏‪-‮]/g, '').trim();
+      var rawD = toAsciiDigits(rec.regDate || '').replace(/[\u200e\u200f\u202a-\u202e]/g, '').trim();
+      var rawT = toAsciiDigits(rec.regTime || '').replace(/[\u200e\u200f\u202a-\u202e]/g, '').trim();
 
       var datePart = '';
       var mDmy = rawD.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
@@ -2941,8 +2935,7 @@
           return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
         }).join(','));
       }
-      var blob = new Blob(['﻿' + out.join('
-')], { type: 'text/csv;charset=utf-8;' });
+      var blob = new Blob(['\uFEFF' + out.join('\n')], { type: 'text/csv;charset=utf-8;' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'كشف_النازحين.csv';
@@ -3278,4 +3271,4 @@
     }
   </script>
 </body>
-            </html>
+              </html>
