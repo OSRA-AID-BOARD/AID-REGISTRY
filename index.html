@@ -276,7 +276,7 @@
     flex: 1 0 auto;
   }
 
-  /* Portal Hero Banner (Community / Civic Editorial Style) */
+  /* Portal Hero Banner */
   .hero-banner {
     background: linear-gradient(135deg, #0f2942 0%, #1b5e9e 62%, #2563eb 100%);
     color: #fff;
@@ -512,6 +512,14 @@
     box-shadow: 0 4px 12px rgba(21, 128, 61, 0.28);
   }
 
+  .btn.amber {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+    box-shadow: 0 2px 6px rgba(217, 119, 6, 0.24);
+  }
+  .btn.amber:hover {
+    background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+  }
+
   .btn.dark {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     box-shadow: 0 2px 6px rgba(30, 41, 59, 0.2);
@@ -552,6 +560,7 @@
     font-size: 0.88rem;
     font-weight: 700;
     border: 1px solid transparent;
+    line-height: 1.55;
   }
   .msg.ok {
     display: block;
@@ -744,6 +753,42 @@
   .aid-autofill-banner.show {
     display: block;
     animation: fadeUp 0.2s ease;
+  }
+
+  /* Duplicate Aid Warning Box */
+  .aid-dup-warn {
+    display: none;
+    margin-top: 14px;
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+    box-shadow: var(--shadow-sm);
+  }
+  .aid-dup-warn.show {
+    display: block;
+    animation: fadeUp 0.22s ease;
+  }
+  .aid-dup-warn h4 {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: #b45309;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .aid-dup-warn p {
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .aid-dup-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   .aid-table-footer {
@@ -974,7 +1019,7 @@
       </div>
     </section>
 
-        <section id="sec_adm" class="sec">
+    <section id="sec_adm" class="sec">
       <div id="loginBox" class="card" style="max-width:440px;margin:0 auto;">
         <div class="card-title"><span class="title-accent">صفحة الإدارة — تسجيل الدخول</span></div>
         <div id="msgLogin" class="msg"></div>
@@ -1004,138 +1049,142 @@
           <div id="msgDash" class="msg" style="margin-top:14px;margin-bottom:0;"></div>
         </div>
 
-        <!-- البطاقة الأولى داخل صفحة الإدارة: كشف المسجلين وأدوات الإدارة -->
+        <!-- البطاقة الأولى داخل صفحة الإدارة: كشف المسجلين وأدوات الإدارة (قابلة للطي والفتح) -->
         <div class="card">
           <div class="card-title">
             <span class="title-accent">كشف الأسر المسجلة</span>
+            <button type="button" id="btnToggleFamSec" class="btn gray" aria-expanded="true" aria-controls="famCollapseBody">طي القسم</button>
           </div>
+          <p id="famCollapsedHint" class="aid-collapsed-hint" style="display:none;">القسم مطوي حالياً داخل صفحة الإدارة — اضغط على «فتح القسم» لعرض كشف الأسر المسجلة وأدوات الإدارة.</p>
 
-          <div id="pAdd" class="panel">
-            <h3>إضافة أسرة يدوياً</h3>
-            <form id="fMan">
-              <div class="row"><label>الاسم الرباعي *</label><input type="text" id="m_name" required></div>
+          <div id="famCollapseBody" class="aid-collapse-body open">
+            <div id="pAdd" class="panel">
+              <h3>إضافة أسرة يدوياً</h3>
+              <form id="fMan">
+                <div class="row"><label>الاسم الرباعي *</label><input type="text" id="m_name" required></div>
+                <div class="grid2">
+                  <div class="row"><label>رقم الهوية *</label><input type="text" id="m_id" required></div>
+                  <div class="row"><label>رقم الجوال *</label><input type="text" id="m_phone" required></div>
+                </div>
+                <div class="grid2">
+                  <div class="row"><label>عدد الأفراد *</label><input type="number" id="m_cnt" min="1" max="50" value="1" required></div>
+                  <div class="row"><label>نوع السكن</label>
+                    <select id="m_house">
+                      <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option>
+                      <option value="خيمة">خيمة</option>
+                      <option value="عند أقارب">عند أقارب</option>
+                      <option value="شقة مستأجرة">شقة مستأجرة</option>
+                      <option value="أخرى">أخرى</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row"><label>مكان النزوح *</label><input type="text" id="m_loc" required></div>
+                <div class="row"><label>ملاحظات</label><textarea id="m_notes"></textarea></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="submit" class="btn">حفظ</button>
+                  <button type="button" id="btnCancelAdd" class="btn gray">إلغاء</button>
+                </div>
+              </form>
+            </div>
+
+            <div id="pUpd" class="panel">
+              <h3>تحديث بيانات أسرة</h3>
+              <form id="fUpd">
+                <input type="hidden" id="u_row_id">
+                <div class="row"><label>الاسم الرباعي *</label><input type="text" id="u_name" required></div>
+                <div class="grid2">
+                  <div class="row"><label>رقم الهوية *</label><input type="text" id="u_id" required></div>
+                  <div class="row"><label>رقم الجوال *</label><input type="text" id="u_phone" required></div>
+                </div>
+                <div class="grid2">
+                  <div class="row"><label>عدد الأفراد *</label><input type="number" id="u_cnt" min="1" max="50" value="1" required></div>
+                  <div class="row"><label>نوع السكن</label>
+                    <select id="u_house">
+                      <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option>
+                      <option value="خيمة">خيمة</option>
+                      <option value="عند أقارب">عند أقارب</option>
+                      <option value="شقة مستأجرة">شقة مستأجرة</option>
+                      <option value="أخرى">أخرى</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row"><label>مكان النزوح *</label><input type="text" id="u_loc" required></div>
+                <div class="row"><label>ملاحظات</label><textarea id="u_notes"></textarea></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="submit" class="btn blue">حفظ التعديلات</button>
+                  <button type="button" id="btnCancelUpd" class="btn gray">إلغاء</button>
+                </div>
+              </form>
+            </div>
+
+            <div id="pPass" class="panel">
+              <h3>تغيير كلمة المرور</h3>
+              <div class="row"><label>الكلمة الحالية</label><input type="password" id="c_old"></div>
               <div class="grid2">
-                <div class="row"><label>رقم الهوية *</label><input type="text" id="m_id" required></div>
-                <div class="row"><label>رقم الجوال *</label><input type="text" id="m_phone" required></div>
+                <div class="row"><label>الكلمة الجديدة</label><input type="password" id="c_new"></div>
+                <div class="row"><label>تأكيد الجديدة</label><input type="password" id="c_conf"></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="btnSavePass" class="btn">حفظ الكلمة</button>
+                <button type="button" id="btnCancelPass" class="btn gray">إلغاء</button>
+              </div>
+            </div>
+
+            <div id="pEnd" class="panel">
+              <h3>رابط استقبال التسجيلات الخارجي (اختياري)</h3>
+              <div class="row">
+                <label for="e_url">رابط الاستقبال (مثال: https://formspree.io/f/xxxxxxxx)</label>
+                <input type="url" id="e_url" placeholder="اتركه فارغاً للتخزين المحلي فقط">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="btnSaveEnd" class="btn">حفظ الرابط</button>
+                <button type="button" id="btnCancelEnd" class="btn gray">إلغاء</button>
+              </div>
+            </div>
+
+            <div id="pSb" class="panel">
+              <h3>إعداد قاعدة بيانات Supabase</h3>
+              <div class="row">
+                <label for="sb_url">رابط المشروع (Project URL)</label>
+                <input type="url" id="sb_url" placeholder="https://xxxx.supabase.co">
               </div>
               <div class="grid2">
-                <div class="row"><label>عدد الأفراد *</label><input type="number" id="m_cnt" min="1" max="50" value="1" required></div>
-                <div class="row"><label>نوع السكن</label>
-                  <select id="m_house">
-                    <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option>
-                    <option value="خيمة">خيمة</option>
-                    <option value="عند أقارب">عند أقارب</option>
-                    <option value="شقة مستأجرة">شقة مستأجرة</option>
-                    <option value="أخرى">أخرى</option>
-                  </select>
+                <div class="row">
+                  <label for="sb_key">مفتاح الوصول العام (anon public key)</label>
+                  <input type="text" id="sb_key" placeholder="eyJ...">
+                </div>
+                <div class="row">
+                  <label for="sb_table">اسم الجدول (Table Name)</label>
+                  <input type="text" id="sb_table" placeholder="nazihin_records">
                 </div>
               </div>
-              <div class="row"><label>مكان النزوح *</label><input type="text" id="m_loc" required></div>
-              <div class="row"><label>ملاحظات</label><textarea id="m_notes"></textarea></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="submit" class="btn">حفظ</button>
-                <button type="button" id="btnCancelAdd" class="btn gray">إلغاء</button>
-              </div>
-            </form>
-          </div>
-
-          <div id="pUpd" class="panel">
-            <h3>تحديث بيانات أسرة</h3>
-            <form id="fUpd">
-              <input type="hidden" id="u_row_id">
-              <div class="row"><label>الاسم الرباعي *</label><input type="text" id="u_name" required></div>
-              <div class="grid2">
-                <div class="row"><label>رقم الهوية *</label><input type="text" id="u_id" required></div>
-                <div class="row"><label>رقم الجوال *</label><input type="text" id="u_phone" required></div>
-              </div>
-              <div class="grid2">
-                <div class="row"><label>عدد الأفراد *</label><input type="number" id="u_cnt" min="1" max="50" value="1" required></div>
-                <div class="row"><label>نوع السكن</label>
-                  <select id="u_house">
-                    <option value="مركز إيواء / مدرسة">مركز إيواء / مدرسة</option>
-                    <option value="خيمة">خيمة</option>
-                    <option value="عند أقارب">عند أقارب</option>
-                    <option value="شقة مستأجرة">شقة مستأجرة</option>
-                    <option value="أخرى">أخرى</option>
-                  </select>
-                </div>
-              </div>
-              <div class="row"><label>مكان النزوح *</label><input type="text" id="u_loc" required></div>
-              <div class="row"><label>ملاحظات</label><textarea id="u_notes"></textarea></div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="submit" class="btn blue">حفظ التعديلات</button>
-                <button type="button" id="btnCancelUpd" class="btn gray">إلغاء</button>
-              </div>
-            </form>
-          </div>
-
-          <div id="pPass" class="panel">
-            <h3>تغيير كلمة المرور</h3>
-            <div class="row"><label>الكلمة الحالية</label><input type="password" id="c_old"></div>
-            <div class="grid2">
-              <div class="row"><label>الكلمة الجديدة</label><input type="password" id="c_new"></div>
-              <div class="row"><label>تأكيد الجديدة</label><input type="password" id="c_conf"></div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="btnSavePass" class="btn">حفظ الكلمة</button>
-              <button type="button" id="btnCancelPass" class="btn gray">إلغاء</button>
-            </div>
-          </div>
-
-          <div id="pEnd" class="panel">
-            <h3>رابط استقبال التسجيلات الخارجي (اختياري)</h3>
-            <div class="row">
-              <label for="e_url">رابط الاستقبال (مثال: https://formspree.io/f/xxxxxxxx)</label>
-              <input type="url" id="e_url" placeholder="اتركه فارغاً للتخزين المحلي فقط">
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="btnSaveEnd" class="btn">حفظ الرابط</button>
-              <button type="button" id="btnCancelEnd" class="btn gray">إلغاء</button>
-            </div>
-          </div>
-
-          <div id="pSb" class="panel">
-            <h3>إعداد قاعدة بيانات Supabase</h3>
-            <div class="row">
-              <label for="sb_url">رابط المشروع (Project URL)</label>
-              <input type="url" id="sb_url" placeholder="https://xxxx.supabase.co">
-            </div>
-            <div class="grid2">
-              <div class="row">
-                <label for="sb_key">مفتاح الوصول العام (anon public key)</label>
-                <input type="text" id="sb_key" placeholder="eyJ...">
-              </div>
-              <div class="row">
-                <label for="sb_table">اسم الجدول (Table Name)</label>
-                <input type="text" id="sb_table" placeholder="nazihin_records">
+                <button type="button" id="btnSaveSb" class="btn green">حفظ ومزامنة Supabase</button>
+                <button type="button" id="btnCancelSb" class="btn gray">إلغاء</button>
               </div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="btnSaveSb" class="btn green">حفظ ومزامنة Supabase</button>
-              <button type="button" id="btnCancelSb" class="btn gray">إلغاء</button>
-            </div>
-          </div>
 
-          <div class="toolbar">
-            <input type="search" id="qSearch" class="search" placeholder="بحث بالاسم أو الهوية أو المكان...">
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" id="btnOpenAdd" class="btn">+ إضافة</button>
-              <button type="button" id="btnOpenSb" class="btn blue">Supabase</button>
-              <button type="button" id="btnOpenEnd" class="btn gray">رابط استقبال</button>
-              <button type="button" id="btnOpenPass" class="btn dark">كلمة المرور</button>
-              <button type="button" id="btnExportCsv" class="btn green">CSV</button>
+            <div class="toolbar">
+              <input type="search" id="qSearch" class="search" placeholder="بحث بالاسم أو الهوية أو المكان...">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" id="btnOpenAdd" class="btn">+ إضافة</button>
+                <button type="button" id="btnOpenSb" class="btn blue">Supabase</button>
+                <button type="button" id="btnOpenEnd" class="btn gray">رابط استقبال</button>
+                <button type="button" id="btnOpenPass" class="btn dark">كلمة المرور</button>
+                <button type="button" id="btnExportCsv" class="btn green">CSV</button>
+              </div>
             </div>
-          </div>
 
-          <div class="twrap">
-            <table>
-              <thead>
-                <tr><th>#</th><th>الاسم</th><th>الهوية</th><th>الجوال</th><th>الأفراد</th><th>المكان والسكن</th><th>ملاحظات</th><th>تعديل</th><th>حذف</th></tr>
-              </thead>
-              <tbody id="tbRows"></tbody>
-            </table>
+            <div class="twrap">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>الاسم</th><th>الهوية</th><th>الجوال</th><th>الأفراد</th><th>المكان والسكن</th><th>ملاحظات</th><th>تعديل</th><th>حذف</th></tr>
+                </thead>
+                <tbody id="tbRows"></tbody>
+              </table>
+            </div>
+            <div id="emptyMsg" class="empty">لا توجد بيانات مسجلة.</div>
           </div>
-          <div id="emptyMsg" class="empty">لا توجد بيانات مسجلة.</div>
         </div>
 
         <!-- البطاقة الثانية داخل صفحة الإدارة: تسجيل ومتابعة تسليم المساعدات -->
@@ -1196,6 +1245,16 @@
               </div>
 
               <button type="submit" id="btnSaveAid" class="btn green full">تسجيل تسليم المساعدة</button>
+
+              <!-- صندوق تحذير الاستلام المسبق قبل الحفظ -->
+              <div id="aidDupWarnBox" class="aid-dup-warn">
+                <h4>⚠️ تنبيه: هذا المستفيد استلم مساعدة مسبقاً</h4>
+                <p id="aidDupWarnText"></p>
+                <div class="aid-dup-actions">
+                  <button type="button" id="btnConfirmDupAid" class="btn amber">موافق، متابعة التسليم مرة أخرى</button>
+                  <button type="button" id="btnCancelDupAid" class="btn gray">إلغاء</button>
+                </div>
+              </div>
             </form>
 
             <div class="toolbar">
@@ -1759,6 +1818,37 @@
       benEl.textContent = String(uniqCount);
     }
 
+    function setFamSectionOpen(isOpen) {
+      var bodyEl = document.getElementById('famCollapseBody');
+      var btnEl = document.getElementById('btnToggleFamSec');
+      var hintEl = document.getElementById('famCollapsedHint');
+      if (!bodyEl || !btnEl) return;
+      if (isOpen) {
+        bodyEl.classList.add('open');
+        btnEl.textContent = 'طي القسم';
+        btnEl.className = 'btn gray';
+        btnEl.setAttribute('aria-expanded', 'true');
+        if (hintEl) hintEl.style.display = 'none';
+      } else {
+        bodyEl.classList.remove('open');
+        btnEl.textContent = 'فتح القسم';
+        btnEl.className = 'btn blue';
+        btnEl.setAttribute('aria-expanded', 'false');
+        if (hintEl) hintEl.style.display = 'block';
+      }
+    }
+
+    function toggleFamSection() {
+      var bodyEl = document.getElementById('famCollapseBody');
+      if (!bodyEl) return;
+      var willOpen = !bodyEl.classList.contains('open');
+      setFamSectionOpen(willOpen);
+      if (willOpen) {
+        drawTable();
+        if (hasSupabase()) pullFromSupabase();
+      }
+    }
+
     function setAidSectionOpen(isOpen) {
       var bodyEl = document.getElementById('aidCollapseBody');
       var btnEl = document.getElementById('btnToggleAidSec');
@@ -1819,12 +1909,23 @@
       for (var j = 0; j < filtered.length; j++) {
         var x = filtered[j];
         var prevCount = 0;
+        var xIdNorm = normNum(x.idNum);
+        var xNameNorm = String(x.name || '').trim();
         for (var k = 0; k < aidRows.length; k++) {
-          if (normNum(aidRows[k].idNum) && normNum(aidRows[k].idNum) === normNum(x.idNum)) {
+          var kIdNorm = normNum(aidRows[k].idNum);
+          if (xIdNorm && kIdNorm) {
+            if (kIdNorm === xIdNorm) prevCount++;
+          } else if (!xIdNorm && xNameNorm && String(aidRows[k].name || '').trim() === xNameNorm) {
             prevCount++;
           }
         }
-        var badgeTxt = prevCount > 1 ? ' <span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:1px 7px;border-radius:999px;font-size:0.75rem;font-weight:700;">(' + prevCount + ' مرات)</span>' : '';
+        var countLabel = prevCount === 1 ? '(1 مرة)' : '(' + prevCount + ' مرات)';
+        var badgeStyle = prevCount > 1
+          ? 'background:#fef3c7;color:#b45309;border:1px solid #fcd34d;'
+          : 'background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;';
+        var badgeTxt = prevCount >= 1
+          ? ' <span style="' + badgeStyle + 'padding:1px 7px;border-radius:999px;font-size:0.75rem;font-weight:700;white-space:nowrap;">' + countLabel + '</span>'
+          : '';
         var contactLoc = [x.phone, x.loc].filter(Boolean).join(' - ') || '-';
         var dtFormatted = formatEnglishDateTime({ regDate: x.aidDate, regTime: x.aidTime });
 
@@ -1849,6 +1950,8 @@
       var nameInp = document.getElementById('a_name');
       var phoneInp = document.getElementById('a_phone');
       var locInp = document.getElementById('a_loc');
+
+      hideDupAidWarning();
 
       if (!idVal || idVal.length < 3) {
         if (bannerEl) {
@@ -1987,7 +2090,23 @@
       a.click();
     }
 
-    function saveAidDelivery() {
+    function hideDupAidWarning() {
+      var box = document.getElementById('aidDupWarnBox');
+      if (box) box.className = 'aid-dup-warn';
+    }
+
+    function getPreviousAidsForId(idVal) {
+      var list = [];
+      if (!idVal) return list;
+      for (var i = 0; i < aidRows.length; i++) {
+        if (normNum(aidRows[i].idNum) === idVal) {
+          list.push(aidRows[i]);
+        }
+      }
+      return list;
+    }
+
+    function saveAidDelivery(bypassDuplicateCheck) {
       var idVal = normNum(document.getElementById('a_id_num').value);
       var nameVal = document.getElementById('a_name').value.trim();
       var phoneVal = normNum(document.getElementById('a_phone').value);
@@ -2006,6 +2125,25 @@
         showMsg('msgAid', 'خطأ: إعدادات قاعدة البيانات غير مفعلة، لا يمكن حفظ البيانات.', false);
         return;
       }
+
+      if (!bypassDuplicateCheck) {
+        var prevList = getPreviousAidsForId(idVal);
+        if (prevList.length > 0) {
+          var summaryItems = prevList.map(function(item) {
+            return '• ' + item.aidType + ' (الكمية/القيمة: ' + item.qty + ')' + (item.aidDate ? ' بتاريخ ' + item.aidDate : '');
+          }).join(' — ');
+          var warnBox = document.getElementById('aidDupWarnBox');
+          var warnTxt = document.getElementById('aidDupWarnText');
+          if (warnBox && warnTxt) {
+            warnTxt.textContent = 'المستفيد «' + nameVal + '» (هوية: ' + idVal + ') مسجل له استلام سابق (' + prevList.length + ' مرة): ' + summaryItems + '. هل تؤكد رغبتك في تسجيل تسليم جديد له؟';
+            warnBox.className = 'aid-dup-warn show';
+            warnBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            return;
+          }
+        }
+      }
+
+      hideDupAidWarning();
 
       var nowObj = new Date();
       var dateStr = nowObj.toLocaleDateString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -2045,7 +2183,12 @@
         saveAidDb();
         drawAidTable();
         document.getElementById('formAid').reset();
-        showMsg('msgAid', 'تم حفظ البيانات بنجاح.', true);
+        var bannerEl = document.getElementById('aidAutofillBanner');
+        if (bannerEl) {
+          bannerEl.className = 'aid-autofill-banner';
+          bannerEl.textContent = '';
+        }
+        showMsg('msgAid', 'تم تسجيل تسليم المساعدة وحفظ البيانات بنجاح.', true);
       });
     }
 
@@ -2258,7 +2401,7 @@
         return;
       }
       if (findRecordByIdNum(idVal, null)) {
-        showMsg(msgTarget, 'رقمك موجود', false);
+        showMsg(msgTarget, 'تنبيه: رقم الهوية هذا مسجّل مسبقاً في المنظومة. يمكنك مراجعة بياناتك عبر صفحة «بحث برقم الهوية» أو تعديلها من «تحديث بياناتي».', false);
         return;
       }
 
@@ -2660,7 +2803,7 @@
       var nameVal = (document.getElementById('u_name').value || '').trim();
       var idVal = normNum(document.getElementById('u_id').value);
       var phoneVal = normNum(document.getElementById('u_phone').value);
-      var cntVal = Number(document.getElementById('u_cnt').value) || 1;
+      var cntVal = Number(document.getElementById(u_cnt ? 'u_cnt' : 'u_cnt').value) || 1;
       var houseVal = document.getElementById('u_house').value;
       var locVal = (document.getElementById('u_loc').value || '').trim();
       var notesVal = (document.getElementById('u_notes').value || '').trim();
@@ -2670,7 +2813,7 @@
         return;
       }
       if (findRecordByIdNum(idVal, rowId)) {
-        showMsg('msgDash', 'رقمك موجود', false);
+        showMsg('msgDash', 'تنبيه: رقم الهوية المدخل مسجل مسبقاً لأسرة أخرى في المنظومة.', false);
         return;
       }
 
@@ -2944,6 +3087,9 @@
       var btnCancelUpd = document.getElementById('btnCancelUpd');
       if (btnCancelUpd) btnCancelUpd.onclick = function() { togglePanel('pUpd', false); };
 
+      var btnToggleFamSec = document.getElementById('btnToggleFamSec');
+      if (btnToggleFamSec) btnToggleFamSec.onclick = toggleFamSection;
+
       var btnToggleAidSec = document.getElementById('btnToggleAidSec');
       if (btnToggleAidSec) btnToggleAidSec.onclick = toggleAidSection;
 
@@ -2951,8 +3097,23 @@
       if (formAid) {
         formAid.onsubmit = function(e) {
           if (e && e.preventDefault) e.preventDefault();
-          saveAidDelivery();
+          saveAidDelivery(false);
           return false;
+        };
+      }
+
+      var btnConfirmDupAid = document.getElementById('btnConfirmDupAid');
+      if (btnConfirmDupAid) {
+        btnConfirmDupAid.onclick = function() {
+          saveAidDelivery(true);
+        };
+      }
+
+      var btnCancelDupAid = document.getElementById('btnCancelDupAid');
+      if (btnCancelDupAid) {
+        btnCancelDupAid.onclick = function() {
+          hideDupAidWarning();
+          showMsg('msgAid', 'تم إلغاء عملية التسليم المكرر.', false);
         };
       }
 
@@ -3077,5 +3238,4 @@
     }
   </script>
 </body>
-                                                               </html>
-
+</html>
