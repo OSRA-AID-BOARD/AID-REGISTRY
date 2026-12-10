@@ -862,6 +862,11 @@
           </div>
         </div>
       </div>
+      <div class="top-quick-tabs" aria-label="التنقل السريع">
+        <button type="button" class="q-tab" data-quick-sec="reg">تسجيل أسرة</button>
+        <button type="button" class="q-tab" data-quick-sec="ver">بحث برقم الهوية</button>
+        <button type="button" class="q-tab" data-quick-sec="self">تحديث بياناتي</button>
+      </div>
     </div>
   </header>
 
@@ -876,7 +881,7 @@
       <button type="button" id="nav_reg" class="m-btn active" data-sec="reg">تسجيل أسرة</button>
       <button type="button" id="nav_ver" class="m-btn" data-sec="ver">بحث برقم الهوية</button>
       <button type="button" id="nav_self" class="m-btn" data-sec="self">تحديث بياناتي</button>
-      <a href="db.html?from=admin" id="nav_db_admin" class="m-btn admin-db-link" style="display:none;">
+      <a href="db.html" target="_blank" rel="noopener" id="nav_db_admin" class="m-btn admin-db-link" style="display:none;">
         <span>قاعدة البيانات</span>
         <span class="m-badge">إدارة</span>
       </a>
@@ -1057,7 +1062,6 @@
               <p style="font-size:0.84rem;color:var(--text-muted);">إدارة كشف الأسر المسجلة وتسجيل ومتابعة تسليم المساعدات في مكان واحد</p>
             </div>
             <div class="stats-row">
-              <button type="button" id="btnBackFromAdmin" class="btn gray">← عودة للتسجيل</button>
               <span class="stat-pill">الأسر: <strong id="stFam">0</strong></span>
               <span class="stat-pill">الأفراد: <strong id="stMem">0</strong></span>
               <span class="stat-pill">عمليات المساعدات: <strong id="stAidCount">0</strong></span>
@@ -2303,7 +2307,6 @@
       closeMenu();
 
       if (curSec === 'adm') {
-        try { sessionStorage.setItem('nazihin_from_admin', '1'); } catch (e) {}
         document.getElementById('loginBox').style.display = authed ? 'none' : 'block';
         document.getElementById('dashBox').style.display = authed ? 'block' : 'none';
         if (authed) {
@@ -3068,9 +3071,6 @@
         };
       }
 
-      var btnBackFromAdmin = document.getElementById('btnBackFromAdmin');
-      if (btnBackFromAdmin) btnBackFromAdmin.onclick = function() { goSec('reg'); };
-
       var btnLogout = document.getElementById('btnLogout');
       if (btnLogout) btnLogout.onclick = function() { authed = false; goSec('adm'); };
 
@@ -3276,4 +3276,4 @@
     }
   </script>
 </body>
-      </html>
+</html>
