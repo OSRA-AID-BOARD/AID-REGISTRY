@@ -254,7 +254,9 @@
     cursor: pointer;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 10px;
+    text-decoration: none;
     transition: all 0.2s ease;
   }
   .m-btn:hover {
@@ -265,6 +267,23 @@
     background: linear-gradient(135deg, #1b5e9e 0%, #2563eb 100%);
     color: #fff;
     box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  }
+  .m-btn.admin-db-link {
+    margin-top: 6px;
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+  }
+  .m-btn.admin-db-link:hover {
+    background: rgba(16, 185, 129, 0.24);
+    color: #fff;
+  }
+  .m-badge {
+    font-size: 0.7rem;
+    background: rgba(16, 185, 129, 0.22);
+    color: #a7f3d0;
+    padding: 2px 8px;
+    border-radius: 999px;
   }
 
   /* Main Container */
@@ -862,6 +881,10 @@
       <button type="button" id="nav_reg" class="m-btn active" data-sec="reg">تسجيل أسرة</button>
       <button type="button" id="nav_ver" class="m-btn" data-sec="ver">بحث برقم الهوية</button>
       <button type="button" id="nav_self" class="m-btn" data-sec="self">تحديث بياناتي</button>
+      <a href="db.html" target="_blank" rel="noopener" id="nav_db_admin" class="m-btn admin-db-link" style="display:none;">
+        <span>قاعدة البيانات</span>
+        <span class="m-badge">إدارة</span>
+      </a>
     </nav>
     <div style="margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.12);color:#94a3b8;font-size:0.78rem;font-weight:700;text-align:center;line-height:1.5;">
       حقوق النشر محفوظة – Ibrahem@2026
@@ -1049,7 +1072,7 @@
           <div id="msgDash" class="msg" style="margin-top:14px;margin-bottom:0;"></div>
         </div>
 
-        <!-- البطاقة الأولى داخل صفحة الإدارة: كشف المسجلين وأدوات الإدارة (قابلة للطي والفتح) -->
+        <!-- البطاقة الأولى داخل صفحة الإدارة: كشف المسجلين وأدوات الإدارة -->
         <div class="card">
           <div class="card-title">
             <span class="title-accent">كشف الأسر المسجلة</span>
@@ -1328,7 +1351,15 @@
 
     var titles = { reg: 'تسجيل أسرة', ver: 'بحث برقم الهوية', self: 'تحديث بياناتي', adm: 'إدارة' };
 
+    function syncAdminMenuVisibility() {
+      var dbLink = document.getElementById('nav_db_admin');
+      if (dbLink) {
+        dbLink.style.display = (authed && curSec === 'adm') ? 'flex' : 'none';
+      }
+    }
+
     function syncMenuDom() {
+      syncAdminMenuVisibility();
       var isOpen = document.body.classList.contains('menu-is-open');
       var m = document.getElementById('sideMenu');
       var b = document.getElementById('menuBackdrop');
@@ -2083,7 +2114,8 @@
           return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
         }).join(','));
       }
-      var blob = new Blob(['\uFEFF' + out.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      var blob = new Blob(['﻿' + out.join('
+')], { type: 'text/csv;charset=utf-8;' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'كشف_تسليم_المساعدات.csv';
@@ -2272,6 +2304,7 @@
       }
       document.getElementById('currentSectionLabel').textContent = titles[curSec] || '';
       syncHeroForSection(curSec);
+      syncAdminMenuVisibility();
       closeMenu();
 
       if (curSec === 'adm') {
@@ -2498,8 +2531,8 @@
 
     function formatEnglishDateTime(rec) {
       if (!rec) return '-';
-      var rawD = toAsciiDigits(rec.regDate || '').replace(/[\u200e\u200f\u202a-\u202e]/g, '').trim();
-      var rawT = toAsciiDigits(rec.regTime || '').replace(/[\u200e\u200f\u202a-\u202e]/g, '').trim();
+      var rawD = toAsciiDigits(rec.regDate || '').replace(/[‎‏‪-‮]/g, '').trim();
+      var rawT = toAsciiDigits(rec.regTime || '').replace(/[‎‏‪-‮]/g, '').trim();
 
       var datePart = '';
       var mDmy = rawD.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
@@ -2803,7 +2836,7 @@
       var nameVal = (document.getElementById('u_name').value || '').trim();
       var idVal = normNum(document.getElementById('u_id').value);
       var phoneVal = normNum(document.getElementById('u_phone').value);
-      var cntVal = Number(document.getElementById(u_cnt ? 'u_cnt' : 'u_cnt').value) || 1;
+      var cntVal = Number(document.getElementById('u_cnt').value) || 1;
       var houseVal = document.getElementById('u_house').value;
       var locVal = (document.getElementById('u_loc').value || '').trim();
       var notesVal = (document.getElementById('u_notes').value || '').trim();
@@ -2908,7 +2941,8 @@
           return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
         }).join(','));
       }
-      var blob = new Blob(['\uFEFF' + out.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      var blob = new Blob(['﻿' + out.join('
+')], { type: 'text/csv;charset=utf-8;' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'كشف_النازحين.csv';
@@ -2958,6 +2992,12 @@
       for (var i = 0; i < navBtns.length; i++) {
         navBtns[i].onclick = function() {
           goSec(this.getAttribute('data-sec'));
+        };
+      }
+      var navDbAdmin = document.getElementById('nav_db_admin');
+      if (navDbAdmin) {
+        navDbAdmin.onclick = function() {
+          closeMenu();
         };
       }
       var qTabs = document.querySelectorAll('.q-tab[data-quick-sec]');
@@ -3238,4 +3278,4 @@
     }
   </script>
 </body>
-                </html>
+            </html>
