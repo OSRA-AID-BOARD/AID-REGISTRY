@@ -1753,7 +1753,11 @@
     var sbAidTable = 'nazihin_aid_records';
     var aidRows = [];
     var adminPass = 'admin';
+    var K_ADMIN_AUTH = 'nazihin_v2200_adm_authed';
     var authed = false;
+    try {
+      authed = (sessionStorage.getItem(K_ADMIN_AUTH) === '1');
+    } catch (eAuth) {}
     var curSec = 'reg';
     var lastVerified = null;
 
@@ -3663,6 +3667,7 @@
       var v = document.getElementById('p_in').value.trim();
       if (v === adminPass) {
         authed = true;
+        try { sessionStorage.setItem(K_ADMIN_AUTH, '1'); } catch (eSet) {}
         document.getElementById('p_in').value = '';
         document.getElementById('msgLogin').className = 'msg';
         goSec('adm');
@@ -3852,7 +3857,11 @@
       }
 
       var btnLogout = document.getElementById('btnLogout');
-      if (btnLogout) btnLogout.onclick = function() { authed = false; goSec('adm'); };
+      if (btnLogout) btnLogout.onclick = function() {
+        authed = false;
+        try { sessionStorage.removeItem(K_ADMIN_AUTH); } catch (eRem) {}
+        goSec('adm');
+      };
 
       var btnOpenAdd = document.getElementById('btnOpenAdd');
       if (btnOpenAdd) btnOpenAdd.onclick = function() { togglePanel('pAdd'); };
@@ -4284,4 +4293,4 @@
     }
   </script>
 </body>
-                                                    </html>
+                  </html>
