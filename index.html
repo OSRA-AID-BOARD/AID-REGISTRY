@@ -1852,28 +1852,7 @@
           try { addList(JSON.parse(rCur)); } catch (e1) {}
         }
 
-        for (var k = 0; k < localStorage.length; k++) {
-          var keyName = localStorage.key(k);
-          if (!keyName || keyName === K_DATA || keyName === K_PASS) continue;
-          if (/nazihin|data|rows|fam|reg|idb/i.test(keyName)) {
-            try {
-              var rawVal = localStorage.getItem(keyName);
-              var parsed = JSON.parse(rawVal);
-              if (Array.isArray(parsed)) {
-                addList(parsed);
-              } else if (parsed && typeof parsed === 'object') {
-                if (Array.isArray(parsed.rows)) addList(parsed.rows);
-                if (Array.isArray(parsed.data)) addList(parsed.data);
-                if (Array.isArray(parsed.records)) addList(parsed.records);
-              }
-            } catch (e2) {}
-          }
-        }
-
         rows = merged;
-        if (rows.length > 0) {
-          saveDb();
-        }
 
         var sp = localStorage.getItem(K_PASS);
         if (sp) adminPass = sp;
@@ -2053,9 +2032,18 @@
       .then(function(data) {
         if (Array.isArray(data)) {
           var cleanRemote = [];
+          var seenIds = {};
+          var seenIdNums = {};
           for (var d = 0; d < data.length; d++) {
             var normD = normalizeRecord(data[d], d + 100);
-            if (normD) cleanRemote.push(normD);
+            if (!normD) continue;
+            var idKey = String(normD.id || '');
+            var numKey = normNum(normD.idNum || '');
+            if (idKey && seenIds[idKey]) continue;
+            if (numKey && seenIdNums[numKey]) continue;
+            if (idKey) seenIds[idKey] = true;
+            if (numKey) seenIdNums[numKey] = true;
+            cleanRemote.push(normD);
           }
           rows = cleanRemote;
           saveDb();
@@ -4293,4 +4281,4 @@
     }
   </script>
 </body>
-                  </html>
+  </html>
