@@ -748,6 +748,29 @@
     });
   }
 
+
+  function formatNotesForExport(rawNotes) {
+    var cleanText = stripTicketTags(rawNotes);
+    var tkt = parseTicketFromNotes(rawNotes);
+    var parts = [];
+    if (cleanText) parts.push(cleanText);
+    if (tkt) {
+      var stLabel = tkt.status === 'confirmed' ? 'تم التحديث' : 'قيد التحديث';
+      var tktLine = 'تذكرة #' + tkt.number + ' (' + stLabel + ')';
+      if (Array.isArray(tkt.changes) && tkt.changes.length) {
+        var chgSummary = tkt.changes.map(function(c) {
+          if (!c || !c.label) return '';
+          if (c.label === 'ملاحظات') return 'تعديل الملاحظات';
+          if (c.from && c.to && c.from !== '-' && c.to !== '-') return c.label + ': ' + c.from + ' <- ' + c.to;
+          return 'تعديل ' + c.label;
+        }).filter(Boolean);
+        if (chgSummary.length) tktLine += ' - ' + chgSummary.join(' | ');
+      }
+      parts.push(tktLine);
+    }
+    return parts.join(' | ');
+  }
+
   function downloadCsv(filename, headerRow, rowsData) {
     if (!rowsData.length) {
       showAlert('dbAlert', 'لا توجد بيانات لتصديرها.', false);
@@ -813,14 +836,14 @@
   document.getElementById('btnCsvFam').onclick = function() {
     downloadCsv('كشف_الاسر_المسجلة.csv',
       ['الاسم الرباعي', 'رقم الهوية', 'رقم الجوال', 'الأفراد', 'نوع السكن', 'مكان النزوح', 'التاريخ', 'الوقت', 'ملاحظات'],
-      famList.map(function(r) { return [r.name, r.id_num, r.phone, r.cnt, r.house, r.loc, r.reg_date, r.reg_time, r.notes]; })
+      famList.map(function(r) { return [r.name, r.id_num, r.phone, r.cnt, r.house, r.loc, r.reg_date, r.reg_time, formatNotesForExport(r.notes)]; })
     );
   };
 
   document.getElementById('btnCsvAid').onclick = function() {
     downloadCsv('سجل_تسليم_المساعدات.csv',
       ['المستفيد', 'رقم الهوية', 'رقم الجوال', 'المكان', 'نوع المساعدة', 'الكمية / القيمة', 'التاريخ', 'الوقت', 'ملاحظات'],
-      aidList.map(function(r) { return [r.name, r.id_num, r.phone, r.loc, r.aid_type, r.qty, r.aid_date, r.aid_time, r.notes]; })
+      aidList.map(function(r) { return [r.name, r.id_num, r.phone, r.loc, r.aid_type, r.qty, r.aid_date, r.aid_time, formatNotesForExport(r.notes)]; })
     );
   };
 
