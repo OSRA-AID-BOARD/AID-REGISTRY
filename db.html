@@ -505,6 +505,72 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+
+  function decodeChangesPayload(encodedStr) {
+    if (!encodedStr) return [];
+    try {
+      var parsed = JSON.parse(decodeURIComponent(encodedStr));
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function parseTicketFromNotes(notesStr) {
+    var raw = String(notesStr || '');
+    var mNew = raw.match(/\[TKT:(\d+)\|(pending|confirmed)\|(\d{4}-\d{2}-\d{2})\|(\d+)(?:\|([^\]]*))?\]/);
+    if (mNew) {
+      return {
+        number: mNew[1],
+        status: mNew[2],
+        dateIso: mNew[3],
+        ts: Number(mNew[4]) || Date.now(),
+        changes: decodeChangesPayload(mNew[5] || '')
+      };
+    }
+    var mOld = raw.match(/\[تذكرة تحديث #(\d+)\]/);
+    if (mOld) {
+      return { number: mOld[1], status: 'pending', dateIso: '', ts: Date.now(), changes: [] };
+    }
+    return null;
+  }
+
+  function stripTicketTags(notesStr) {
+    return String(notesStr || '')
+      .replace(/\s*\[TKT:\d+\|(?:pending|confirmed)\|\d{4}-\d{2}-\d{2}\|\d+(?:\|[^\]]*)?\]/g, '')
+      .replace(/\s*\[تذكرة تحديث #\d+\]/g, '')
+      .trim();
+  }
+
+  function formatNotesCellHtml(rawNotes) {
+    var cleanText = stripTicketTags(rawNotes);
+    var tkt = parseTicketFromNotes(rawNotes);
+    var parts = [];
+    if (cleanText) {
+      parts.push('<div style="font-weight:700;color:#111827;">' + esc(cleanText) + '</div>');
+    }
+    if (tkt) {
+      var stLabel = tkt.status === 'confirmed' ? 'تم التحديث' : 'قيد التحديث';
+      var stStyle = tkt.status === 'confirmed'
+        ? 'background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;'
+        : 'background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;';
+      parts.push('<span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:8px;font-size:0.74rem;font-weight:800;' + stStyle + '">تذكرة #' + esc(tkt.number) + ' • ' + stLabel + '</span>');
+      if (Array.isArray(tkt.changes) && tkt.changes.length) {
+        var chgSummary = tkt.changes.map(function(c) {
+          if (!c || !c.label) return '';
+          if (c.label === 'ملاحظات') return 'تعديل الملاحظات';
+          if (c.from && c.to && c.from !== '-' && c.to !== '-') return c.label + ': ' + c.from + ' ← ' + c.to;
+          return 'تعديل ' + c.label;
+        }).filter(Boolean);
+        if (chgSummary.length) {
+          parts.push('<div style="margin-top:3px;font-size:0.75rem;color:#475569;font-weight:600;">' + esc(chgSummary.join(' | ')) + '</div>');
+        }
+      }
+    }
+    if (!parts.length) return '<span style="color:#9ca3af;">-</span>';
+    return parts.join('');
+  }
+
   function normNum(v) {
     return String(v == null ? '' : v)
       .replace(/[٠-٩]/g, function(d) { return String(d.charCodeAt(0) - 1632); })
@@ -613,7 +679,7 @@
         '<td>' + esc(r.house || '-') + '</td>' +
         '<td>' + esc(r.loc || '-') + '</td>' +
         '<td dir="ltr" style="font-size:0.8rem;">' + esc(dt) + '</td>' +
-        '<td>' + esc(r.notes || '-') + '</td>' +
+        '<td style="min-width:170px;white-space:normal;">' + formatNotesCellHtml(r.notes) + '</td>' +
         '<td><button type="button" class="btn red" data-del-fam="' + esc(r.id) + '">حذف</button></td>';
       tbody.appendChild(tr);
     });
