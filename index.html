@@ -896,6 +896,58 @@
     color: var(--text-secondary);
   }
 
+
+  .ticket-status-pill.confirmed {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+  .ticket-status-pill.confirmed::before {
+    background: #10b981;
+  }
+  .tkt-badge-pending {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+  .tkt-badge-confirmed {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+  .pending-tickets-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #fffbeb;
+    border: 1.5px solid #fcd34d;
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    color: #92400e;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  .pending-tickets-bar.show {
+    display: flex;
+  }
+
   /* Footer Copyright */
   .site-footer {
     text-align: center;
@@ -1118,8 +1170,8 @@
             <span id="tktBenefName"></span> • رقم الهوية: <span id="tktBenefId" dir="ltr"></span>
           </div>
           <div class="ticket-bottom">
-            <span class="ticket-sub-info">نوع الطلب: تحديث بيانات رب الأسرة</span>
-            <span class="ticket-status-pill">قيد التحديث</span>
+            <span class="ticket-sub-info" id="tktSubInfo">نوع الطلب: تحديث بيانات رب الأسرة</span>
+            <span class="ticket-status-pill" id="tktStatusPill">قيد التحديث</span>
           </div>
         </div>
       </div>
@@ -1269,6 +1321,14 @@
               </div>
             </div>
 
+            <div id="pendingTicketsBar" class="pending-tickets-bar">
+              <span id="pendingTicketsText">يوجد طلبات تحديث بيانات بانتظار التأكيد</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="btnFilterPendingTkt" class="btn amber" style="padding:6px 12px;font-size:0.82rem;">عرض طلبات التحديث فقط</button>
+                <button type="button" id="btnShowAllFam" class="btn gray" style="padding:6px 12px;font-size:0.82rem;display:none;">عرض الكل</button>
+              </div>
+            </div>
+
             <div class="toolbar">
               <input type="search" id="qSearch" class="search" placeholder="بحث بالاسم أو الهوية أو المكان...">
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1283,7 +1343,7 @@
             <div class="twrap">
               <table>
                 <thead>
-                  <tr><th>#</th><th>الاسم</th><th>الهوية</th><th>الجوال</th><th>الأفراد</th><th>المكان والسكن</th><th>ملاحظات</th><th>تعديل</th><th>حذف</th></tr>
+                  <tr><th>#</th><th>الاسم</th><th>الهوية</th><th>الجوال</th><th>الأفراد</th><th>المكان والسكن</th><th>ملاحظات</th><th>تذكرة التحديث</th><th>تعديل</th><th>حذف</th></tr>
                 </thead>
                 <tbody id="tbRows"></tbody>
               </table>
@@ -2746,53 +2806,66 @@
       } catch (e) {}
     }
 
-    function runSelfLookup() {
-      var idTarget = normNum(document.getElementById('s_lookup_id').value);
-      var phoneTarget = normNum(document.getElementById('s_lookup_phone').value);
-      var formEl = document.getElementById('formSelfUpd');
+    var filterOnlyPendingTickets = false;
 
-      if (!idTarget || !phoneTarget) {
-        formEl.style.display = 'none';
-        showMsg('msgSelf', 'يرجى إدخال رقم الهوية ورقم الجوال المسجل للتحقق.', false);
-        return;
+    function getTodayIsoDate() {
+      var d = new Date();
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    }
+
+    function parseTicketFromNotes(notesStr) {
+      var raw = String(notesStr || '');
+      var mNew = raw.match(/\[TKT:(\d+)\|(pending|confirmed)\|(\d{4}-\d{2}-\d{2})\|(\d+)\]/);
+      if (mNew) {
+        return {
+          number: mNew[1],
+          status: mNew[2],
+          dateIso: mNew[3],
+          ts: Number(mNew[4]) || Date.now()
+        };
       }
-
-      var hit = findRecordByIdNum(idTarget, null);
-      if (!hit && hasSupabase() && !window._sbSelfLookupOnce) {
-        window._sbSelfLookupOnce = true;
-        showMsg('msgSelf', 'جاري البحث والتحقق من قاعدة البيانات...', true);
-        pullFromSupabase(function() {
-          runSelfLookup();
-          window._sbSelfLookupOnce = false;
-        });
-        return;
+      var mOld = raw.match(/\[تذكرة تحديث #(\d+)\]/);
+      if (mOld) {
+        return {
+          number: mOld[1],
+          status: 'pending',
+          dateIso: '',
+          ts: Date.now()
+        };
       }
+      return null;
+    }
 
-      if (!hit) {
-        formEl.style.display = 'none';
-        showMsg('msgSelf', 'لم يتم العثور على تسجيل برقم الهوية المدخل.', false);
-        return;
-      }
+    function stripTicketTags(notesStr) {
+      return String(notesStr || '')
+        .replace(/\s*\[TKT:\d+\|(?:pending|confirmed)\|\d{4}-\d{2}-\d{2}\|\d+\]/g, '')
+        .replace(/\s*\[تذكرة تحديث #\d+\]/g, '')
+        .trim();
+    }
 
-      if (normNum(hit.phone) !== phoneTarget) {
-        formEl.style.display = 'none';
-        showMsg('msgSelf', 'رقم الجوال المدخل غير مطابق للرقم المسجل لهذه الهوية.', false);
-        return;
-      }
+    function buildNotesWithTicket(cleanNotes, ticketObj) {
+      var base = stripTicketTags(cleanNotes);
+      if (!ticketObj) return base;
+      var tag = '[TKT:' + ticketObj.number + '|' + ticketObj.status + '|' + ticketObj.dateIso + '|' + ticketObj.ts + ']';
+      return (base ? base + ' ' : '') + tag;
+    }
 
-      document.getElementById('msgSelf').className = 'msg';
-      var oldTkt = document.getElementById('selfTicketCard');
-      if (oldTkt) oldTkt.classList.remove('show');
-      document.getElementById('s_row_id').value = String(hit.id);
-      document.getElementById('s_name').value = hit.name || '';
-      document.getElementById('s_id_readonly').value = hit.idNum || '';
-      document.getElementById('s_phone').value = hit.phone || '';
-      document.getElementById('s_cnt').value = String(hit.cnt || 1);
-      document.getElementById('s_house').value = hit.house || 'مركز إيواء / مدرسة';
-      document.getElementById('s_loc').value = hit.loc || '';
-      document.getElementById('s_notes').value = hit.notes || '';
-      formEl.style.display = 'block';
-      showMsg('msgSelf', 'تم التحقق بنجاح، يمكنك تعديل بياناتك بالأسفل ثم الضغط على تحديث بيانات.', true);
+    function hasUpdatedToday(rec) {
+      if (!rec) return false;
+      var tkt = parseTicketFromNotes(rec.notes);
+      var today = getTodayIsoDate();
+      if (tkt && tkt.dateIso === today) return true;
+      try {
+        var localLock = localStorage.getItem('nazihin_upd_day_' + normNum(rec.idNum));
+        if (localLock === today) return true;
+      } catch (e) {}
+      return false;
+    }
+
+    function markUpdatedToday(idNum) {
+      try {
+        localStorage.setItem('nazihin_upd_day_' + normNum(idNum), getTodayIsoDate());
+      } catch (e) {}
     }
 
     function formatArabicTicketDate(d) {
@@ -2809,15 +2882,112 @@
       return 'يوم ' + dayName + '، ' + dayNum + ' ' + monthName + '، الساعة ' + hr12 + ':' + mins + ' ' + period;
     }
 
-    function showSelfTicket(rec, ticketNum, createdDate) {
+    function showSelfTicket(rec, ticketObj) {
       var card = document.getElementById('selfTicketCard');
-      if (!card) return;
-      document.getElementById('tktNumber').textContent = String(ticketNum);
-      document.getElementById('tktDateTime').textContent = formatArabicTicketDate(createdDate);
+      if (!card || !ticketObj) return;
+      var dObj = ticketObj.ts ? new Date(Number(ticketObj.ts)) : new Date();
+      document.getElementById('tktNumber').textContent = String(ticketObj.number);
+      document.getElementById('tktDateTime').textContent = formatArabicTicketDate(dObj);
       document.getElementById('tktBenefName').textContent = 'المستفيد: ' + (rec.name || '-');
       document.getElementById('tktBenefId').textContent = rec.idNum || '-';
+
+      var pill = document.getElementById('tktStatusPill');
+      var subInfo = document.getElementById('tktSubInfo');
+      if (ticketObj.status === 'confirmed') {
+        pill.textContent = 'تم التحديث';
+        pill.className = 'ticket-status-pill confirmed';
+        if (subInfo) subInfo.textContent = 'نوع الطلب: تحديث بيانات رب الأسرة (معتمد من الإدارة)';
+      } else {
+        pill.textContent = 'قيد التحديث';
+        pill.className = 'ticket-status-pill';
+        if (subInfo) subInfo.textContent = 'نوع الطلب: تحديث بيانات رب الأسرة';
+      }
+
       card.classList.add('show');
       card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetSelfPageToInitial(keepTicket) {
+      var formEl = document.getElementById('formSelfUpd');
+      if (formEl) {
+        formEl.reset();
+        formEl.style.display = 'none';
+      }
+      var idInp = document.getElementById('s_lookup_id');
+      var phInp = document.getElementById('s_lookup_phone');
+      if (idInp) idInp.value = '';
+      if (phInp) phInp.value = '';
+      if (!keepTicket) {
+        var oldTkt = document.getElementById('selfTicketCard');
+        if (oldTkt) oldTkt.classList.remove('show');
+      }
+    }
+
+    function runSelfLookup() {
+      var idTarget = normNum(document.getElementById('s_lookup_id').value);
+      var phoneTarget = normNum(document.getElementById('s_lookup_phone').value);
+      var formEl = document.getElementById('formSelfUpd');
+      var oldTkt = document.getElementById('selfTicketCard');
+      if (oldTkt) oldTkt.classList.remove('show');
+
+      if (!idTarget || !phoneTarget) {
+        formEl.style.display = 'none';
+        showMsg('msgSelf', 'يرجى إدخال رقم الهوية ورقم الجوال المسجل للتحقق.', false);
+        return;
+      }
+
+      if (hasSupabase() && !window._sbSelfLookupDone) {
+        window._sbSelfLookupDone = true;
+        showMsg('msgSelf', 'جاري التحقق وجلب أحدث حالة من قاعدة البيانات...', true);
+        pullFromSupabase(function() {
+          runSelfLookup();
+          window._sbSelfLookupDone = false;
+        });
+        return;
+      }
+
+      var hit = findRecordByIdNum(idTarget, null);
+      if (!hit) {
+        formEl.style.display = 'none';
+        showMsg('msgSelf', 'لم يتم العثور على تسجيل برقم الهوية المدخل.', false);
+        return;
+      }
+
+      if (normNum(hit.phone) !== phoneTarget) {
+        formEl.style.display = 'none';
+        showMsg('msgSelf', 'رقم الجوال المدخل غير مطابق للرقم المسجل لهذه الهوية.', false);
+        return;
+      }
+
+      var existingTkt = parseTicketFromNotes(hit.notes);
+      if (existingTkt) {
+        showSelfTicket(hit, existingTkt);
+      }
+
+      if (hasUpdatedToday(hit)) {
+        formEl.style.display = 'none';
+        var statusMsg = (existingTkt && existingTkt.status === 'confirmed')
+          ? 'تم اعتماد وتأكيد تحديث بياناتك بنجاح (حالة التذكرة: تم التحديث). لا يمكن إجراء أكثر من تعديل واحد في نفس اليوم.'
+          : 'لقد قمت بإرسال طلب تحديث بيانات اليوم بالفعل (التذكرة #' + (existingTkt ? existingTkt.number : '') + ' قيد التحديث). لا يُسمح بالتعديل أكثر من مرة واحدة في اليوم.';
+        showMsg('msgSelf', statusMsg, existingTkt && existingTkt.status === 'confirmed');
+        return;
+      }
+
+      document.getElementById('msgSelf').className = 'msg';
+      document.getElementById('s_row_id').value = String(hit.id);
+      document.getElementById('s_name').value = hit.name || '';
+      document.getElementById('s_id_readonly').value = hit.idNum || '';
+      document.getElementById('s_phone').value = hit.phone || '';
+      document.getElementById('s_cnt').value = String(hit.cnt || 1);
+      document.getElementById('s_house').value = hit.house || 'مركز إيواء / مدرسة';
+      document.getElementById('s_loc').value = hit.loc || '';
+      document.getElementById('s_notes').value = stripTicketTags(hit.notes);
+      formEl.style.display = 'block';
+      if (existingTkt && existingTkt.status === 'confirmed') {
+        showMsg('msgSelf', 'تم اعتماد تحديثك السابق (تم التحديث). يمكنك الآن إجراء تعديل جديد لليوم إذا رغبت.', true);
+      } else {
+        showMsg('msgSelf', 'تم التحقق بنجاح، يمكنك تعديل بياناتك بالأسفل ثم الضغط على تحديث بيانات.', true);
+      }
     }
 
     function saveSelfUpdate() {
@@ -2834,42 +3004,86 @@
         return;
       }
 
-      var ticketNo = String(Math.floor(100000 + Math.random() * 900000));
-      var nowObj = new Date();
-      var noteClean = notesVal.replace(/\s*\[تذكرة تحديث #\d+\]/g, '').trim();
-      var taggedNotes = (noteClean ? noteClean + ' ' : '') + '[تذكرة تحديث #' + ticketNo + ']';
-
-      var updatedRec = null;
+      var targetRec = null;
       for (var i = 0; i < rows.length; i++) {
         if (String(rows[i].id) === String(rowId)) {
-          rows[i].name = nameVal;
-          rows[i].phone = phoneVal;
-          rows[i].cnt = cntVal;
-          rows[i].house = houseVal;
-          rows[i].loc = locVal;
-          rows[i].notes = taggedNotes;
-          updatedRec = rows[i];
+          targetRec = rows[i];
           break;
         }
       }
-      if (!updatedRec) {
+      if (!targetRec) {
         showMsg('msgSelf', 'تعذر العثور على السجل، أعد البحث برقم الهوية.', false);
         return;
       }
 
+      if (hasUpdatedToday(targetRec)) {
+        resetSelfPageToInitial(true);
+        var prevTkt = parseTicketFromNotes(targetRec.notes);
+        if (prevTkt) showSelfTicket(targetRec, prevTkt);
+        showMsg('msgSelf', 'عذراً، لا يُسمح بتعديل البيانات أكثر من مرة واحدة في اليوم.', false);
+        return;
+      }
+
+      var nowMs = Date.now();
+      var ticketObj = {
+        number: String(Math.floor(100000 + Math.random() * 900000)),
+        status: 'pending',
+        dateIso: getTodayIsoDate(),
+        ts: nowMs
+      };
+
+      targetRec.name = nameVal;
+      targetRec.phone = phoneVal;
+      targetRec.cnt = cntVal;
+      targetRec.house = houseVal;
+      targetRec.loc = locVal;
+      targetRec.notes = buildNotesWithTicket(notesVal, ticketObj);
+
+      markUpdatedToday(targetRec.idNum);
       saveDb();
       updateStats();
       if (authed) drawTable();
-      document.getElementById('s_lookup_phone').value = phoneVal;
-      showSelfTicket(updatedRec, ticketNo, nowObj);
-      showMsg('msgSelf', 'تم إرسال طلب التحديث بنجاح، ورقم تذكرتك هو #' + ticketNo + ' (قيد التحديث).', true);
 
-      updateRecordInSupabase(updatedRec, function(ok, errMsg) {
+      resetSelfPageToInitial(true);
+      showSelfTicket(targetRec, ticketObj);
+      showMsg('msgSelf', 'تم إرسال طلب التحديث بنجاح، ورقم تذكرتك هو #' + ticketObj.number + ' (قيد التحديث).', true);
+
+      updateRecordInSupabase(targetRec, function(ok, errMsg) {
         if (ok) {
-          showMsg('msgSelf', 'تم إرسال وحفظ طلب التحديث بنجاح، رقم التذكرة #' + ticketNo + ' (قيد التحديث).', true);
+          showMsg('msgSelf', 'تم إرسال وحفظ طلب التحديث بنجاح، رقم التذكرة #' + ticketObj.number + ' (قيد التحديث).', true);
           pullFromSupabase();
         } else if (hasSupabase()) {
-          showMsg('msgSelf', 'تم إصدار التذكرة #' + ticketNo + ' وحفظ التعديل محلياً، تعذر المزامنة (' + errMsg + ').', false);
+          showMsg('msgSelf', 'تم إصدار التذكرة #' + ticketObj.number + ' وحفظ التعديل محلياً، تعذر المزامنة (' + errMsg + ').', false);
+        }
+      });
+    }
+
+    function confirmTicketFromAdmin(rowId) {
+      var targetRec = null;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === String(rowId)) {
+          targetRec = rows[i];
+          break;
+        }
+      }
+      if (!targetRec) return;
+      var tkt = parseTicketFromNotes(targetRec.notes);
+      if (!tkt) return;
+
+      tkt.status = 'confirmed';
+      targetRec.notes = buildNotesWithTicket(targetRec.notes, tkt);
+      saveDb();
+      drawTable();
+      showMsg('msgDash', 'جاري تأكيد التحديث للتذكرة #' + tkt.number + ' في قاعدة البيانات...', true);
+
+      updateRecordInSupabase(targetRec, function(ok, errMsg) {
+        if (ok) {
+          showMsg('msgDash', 'تم تأكيد التحديث بنجاح للتذكرة #' + tkt.number + ' (المستفيد: ' + targetRec.name + ').', true);
+          pullFromSupabase();
+        } else if (hasSupabase()) {
+          showMsg('msgDash', 'تم التأكيد محلياً، وتعذر تحديث قاعدة البيانات (' + errMsg + ').', false);
+        } else {
+          showMsg('msgDash', 'تم تأكيد التحديث بنجاح للتذكرة #' + tkt.number + '.', true);
         }
       });
     }
@@ -2941,7 +3155,7 @@
       document.getElementById('u_cnt').value = String(target.cnt || 1);
       document.getElementById('u_house').value = target.house || 'مركز إيواء / مدرسة';
       document.getElementById('u_loc').value = target.loc || '';
-      document.getElementById('u_notes').value = target.notes || '';
+      document.getElementById('u_notes').value = stripTicketTags(target.notes);
       togglePanel('pUpd', true);
     }
 
@@ -2967,13 +3181,14 @@
       var updatedRec = null;
       for (var i = 0; i < rows.length; i++) {
         if (String(rows[i].id) === String(rowId)) {
+          var existingTkt = parseTicketFromNotes(rows[i].notes);
           rows[i].name = nameVal;
           rows[i].idNum = idVal;
           rows[i].phone = phoneVal;
           rows[i].cnt = cntVal;
           rows[i].house = houseVal;
           rows[i].loc = locVal;
-          rows[i].notes = notesVal;
+          rows[i].notes = buildNotesWithTicket(notesVal, existingTkt);
           updatedRec = rows[i];
           break;
         }
@@ -3002,18 +3217,59 @@
       var tb = document.getElementById('tbRows');
       var emp = document.getElementById('emptyMsg');
       tb.innerHTML = '';
+
+      var pendingCount = 0;
+      for (var p = 0; p < rows.length; p++) {
+        var pt = parseTicketFromNotes(rows[p].notes);
+        if (pt && pt.status === 'pending') pendingCount++;
+      }
+
+      var pBar = document.getElementById('pendingTicketsBar');
+      var pTxt = document.getElementById('pendingTicketsText');
+      var btnFilt = document.getElementById('btnFilterPendingTkt');
+      var btnAll = document.getElementById('btnShowAllFam');
+      if (pBar && pTxt) {
+        if (pendingCount > 0 || filterOnlyPendingTickets) {
+          pBar.classList.add('show');
+          pTxt.textContent = pendingCount > 0
+            ? 'يوجد (' + pendingCount + ') طلب تحديث بيانات بانتظار تأكيد الإدارة'
+            : 'تم تأكيد جميع طلبات التحديث المعلقة';
+          if (btnFilt) btnFilt.style.display = filterOnlyPendingTickets ? 'none' : 'inline-flex';
+          if (btnAll) btnAll.style.display = filterOnlyPendingTickets ? 'inline-flex' : 'none';
+        } else {
+          pBar.classList.remove('show');
+        }
+      }
+
       var list = [];
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
-        var hay = (r.name + ' ' + r.idNum + ' ' + r.phone + ' ' + r.loc + ' ' + r.house).toLowerCase();
+        var tktObj = parseTicketFromNotes(r.notes);
+        if (filterOnlyPendingTickets && (!tktObj || tktObj.status !== 'pending')) continue;
+        var cleanN = stripTicketTags(r.notes);
+        var tktNumStr = tktObj ? tktObj.number : '';
+        var hay = (r.name + ' ' + r.idNum + ' ' + r.phone + ' ' + r.loc + ' ' + r.house + ' ' + cleanN + ' ' + tktNumStr).toLowerCase();
         if (!q || hay.indexOf(q) !== -1) list.push(r);
       }
       if (!list.length) { emp.style.display = 'block'; return; }
       emp.style.display = 'none';
       for (var j = 0; j < list.length; j++) {
         var x = list[j];
+        var tkt = parseTicketFromNotes(x.notes);
+        var cleanNotes = stripTicketTags(x.notes);
+        var tktCell = '<span style="color:#9ca3af;">-</span>';
+        if (tkt) {
+          if (tkt.status === 'confirmed') {
+            tktCell = '<span class="tkt-badge-confirmed">#' + esc(tkt.number) + ' تم التحديث</span>';
+          } else {
+            tktCell = '<div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start;">' +
+              '<span class="tkt-badge-pending">#' + esc(tkt.number) + ' قيد التحديث</span>' +
+              '<button type="button" class="btn green" style="padding:4px 10px;font-size:0.76rem;white-space:nowrap;" data-confirm-tkt-id="' + esc(x.id) + '">تأكيد التحديث</button>' +
+              '</div>';
+          }
+        }
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + (j + 1) + '</td><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.idNum) + '</td><td>' + esc(x.phone) + '</td><td>' + Number(x.cnt) + '</td><td>' + esc(x.loc) + ' (' + esc(x.house) + ')</td><td>' + esc(x.notes || '-') + '</td><td><button type="button" class="btn blue" style="padding:6px 10px;font-size:0.8rem;" data-edit-id="' + esc(x.id) + '">تعديل</button></td><td><button type="button" class="btn red" data-id="' + esc(x.id) + '">حذف</button></td>';
+        tr.innerHTML = '<td>' + (j + 1) + '</td><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.idNum) + '</td><td>' + esc(x.phone) + '</td><td>' + Number(x.cnt) + '</td><td>' + esc(x.loc) + ' (' + esc(x.house) + ')</td><td>' + esc(cleanNotes || '-') + '</td><td>' + tktCell + '</td><td><button type="button" class="btn blue" style="padding:6px 10px;font-size:0.8rem;" data-edit-id="' + esc(x.id) + '">تعديل</button></td><td><button type="button" class="btn red" data-id="' + esc(x.id) + '">حذف</button></td>';
         tb.appendChild(tr);
       }
     }
@@ -3333,10 +3589,30 @@
         };
       }
 
+      var btnFilterPendingTkt = document.getElementById('btnFilterPendingTkt');
+      if (btnFilterPendingTkt) {
+        btnFilterPendingTkt.onclick = function() {
+          filterOnlyPendingTickets = true;
+          drawTable();
+        };
+      }
+      var btnShowAllFam = document.getElementById('btnShowAllFam');
+      if (btnShowAllFam) {
+        btnShowAllFam.onclick = function() {
+          filterOnlyPendingTickets = false;
+          drawTable();
+        };
+      }
+
       var tbRows = document.getElementById('tbRows');
       if (tbRows) {
         tbRows.onclick = function(e) {
           if (!authed || !e || !e.target) return;
+          var confirmTktId = e.target.getAttribute('data-confirm-tkt-id');
+          if (confirmTktId) {
+            confirmTicketFromAdmin(confirmTktId);
+            return;
+          }
           var editId = e.target.getAttribute('data-edit-id');
           if (editId) {
             openEditPanel(editId);
@@ -3399,4 +3675,4 @@
     }
   </script>
 </body>
-                        </html>
+              </html>
