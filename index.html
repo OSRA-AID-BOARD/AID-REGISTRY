@@ -948,6 +948,44 @@
     display: flex;
   }
 
+
+  .ticket-changes-box {
+    margin-top: 10px;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .ticket-changes-title {
+    color: var(--primary);
+    font-weight: 800;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .tkt-change-chip {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    margin: 2px 0 2px 6px;
+  }
+  .adm-changes-list {
+    margin-top: 4px;
+    font-size: 0.77rem;
+    font-weight: 700;
+    color: #334155;
+    line-height: 1.45;
+  }
+
   /* Footer Copyright */
   .site-footer {
     text-align: center;
@@ -1168,6 +1206,10 @@
           <div class="ticket-meta">
             تم الإنشاء <span id="tktDateTime"></span><br>
             <span id="tktBenefName"></span> • رقم الهوية: <span id="tktBenefId" dir="ltr"></span>
+          </div>
+          <div id="tktChangesBox" class="ticket-changes-box" style="display:none;">
+            <span class="ticket-changes-title">التعديلات التي تم إجراؤها:</span>
+            <div id="tktChangesList"></div>
           </div>
           <div class="ticket-bottom">
             <span class="ticket-sub-info" id="tktSubInfo">نوع الطلب: تحديث بيانات رب الأسرة</span>
@@ -2813,15 +2855,86 @@
       return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
     }
 
+    function encodeChangesPayload(changesArr) {
+      if (!Array.isArray(changesArr) || !changesArr.length) return '';
+      try {
+        return encodeURIComponent(JSON.stringify(changesArr));
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function decodeChangesPayload(encodedStr) {
+      if (!encodedStr) return [];
+      try {
+        var parsed = JSON.parse(decodeURIComponent(encodedStr));
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function computeRecordChanges(prevRec, nextVals) {
+      var changes = [];
+      if (!prevRec || !nextVals) return changes;
+
+      var prevName = String(prevRec.name || '').trim();
+      var nextName = String(nextVals.name || '').trim();
+      if (prevName !== nextName) {
+        changes.push({ label: 'الاسم', from: prevName || '-', to: nextName || '-' });
+      }
+
+      var prevPhone = normNum(prevRec.phone || '');
+      var nextPhone = normNum(nextVals.phone || '');
+      if (prevPhone !== nextPhone) {
+        changes.push({ label: 'رقم الجوال', from: prevPhone || '-', to: nextPhone || '-' });
+      }
+
+      var prevCnt = Number(prevRec.cnt || 1);
+      var nextCnt = Number(nextVals.cnt || 1);
+      if (prevCnt !== nextCnt) {
+        changes.push({ label: 'عدد الأفراد', from: String(prevCnt), to: String(nextCnt) });
+      }
+
+      var prevHouse = String(prevRec.house || '').trim();
+      var nextHouse = String(nextVals.house || '').trim();
+      if (prevHouse !== nextHouse) {
+        changes.push({ label: 'نوع السكن', from: prevHouse || '-', to: nextHouse || '-' });
+      }
+
+      var prevLoc = String(prevRec.loc || '').trim();
+      var nextLoc = String(nextVals.loc || '').trim();
+      if (prevLoc !== nextLoc) {
+        changes.push({ label: 'مكان النزوح', from: prevLoc || '-', to: nextLoc || '-' });
+      }
+
+      var prevNotes = stripTicketTags(prevRec.notes || '');
+      var nextNotes = stripTicketTags(nextVals.notes || '');
+      if (prevNotes !== nextNotes) {
+        changes.push({ label: 'ملاحظات', from: prevNotes || 'لا يوجد', to: nextNotes || 'لا يوجد' });
+      }
+
+      return changes;
+    }
+
+    function formatChangeSummaryText(ch) {
+      if (!ch || !ch.label) return '';
+      if (ch.label === 'ملاحظات') {
+        return 'تعديل الملاحظات';
+      }
+      return 'تعديل ' + ch.label + ' (' + ch.from + ' ← ' + ch.to + ')';
+    }
+
     function parseTicketFromNotes(notesStr) {
       var raw = String(notesStr || '');
-      var mNew = raw.match(/\[TKT:(\d+)\|(pending|confirmed)\|(\d{4}-\d{2}-\d{2})\|(\d+)\]/);
+      var mNew = raw.match(/\[TKT:(\d+)\|(pending|confirmed)\|(\d{4}-\d{2}-\d{2})\|(\d+)(?:\|([^\]]*))?\]/);
       if (mNew) {
         return {
           number: mNew[1],
           status: mNew[2],
           dateIso: mNew[3],
-          ts: Number(mNew[4]) || Date.now()
+          ts: Number(mNew[4]) || Date.now(),
+          changes: decodeChangesPayload(mNew[5] || '')
         };
       }
       var mOld = raw.match(/\[تذكرة تحديث #(\d+)\]/);
@@ -2830,7 +2943,8 @@
           number: mOld[1],
           status: 'pending',
           dateIso: '',
-          ts: Date.now()
+          ts: Date.now(),
+          changes: []
         };
       }
       return null;
@@ -2838,7 +2952,7 @@
 
     function stripTicketTags(notesStr) {
       return String(notesStr || '')
-        .replace(/\s*\[TKT:\d+\|(?:pending|confirmed)\|\d{4}-\d{2}-\d{2}\|\d+\]/g, '')
+        .replace(/\s*\[TKT:\d+\|(?:pending|confirmed)\|\d{4}-\d{2}-\d{2}\|\d+(?:\|[^\]]*)?\]/g, '')
         .replace(/\s*\[تذكرة تحديث #\d+\]/g, '')
         .trim();
     }
@@ -2846,7 +2960,8 @@
     function buildNotesWithTicket(cleanNotes, ticketObj) {
       var base = stripTicketTags(cleanNotes);
       if (!ticketObj) return base;
-      var tag = '[TKT:' + ticketObj.number + '|' + ticketObj.status + '|' + ticketObj.dateIso + '|' + ticketObj.ts + ']';
+      var encChg = encodeChangesPayload(ticketObj.changes || []);
+      var tag = '[TKT:' + ticketObj.number + '|' + ticketObj.status + '|' + ticketObj.dateIso + '|' + ticketObj.ts + '|' + encChg + ']';
       return (base ? base + ' ' : '') + tag;
     }
 
@@ -2890,6 +3005,25 @@
       document.getElementById('tktDateTime').textContent = formatArabicTicketDate(dObj);
       document.getElementById('tktBenefName').textContent = 'المستفيد: ' + (rec.name || '-');
       document.getElementById('tktBenefId').textContent = rec.idNum || '-';
+
+      var chgBox = document.getElementById('tktChangesBox');
+      var chgList = document.getElementById('tktChangesList');
+      if (chgBox && chgList) {
+        var chgArr = Array.isArray(ticketObj.changes) ? ticketObj.changes : [];
+        if (chgArr.length > 0) {
+          chgList.innerHTML = '';
+          for (var cIdx = 0; cIdx < chgArr.length; cIdx++) {
+            var spanChip = document.createElement('span');
+            spanChip.className = 'tkt-change-chip';
+            spanChip.textContent = formatChangeSummaryText(chgArr[cIdx]);
+            chgList.appendChild(spanChip);
+          }
+          chgBox.style.display = 'block';
+        } else {
+          chgList.innerHTML = '<span class="tkt-change-chip">تحديث بيانات رب الأسرة</span>';
+          chgBox.style.display = 'block';
+        }
+      }
 
       var pill = document.getElementById('tktStatusPill');
       var subInfo = document.getElementById('tktSubInfo');
@@ -3024,12 +3158,22 @@
         return;
       }
 
+      var exactChanges = computeRecordChanges(targetRec, {
+        name: nameVal,
+        phone: phoneVal,
+        cnt: cntVal,
+        house: houseVal,
+        loc: locVal,
+        notes: notesVal
+      });
+
       var nowMs = Date.now();
       var ticketObj = {
         number: String(Math.floor(100000 + Math.random() * 900000)),
         status: 'pending',
         dateIso: getTodayIsoDate(),
-        ts: nowMs
+        ts: nowMs,
+        changes: exactChanges
       };
 
       targetRec.name = nameVal;
@@ -3259,11 +3403,23 @@
         var cleanNotes = stripTicketTags(x.notes);
         var tktCell = '<span style="color:#9ca3af;">-</span>';
         if (tkt) {
+          var chgLines = '';
+          if (Array.isArray(tkt.changes) && tkt.changes.length > 0) {
+            var chgTexts = [];
+            for (var ci = 0; ci < tkt.changes.length; ci++) {
+              chgTexts.push('• ' + esc(formatChangeSummaryText(tkt.changes[ci])));
+            }
+            chgLines = '<div class="adm-changes-list">' + chgTexts.join('<br>') + '</div>';
+          }
           if (tkt.status === 'confirmed') {
-            tktCell = '<span class="tkt-badge-confirmed">#' + esc(tkt.number) + ' تم التحديث</span>';
+            tktCell = '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">' +
+              '<span class="tkt-badge-confirmed">#' + esc(tkt.number) + ' تم التحديث</span>' +
+              chgLines +
+              '</div>';
           } else {
             tktCell = '<div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start;">' +
               '<span class="tkt-badge-pending">#' + esc(tkt.number) + ' قيد التحديث</span>' +
+              chgLines +
               '<button type="button" class="btn green" style="padding:4px 10px;font-size:0.76rem;white-space:nowrap;" data-confirm-tkt-id="' + esc(x.id) + '">تأكيد التحديث</button>' +
               '</div>';
           }
@@ -3675,4 +3831,4 @@
     }
   </script>
 </body>
-              </html>
+                    </html>
