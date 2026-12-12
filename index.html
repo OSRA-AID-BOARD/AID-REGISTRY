@@ -1429,6 +1429,19 @@
       </div>
 
       <div id="dashBox" style="display:none;">
+        <script>
+          (function(){
+            try {
+              var isAuth = (sessionStorage.getItem('nazihin_v2200_adm_authed') === '1');
+              var lb = document.getElementById('loginBox');
+              var db = document.getElementById('dashBox');
+              if (lb && db) {
+                lb.style.display = isAuth ? 'none' : 'block';
+                db.style.display = isAuth ? 'block' : 'none';
+              }
+            } catch(e) {}
+          })();
+        </script>
         <div class="card" style="padding:18px 22px;margin-bottom:18px;">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
             <div>
@@ -2711,8 +2724,10 @@
       closeMenu();
 
       if (curSec === 'adm') {
-        document.getElementById('loginBox').style.display = authed ? 'none' : 'block';
-        document.getElementById('dashBox').style.display = authed ? 'block' : 'none';
+        var lbEl = document.getElementById('loginBox');
+        var dbEl = document.getElementById('dashBox');
+        if (lbEl) lbEl.style.display = authed ? 'none' : 'block';
+        if (dbEl) dbEl.style.display = authed ? 'block' : 'none';
         if (authed) {
           drawTable();
           drawAidTable();
@@ -4281,4 +4296,4 @@
     }
   </script>
 </body>
-  </html>
+              </html>
