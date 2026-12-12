@@ -912,10 +912,11 @@
     background: #fff7ed;
     color: #c2410c;
     border: 1px solid #fed7aa;
-    padding: 2px 9px;
-    border-radius: 999px;
-    font-size: 0.76rem;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
     font-weight: 800;
+    white-space: nowrap;
   }
   .tkt-badge-confirmed {
     display: inline-flex;
@@ -924,10 +925,26 @@
     background: #ecfdf5;
     color: #047857;
     border: 1px solid #a7f3d0;
-    padding: 2px 9px;
-    border-radius: 999px;
-    font-size: 0.76rem;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
     font-weight: 800;
+    white-space: nowrap;
+  }
+  .adm-tkt-mini-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-right: 3px solid var(--primary);
+    border-radius: 8px;
+    padding: 6px 8px;
+    min-width: 145px;
+    max-width: 195px;
+  }
+  .adm-tkt-mini-card.is-confirmed {
+    border-right-color: #16a34a;
+  }
+  .adm-tkt-mini-card.is-pending {
+    border-right-color: #ea580c;
   }
   .pending-tickets-bar {
     display: none;
@@ -2922,7 +2939,10 @@
       if (ch.label === 'ملاحظات') {
         return 'تعديل الملاحظات';
       }
-      return 'تعديل ' + ch.label + ' (' + ch.from + ' ← ' + ch.to + ')';
+      if (ch.from && ch.to && ch.from !== '-' && ch.to !== '-') {
+        return 'تعديل ' + ch.label + ': ' + ch.from + ' ← ' + ch.to;
+      }
+      return 'تعديل ' + ch.label;
     }
 
     function parseTicketFromNotes(notesStr) {
@@ -3412,15 +3432,15 @@
             chgLines = '<div class="adm-changes-list">' + chgTexts.join('<br>') + '</div>';
           }
           if (tkt.status === 'confirmed') {
-            tktCell = '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">' +
-              '<span class="tkt-badge-confirmed">#' + esc(tkt.number) + ' تم التحديث</span>' +
+            tktCell = '<div class="adm-tkt-mini-card is-confirmed">' +
+              '<span class="tkt-badge-confirmed">تذكرة #' + esc(tkt.number) + ' • تم التحديث</span>' +
               chgLines +
               '</div>';
           } else {
-            tktCell = '<div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start;">' +
-              '<span class="tkt-badge-pending">#' + esc(tkt.number) + ' قيد التحديث</span>' +
+            tktCell = '<div class="adm-tkt-mini-card is-pending">' +
+              '<span class="tkt-badge-pending">تذكرة #' + esc(tkt.number) + ' • قيد التحديث</span>' +
               chgLines +
-              '<button type="button" class="btn green" style="padding:4px 10px;font-size:0.76rem;white-space:nowrap;" data-confirm-tkt-id="' + esc(x.id) + '">تأكيد التحديث</button>' +
+              '<button type="button" class="btn green" style="margin-top:6px;padding:4px 10px;font-size:0.74rem;white-space:nowrap;width:100%;" data-confirm-tkt-id="' + esc(x.id) + '">تأكيد التحديث</button>' +
               '</div>';
           }
         }
@@ -3458,12 +3478,28 @@
       showMsg('msgDash', 'تم تغيير كلمة المرور.', true);
     }
 
+    function formatTicketForExport(rec) {
+      var tkt = parseTicketFromNotes(rec && rec.notes ? rec.notes : '');
+      if (!tkt) return '';
+      var stLabel = tkt.status === 'confirmed' ? 'تم التحديث' : 'قيد التحديث';
+      var chgList = [];
+      if (Array.isArray(tkt.changes) && tkt.changes.length > 0) {
+        for (var i = 0; i < tkt.changes.length; i++) {
+          chgList.push(formatChangeSummaryText(tkt.changes[i]));
+        }
+      }
+      var baseTxt = 'تذكرة #' + tkt.number + ' (' + stLabel + ')';
+      return chgList.length ? (baseTxt + ' - ' + chgList.join(' | ')) : baseTxt;
+    }
+
     function exportCsv() {
       if (!rows.length) { showMsg('msgDash', 'لا توجد بيانات لتصديرها.', false); return; }
-      var out = ['الاسم,رقم الهوية,الجوال,الأفراد,السكن,المكان,ملاحظات'];
+      var out = ['الاسم,رقم الهوية,الجوال,الأفراد,السكن,المكان,ملاحظات,تذكرة التحديث'];
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
-        out.push([r.name, r.idNum, r.phone, r.cnt, r.house, r.loc, r.notes].map(function(v){
+        var cleanNotesOnly = stripTicketTags(r.notes || '');
+        var tktExportText = formatTicketForExport(r);
+        out.push([r.name, r.idNum, r.phone, r.cnt, r.house, r.loc, cleanNotesOnly, tktExportText].map(function(v){
           return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
         }).join(','));
       }
@@ -3831,4 +3867,4 @@
     }
   </script>
 </body>
-                    </html>
+                                                            </html>
