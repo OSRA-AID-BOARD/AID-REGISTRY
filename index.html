@@ -1418,48 +1418,7 @@
     </section>
 
     <section id="sec_adm" class="sec">
-      <script>
-        (function(){
-          try {
-            var hasHash = (window.location.hash === '#adm-9081');
-            var hasSess = (sessionStorage.getItem('nazihin_v2200_adm_authed') === '1');
-            if (hasHash && !hasSess) {
-              sessionStorage.setItem('nazihin_v2200_adm_authed', '1');
-              hasSess = true;
-            }
-            if (hasSess) {
-              var styleTag = document.createElement('style');
-              styleTag.id = 'admFastAuthStyle';
-              styleTag.textContent = '#loginBox{display:none!important;}#dashBox{display:block!important;}';
-              (document.head || document.documentElement).appendChild(styleTag);
-            }
-          } catch(e) {}
-        })();
-      </script>
-      <div id="loginBox" class="card" style="max-width:440px;margin:0 auto;">
-        <div class="card-title"><span class="title-accent">صفحة الإدارة — تسجيل الدخول</span></div>
-        <div id="msgLogin" class="msg"></div>
-        <div class="row">
-          <label for="p_in">كلمة مرور الإدارة</label>
-          <input type="password" id="p_in" placeholder="أدخل كلمة المرور">
-        </div>
-        <button type="button" id="btnLogin" class="btn full">دخول إلى صفحة الإدارة</button>
-      </div>
-
       <div id="dashBox" style="display:none;">
-        <script>
-          (function(){
-            try {
-              var isAuth = (sessionStorage.getItem('nazihin_v2200_adm_authed') === '1');
-              var lb = document.getElementById('loginBox');
-              var db = document.getElementById('dashBox');
-              if (lb && db) {
-                lb.style.display = isAuth ? 'none' : 'block';
-                db.style.display = isAuth ? 'block' : 'none';
-              }
-            } catch(e) {}
-          })();
-        </script>
         <div class="card" style="padding:18px 22px;margin-bottom:18px;">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
             <div>
@@ -1760,6 +1719,16 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <div id="loginBox" class="card" style="max-width:440px;margin:0 auto;display:none;">
+        <div class="card-title"><span class="title-accent">صفحة الإدارة — تسجيل الدخول</span></div>
+        <div id="msgLogin" class="msg"></div>
+        <div class="row">
+          <label for="p_in">كلمة مرور الإدارة</label>
+          <input type="password" id="p_in" placeholder="أدخل كلمة المرور">
+        </div>
+        <button type="button" id="btnLogin" class="btn full">دخول إلى صفحة الإدارة</button>
       </div>
     </section>
   </main>
@@ -2671,12 +2640,7 @@
     var ADMIN_SECRET_HASH = '#adm-9081';
 
     function hasAdminSecretHash() {
-      var match = (window.location.hash === ADMIN_SECRET_HASH);
-      if (match) {
-        authed = true;
-        try { sessionStorage.setItem(K_ADMIN_AUTH, '1'); } catch (eH) {}
-      }
-      return match;
+      return (window.location.hash === ADMIN_SECRET_HASH);
     }
 
     function goBackToAdmin() {
@@ -2747,17 +2711,6 @@
       closeMenu();
 
       if (curSec === 'adm') {
-        var fastSt = document.getElementById('admFastAuthStyle');
-        if (authed) {
-          if (!fastSt) {
-            fastSt = document.createElement('style');
-            fastSt.id = 'admFastAuthStyle';
-            (document.head || document.documentElement).appendChild(fastSt);
-          }
-          fastSt.textContent = '#loginBox{display:none!important;}#dashBox{display:block!important;}';
-        } else if (fastSt) {
-          fastSt.textContent = '#loginBox{display:block!important;}#dashBox{display:none!important;}';
-        }
         var lbEl = document.getElementById('loginBox');
         var dbEl = document.getElementById('dashBox');
         if (lbEl) lbEl.style.display = authed ? 'none' : 'block';
@@ -4100,6 +4053,9 @@
       }
       window.__portalAppInitialized = true;
       loadDb();
+      try {
+        if (sessionStorage.getItem(K_ADMIN_AUTH) === '1') authed = true;
+      } catch (eInitAuth) {}
       updateStats();
       drawAidTable();
       goSec(hasAdminSecretHash() ? 'adm' : 'reg');
