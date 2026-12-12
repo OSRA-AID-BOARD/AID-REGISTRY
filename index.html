@@ -1003,6 +1003,163 @@
     line-height: 1.45;
   }
 
+
+  /* Live Date, Day & Time Bar on First Page */
+  .live-clock-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 11px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-xs);
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .live-clock-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary);
+  }
+  .live-clock-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.16);
+    flex-shrink: 0;
+  }
+  .live-clock-time {
+    background: var(--primary-soft);
+    color: var(--primary-hover);
+    border: 1px solid var(--primary-border);
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+
+  /* Animated News Ticker / Roll */
+  .news-ticker-wrap {
+    display: flex;
+    align-items: stretch;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+  }
+  .news-ticker-label {
+    background: linear-gradient(135deg, #0f2942 0%, #1b5e9e 100%);
+    color: #ffffff;
+    padding: 9px 14px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .news-ticker-viewport {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    min-height: 40px;
+    background: #f8fafc;
+  }
+  .news-ticker-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    white-space: nowrap;
+    will-change: transform;
+    animation: newsRollRtl 26s linear infinite;
+  }
+  .news-ticker-viewport:hover .news-ticker-track {
+    animation-play-state: paused;
+  }
+  .news-item-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .news-item-chip::before {
+    content: "●";
+    color: var(--accent);
+    font-size: 0.7rem;
+  }
+  @keyframes newsRollRtl {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(50%); }
+  }
+
+  /* Registration Paused Notice */
+  .reg-closed-box {
+    display: none;
+    text-align: center;
+    padding: 28px 20px;
+    border-radius: var(--radius-md);
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+  }
+  .reg-closed-box.show {
+    display: block;
+    animation: fadeUp 0.22s ease;
+  }
+  .reg-closed-badge {
+    display: inline-block;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .reg-closed-box h3 {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #78350f;
+    margin-bottom: 8px;
+  }
+  .reg-closed-box p {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #92400e;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .news-manage-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
   /* Footer Copyright */
   .site-footer {
     text-align: center;
@@ -1062,6 +1219,21 @@
   </aside>
 
   <main class="main">
+    <div id="liveClockBar" class="live-clock-bar" aria-live="polite">
+      <div class="live-clock-right">
+        <span class="live-clock-dot"></span>
+        <span id="liveDayDateText">السبت، 12 ديسمبر 2026</span>
+      </div>
+      <span id="liveTimeText" class="live-clock-time" dir="ltr">09:50 PM</span>
+    </div>
+
+    <div id="newsTickerWrap" class="news-ticker-wrap" aria-label="شريط الأخبار العاجلة">
+      <div class="news-ticker-label">آخر الأخبار</div>
+      <div class="news-ticker-viewport">
+        <div id="newsTickerTrack" class="news-ticker-track"></div>
+      </div>
+    </div>
+
     <div id="heroBanner" class="hero-banner">
       <span class="hero-tag">البوابة المجتمعية الموحدة للخدمات والبيانات</span>
       <h2 id="heroTitle">منظومة حصر وتسجيل بيانات الأسر</h2>
@@ -1097,6 +1269,15 @@
       <div class="card form-card-narrow">
         <div class="card-title"><span class="title-accent">بيانات رب الأسرة</span></div>
         <div id="msgReg" class="msg"></div>
+        <div id="regClosedNotice" class="reg-closed-box">
+          <span class="reg-closed-badge">التسجيل متوقف مؤقتاً</span>
+          <h3>تم إيقاف استقبال طلبات التسجيل الجديدة من قِبل الإدارة</h3>
+          <p id="regClosedNoteText">تم الانتهاء من التسجيل مؤقتاً، يرجى متابعة آخر الأخبار أو استخدام خدمة البحث برقم الهوية وتحديث البيانات.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" id="btnClosedGoVer" class="btn blue">بحث برقم الهوية</button>
+            <button type="button" id="btnClosedGoSelf" class="btn gray">تحديث بياناتي</button>
+          </div>
+        </div>
         <form id="formReg">
           <div class="row">
             <label for="r_name">الاسم الرباعي *</label>
@@ -1358,6 +1539,33 @@
               </div>
             </div>
 
+            <div id="pRegCtrl" class="panel">
+              <h3>إدارة حالة التسجيل وشريط الأخبار المتحرك</h3>
+              <div class="row" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:#ffffff;padding:12px 14px;border-radius:10px;border:1px solid var(--border);">
+                <div>
+                  <div style="font-weight:800;color:var(--text);">حالة صفحة تسجيل المواطنين</div>
+                  <div id="regStatusLabel" style="font-size:0.82rem;font-weight:700;color:var(--green);">صفحة التسجيل مفعلة حالياً</div>
+                </div>
+                <button type="button" id="btnToggleRegClosed" class="btn amber">إيقاف التسجيل</button>
+              </div>
+              <div class="row">
+                <label for="reg_closed_note">ملاحظة تظهر عند إيقاف التسجيل</label>
+                <input type="text" id="reg_closed_note" placeholder="مثال: تم الانتهاء من التسجيل، أو تابع آخر الأخبار عبر المنصة">
+              </div>
+              <div class="row">
+                <label for="news_input_txt">إضافة خبر جديد إلى شريط الأخبار المتحرك</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input type="text" id="news_input_txt" style="flex:1;min-width:200px;" placeholder="مثال: تم الانتهاء من التسجيل — تابع آخر الأخبار">
+                  <button type="button" id="btnAddNewsItem" class="btn blue">إضافة خبر</button>
+                </div>
+              </div>
+              <div id="admNewsListBox" style="margin-bottom:14px;"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="btnSaveRegCtrl" class="btn green">حفظ الإعدادات والأخبار</button>
+                <button type="button" id="btnCancelRegCtrl" class="btn gray">إلغاء</button>
+              </div>
+            </div>
+
             <div id="pSb" class="panel">
               <h3>إعداد قاعدة بيانات Supabase</h3>
               <div class="row">
@@ -1392,6 +1600,7 @@
               <input type="search" id="qSearch" class="search" placeholder="بحث بالاسم أو الهوية أو المكان...">
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" id="btnOpenAdd" class="btn">+ إضافة</button>
+                <button type="button" id="btnOpenRegCtrl" class="btn amber">حالة التسجيل والأخبار</button>
                 <button type="button" id="btnOpenSb" class="btn blue">Supabase</button>
                 <button type="button" id="btnOpenEnd" class="btn gray">رابط استقبال</button>
                 <button type="button" id="btnOpenPass" class="btn dark">كلمة المرور</button>
@@ -3860,6 +4069,215 @@
       syncMenuDom();
     });
 
+    var K_REG_CLOSED = 'nazihin_v2200_reg_closed';
+    var K_REG_NOTE = 'nazihin_v2200_reg_note';
+    var K_NEWS_ITEMS = 'nazihin_v2200_news_items';
+
+    var isRegistrationClosed = false;
+    var regClosedNote = 'تم الانتهاء من التسجيل، أو تابع آخر الأخبار عبر شريط الأخبار والصفحات المتاحة.';
+    var newsItems = [
+      'أهلاً بكم في منظومة حصر وتسجيل النازحين — يرجى التأكد من دقة البيانات المدخلة',
+      'يمكنكم الاستعلام عن حالة التسجيل وحفظ الإيصال عبر صفحة «بحث برقم الهوية»',
+      'خدمة «تحديث بياناتي» متاحة لتعديل رقم الجوال أو مكان النزوح عند الحاجة'
+    ];
+
+    function loadPortalExtras() {
+      try {
+        var rc = localStorage.getItem(K_REG_CLOSED);
+        isRegistrationClosed = (rc === '1' || rc === 'true');
+        var rn = localStorage.getItem(K_REG_NOTE);
+        if (rn && String(rn).trim()) {
+          regClosedNote = String(rn).trim();
+        }
+        var rawNews = localStorage.getItem(K_NEWS_ITEMS);
+        if (rawNews) {
+          var parsedN = JSON.parse(rawNews);
+          if (Array.isArray(parsedN) && parsedN.length > 0) {
+            newsItems = parsedN.map(function(s) { return String(s || '').trim(); }).filter(Boolean);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function savePortalExtras() {
+      try {
+        localStorage.setItem(K_REG_CLOSED, isRegistrationClosed ? '1' : '0');
+        localStorage.setItem(K_REG_NOTE, regClosedNote);
+        localStorage.setItem(K_NEWS_ITEMS, JSON.stringify(newsItems));
+      } catch (e) {}
+    }
+
+    function applyRegistrationStateUI() {
+      var formEl = document.getElementById('formReg');
+      var closedBox = document.getElementById('regClosedNotice');
+      var noteTxt = document.getElementById('regClosedNoteText');
+      var statusLbl = document.getElementById('regStatusLabel');
+      var toggleBtn = document.getElementById('btnToggleRegClosed');
+      var noteInp = document.getElementById('reg_closed_note');
+
+      if (noteTxt) noteTxt.textContent = regClosedNote;
+      if (noteInp && document.activeElement !== noteInp) noteInp.value = regClosedNote;
+
+      if (isRegistrationClosed) {
+        if (formEl) formEl.style.display = 'none';
+        if (closedBox) closedBox.classList.add('show');
+        if (statusLbl) {
+          statusLbl.textContent = 'صفحة التسجيل متوقفة حالياً — باقي الصفحات تعمل بشكل طبيعي';
+          statusLbl.style.color = '#b45309';
+        }
+        if (toggleBtn) {
+          toggleBtn.textContent = 'إعادة تفعيل التسجيل';
+          toggleBtn.className = 'btn green';
+        }
+      } else {
+        if (formEl) formEl.style.display = 'block';
+        if (closedBox) closedBox.classList.remove('show');
+        if (statusLbl) {
+          statusLbl.textContent = 'صفحة التسجيل مفعلة حالياً';
+          statusLbl.style.color = '#15803d';
+        }
+        if (toggleBtn) {
+          toggleBtn.textContent = 'إيقاف التسجيل';
+          toggleBtn.className = 'btn amber';
+        }
+      }
+    }
+
+    function renderNewsTickerAndAdminList() {
+      var track = document.getElementById('newsTickerTrack');
+      if (track) {
+        var listToUse = newsItems.length ? newsItems : ['لا توجد أخبار حالياً'];
+        var chipsHtml = '';
+        for (var r = 0; r < 2; r++) {
+          for (var i = 0; i < listToUse.length; i++) {
+            chipsHtml += '<span class="news-item-chip">' + esc(listToUse[i]) + '</span>';
+          }
+        }
+        track.innerHTML = chipsHtml;
+      }
+
+      var listBox = document.getElementById('admNewsListBox');
+      if (listBox) {
+        if (!newsItems.length) {
+          listBox.innerHTML = '<div style="font-size:0.82rem;color:var(--text-muted);">لا توجد أخبار مضافة حالياً.</div>';
+          return;
+        }
+        var htmlList = '';
+        for (var j = 0; j < newsItems.length; j++) {
+          htmlList += '<div class="news-manage-item">' +
+            '<span>' + esc(newsItems[j]) + '</span>' +
+            '<button type="button" class="btn red" data-del-news="' + j + '">حذف</button>' +
+            '</div>';
+        }
+        listBox.innerHTML = htmlList;
+      }
+    }
+
+    function updateLiveClock() {
+      var now = new Date();
+      var daysAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      var monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      var dayName = daysAr[now.getDay()];
+      var dayNum = now.getDate();
+      var monthName = monthsAr[now.getMonth()];
+      var yearNum = now.getFullYear();
+
+      var hrs = now.getHours();
+      var mins = pad2(now.getMinutes());
+      var secs = pad2(now.getSeconds());
+      var period = hrs >= 12 ? 'PM' : 'AM';
+      var hr12 = hrs % 12;
+      if (hr12 === 0) hr12 = 12;
+
+      var dayDateEl = document.getElementById('liveDayDateText');
+      var timeEl = document.getElementById('liveTimeText');
+      if (dayDateEl) dayDateEl.textContent = dayName + '، ' + dayNum + ' ' + monthName + ' ' + yearNum;
+      if (timeEl) timeEl.textContent = pad2(hr12) + ':' + mins + ':' + secs + ' ' + period;
+    }
+
+    function bindExtrasEvents() {
+      var btnOpenRegCtrl = document.getElementById('btnOpenRegCtrl');
+      if (btnOpenRegCtrl) {
+        btnOpenRegCtrl.onclick = function() {
+          togglePanel('pRegCtrl');
+          renderNewsTickerAndAdminList();
+          applyRegistrationStateUI();
+        };
+      }
+
+      var btnCancelRegCtrl = document.getElementById('btnCancelRegCtrl');
+      if (btnCancelRegCtrl) {
+        btnCancelRegCtrl.onclick = function() { togglePanel('pRegCtrl', false); };
+      }
+
+      var btnToggleRegClosed = document.getElementById('btnToggleRegClosed');
+      if (btnToggleRegClosed) {
+        btnToggleRegClosed.onclick = function() {
+          var nInp = document.getElementById('reg_closed_note');
+          if (nInp && nInp.value.trim()) regClosedNote = nInp.value.trim();
+          isRegistrationClosed = !isRegistrationClosed;
+          savePortalExtras();
+          applyRegistrationStateUI();
+          showMsg('msgDash', isRegistrationClosed ? 'تم إيقاف صفحة التسجيل للمواطنين مع بقاء باقي الصفحات شغالة.' : 'تم إعادة تفعيل صفحة التسجيل للمواطنين.', true);
+        };
+      }
+
+      var btnAddNewsItem = document.getElementById('btnAddNewsItem');
+      if (btnAddNewsItem) {
+        btnAddNewsItem.onclick = function() {
+          var nTxtInp = document.getElementById('news_input_txt');
+          var val = nTxtInp ? nTxtInp.value.trim() : '';
+          if (!val) return;
+          newsItems.unshift(val);
+          if (nTxtInp) nTxtInp.value = '';
+          savePortalExtras();
+          renderNewsTickerAndAdminList();
+          showMsg('msgDash', 'تمت إضافة الخبر إلى شريط الأخبار المتحرك.', true);
+        };
+      }
+
+      var admNewsBox = document.getElementById('admNewsListBox');
+      if (admNewsBox) {
+        admNewsBox.onclick = function(e) {
+          if (!e || !e.target) return;
+          var idxAttr = e.target.getAttribute('data-del-news');
+          if (idxAttr === null) return;
+          var idx = Number(idxAttr);
+          if (!isNaN(idx) && idx >= 0 && idx < newsItems.length) {
+            newsItems.splice(idx, 1);
+            savePortalExtras();
+            renderNewsTickerAndAdminList();
+          }
+        };
+      }
+
+      var btnSaveRegCtrl = document.getElementById('btnSaveRegCtrl');
+      if (btnSaveRegCtrl) {
+        btnSaveRegCtrl.onclick = function() {
+          var nInp = document.getElementById('reg_closed_note');
+          if (nInp && nInp.value.trim()) regClosedNote = nInp.value.trim();
+          savePortalExtras();
+          applyRegistrationStateUI();
+          renderNewsTickerAndAdminList();
+          togglePanel('pRegCtrl', false);
+          showMsg('msgDash', 'تم حفظ حالة التسجيل والملاحظات وشريط الأخبار بنجاح.', true);
+        };
+      }
+
+      var btnClosedGoVer = document.getElementById('btnClosedGoVer');
+      if (btnClosedGoVer) btnClosedGoVer.onclick = function() { goSec('ver'); };
+
+      var btnClosedGoSelf = document.getElementById('btnClosedGoSelf');
+      if (btnClosedGoSelf) btnClosedGoSelf.onclick = function() { goSec('self'); };
+    }
+
+    loadPortalExtras();
+    applyRegistrationStateUI();
+    renderNewsTickerAndAdminList();
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+    bindExtrasEvents();
+
     window.addEventListener('hashchange', syncSectionWithHash);
     if (hasSupabase()) {
       pullFromSupabase();
@@ -3867,4 +4285,4 @@
     }
   </script>
 </body>
-                                                            </html>
+  </html>
