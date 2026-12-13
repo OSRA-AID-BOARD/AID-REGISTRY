@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قاعدة بيانات الأسر المسجلة — منظومة حصر النازحين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-muted: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --primary: #1b5e9e;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
+    --green: #15803d;
+    --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Cairo', Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .topbar h1 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .topbar small {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .main {
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 22px 16px 36px;
+    flex: 1 0 auto;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    background: var(--surface-muted);
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .toolbar input {
+    flex: 1;
+    min-width: 220px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    background: #ffffff;
+  }
+  .stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .pill {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--primary);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+  .btn {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(135deg, #1b5e9e 0%, #2563eb 100%);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn.green { background: linear-gradient(135deg, #15803d 0%, #16a34a 100%); }
+  .btn.dark { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); }
+  .twrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  th, td {
+    padding: 11px 12px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  th {
+    background: #f8fafc;
+    color: var(--text-secondary);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  tbody tr:nth-child(even) { background: #fafbfd; }
+  .print-header {
+    display: none;
+    text-align: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #1b5e9e;
+  }
+  .print-header h2 { font-size: 1.25rem; font-weight: 800; color: #0f172a; }
+  .print-header p { font-size: 0.85rem; color: #475569; font-weight: 700; margin-top: 4px; }
+  .site-footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border);
+    background: #ffffff;
+  }
+  @media print {
+    body { background: #ffffff !important; }
+    .topbar, .toolbar, .no-print, .site-footer { display: none !important; }
+    .print-header { display: block !important; }
+    .main { padding: 0 !important; max-width: 100% !important; }
+    .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    .twrap { border: 1px solid #cbd5e1 !important; overflow: visible !important; }
+    table { font-size: 0.8rem !important; }
+    th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar no-print">
+  <div class="topbar-inner">
+    <div>
+      <h1>قاعدة بيانات الأسر المسجلة</h1>
+      <small>عرض وطباعة وتصدير الكشف الرسمي المعتمد</small>
+    </div>
+    <div class="stats">
+      <span class="pill">عدد الأسر: <strong id="cntFam">0</strong></span>
+      <span class="pill">إجمالي الأفراد: <strong id="cntMem">0</strong></span>
+      <button type="button" id="btnRefresh" class="btn">تحديث البيانات</button>
+      <button type="button" id="btnPrint" class="btn dark">طباعة الكشف</button>
+      <button type="button" id="btnCsv" class="btn green">تصدير CSV</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="print-header">
+    <h2>كشف بيانات الأسر المسجلة — منظومة حصر النازحين</h2>
+    <p id="printMeta"></p>
+  </div>
+
+  <div class="card">
+    <div class="toolbar no-print">
+      <input type="search" id="qSearch" placeholder="بحث بالاسم، رقم الهوية، رقم الجوال، المكان، أو الملاحظات...">
+      <span id="syncStatus" style="font-size:0.82rem;font-weight:700;color:#475569;">جاري تحميل البيانات...</span>
+    </div>
+
+    <div class="twrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>الاسم الرباعي</th>
+            <th>رقم الهوية</th>
+            <th>رقم الجوال</th>
+            <th>عدد الأفراد</th>
+            <th>نوع السكن</th>
+            <th>مكان النزوح</th>
+            <th>تاريخ التسجيل</th>
+            <th>ملاحظات</th>
+          </tr>
+        </thead>
+        <tbody id="tbBody"></tbody>
+      </table>
+    </div>
+    <div id="emptyState" style="display:none;text-align:center;padding:28px;color:#64748b;font-weight:700;">لا توجد سجلات مطابقة.</div>
+  </div>
+</main>
+
+<footer class="site-footer no-print">حقوق النشر محفوظة – Ibrahem@2026</footer>
+
+<script>
+  var K_DATA = 'nazihin_v2200_rows';
+  var K_SB_URL = 'nazihin_v2200_sb_url';
+  var K_SB_KEY = 'nazihin_v2200_sb_key';
+  var K_SB_TABLE = 'nazihin_v2200_sb_table';
+
+  var sbUrl = localStorage.getItem(K_SB_URL) || 'https://ugsuufpxxetdhosxidoq.supabase.co';
+  var sbKey = localStorage.getItem(K_SB_KEY) || 'sb_publishable_Zzob01w45BsRwYU2yOiAow_qFkZTslI';
+  var sbTable = localStorage.getItem(K_SB_TABLE) || 'nazihin_records';
+  var records = [];
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function normNum(v) {
+    return String(v == null ? '' : v)
+      .replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 1632); })
+      .replace(/[۰-۹]/g, function(d){ return String(d.charCodeAt(0) - 1776); })
+      .replace(/\s+/g, '').trim();
+  }
+
+  function cleanNotesText(rawNotes) {
+    return String(rawNotes == null ? '' : rawNotes)
+      .replace(/\s*\[TKT:\d+\|(?:pending|confirmed)\|\d{4}-\d{2}-\d{2}\|\d+(?:\|[^\]]*)?\]/g, '')
+      .replace(/\s*\[تذكرة تحديث #\d+\]/g, '')
+      .replace(/\s*\[REG_(?:PENDING|APPROVED)\]/g, '')
+      .trim();
+  }
+
+  function normalizeItem(item, idx) {
+    if (!item || typeof item !== 'object') return null;
+    var idNum = normNum(item.idNum || item.id_num || '');
+    var name = String(item.name || '').trim();
+    if (!idNum && !name) return null;
+    return {
+      id: String(item.id || (Date.now() + '_' + idx)),
+      name: name,
+      idNum: idNum,
+      phone: normNum(item.phone || ''),
+      cnt: Number(item.cnt || 1) || 1,
+      house: String(item.house || 'مركز إيواء / مدرسة').trim(),
+      loc: String(item.loc || '').trim(),
+      regDate: String(item.regDate || item.reg_date || '').trim(),
+      regTime: String(item.regTime || item.reg_time || '').trim(),
+      notes: cleanNotesText(item.notes || '')
+    };
+  }
+
+  function renderTable() {
+    var q = (document.getElementById('qSearch').value || '').trim().toLowerCase();
+    var tb = document.getElementById('tbBody');
+    var emp = document.getElementById('emptyState');
+    tb.innerHTML = '';
+
+    var totalMem = 0;
+    for (var m = 0; m < records.length; m++) {
+      totalMem += Number(records[m].cnt || 1);
+    }
+    document.getElementById('cntFam').textContent = String(records.length);
+    document.getElementById('cntMem').textContent = String(totalMem);
+
+    var filtered = [];
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      var hay = (r.name + ' ' + r.idNum + ' ' + r.phone + ' ' + r.house + ' ' + r.loc + ' ' + r.notes).toLowerCase();
+      if (!q || hay.indexOf(q) !== -1) filtered.push(r);
+    }
+
+    var printMeta = document.getElementById('printMeta');
+    if (printMeta) {
+      var filtMem = 0;
+      for (var k = 0; k < filtered.length; k++) filtMem += Number(filtered[k].cnt || 1);
+      var d = new Date();
+      var dtStr = d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+      printMeta.textContent = 'عدد الأسر: ' + filtered.length + ' • إجمالي الأفراد: ' + filtMem + ' • تاريخ الطباعة: ' + dtStr;
+    }
+
+    if (!filtered.length) {
+      emp.style.display = 'block';
+      return;
+    }
+    emp.style.display = 'none';
+
+    for (var j = 0; j < filtered.length; j++) {
+      var x = filtered[j];
+      var dtCell = [x.regDate, x.regTime].filter(Boolean).join(' ') || '-';
+      var cleanNote = cleanNotesText(x.notes);
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + (j + 1) + '</td>' +
+        '<td><b>' + esc(x.name) + '</b></td>' +
+        '<td>' + esc(x.idNum) + '</td>' +
+        '<td>' + esc(x.phone || '-') + '</td>' +
+        '<td>' + Number(x.cnt) + '</td>' +
+        '<td>' + esc(x.house) + '</td>' +
+        '<td>' + esc(x.loc || '-') + '</td>' +
+        '<td dir="ltr" style="font-family:Tahoma,Arial,sans-serif;font-size:0.82rem;">' + esc(dtCell) + '</td>' +
+        '<td>' + esc(cleanNote || '-') + '</td>';
+      tb.appendChild(tr);
+    }
+  }
+
+  function loadLocal() {
+    try {
+      var raw = localStorage.getItem(K_DATA);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          var list = [];
+          for (var i = 0; i < arr.length; i++) {
+            var n = normalizeItem(arr[i], i);
+            if (n) list.push(n);
+          }
+          records = list;
+        }
+      }
+    } catch (e) {}
+    renderTable();
+  }
+
+  function fetchRemote() {
+    var st = document.getElementById('syncStatus');
+    if (st) st.textContent = 'جاري المزامنة مع قاعدة البيانات...';
+    fetch(sbUrl.replace(/\/+$/, '') + '/rest/v1/' + encodeURIComponent(sbTable) + '?select=*&order=id.desc', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': sbKey,
+        'Authorization': 'Bearer ' + sbKey
+      }
+    })
+    .then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function(data) {
+      if (Array.isArray(data)) {
+        var list = [];
+        var seen = {};
+        for (var i = 0; i < data.length; i++) {
+          var n = normalizeItem(data[i], i);
+          if (!n) continue;
+          var key = n.idNum || n.id;
+          if (seen[key]) continue;
+          seen[key] = true;
+          list.push(n);
+        }
+        records = list;
+        try { localStorage.setItem(K_DATA, JSON.stringify(records)); } catch (e) {}
+        renderTable();
+      }
+      if (st) st.textContent = 'محدّث ومزامَن مع قاعدة البيانات (' + records.length + ' أسرة)';
+    })
+    .catch(function() {
+      if (st) st.textContent = 'عرض البيانات المخزنة محلياً (' + records.length + ' أسرة)';
+    });
+  }
+
+  function exportCsv() {
+    if (!records.length) return;
+    var out = ['الاسم الرباعي,رقم الهوية,رقم الجوال,عدد الأفراد,نوع السكن,مكان النزوح,تاريخ التسجيل,ملاحظات'];
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      var dtCell = [r.regDate, r.regTime].filter(Boolean).join(' ');
+      out.push([r.name, r.idNum, r.phone, r.cnt, r.house, r.loc, dtCell, cleanNotesText(r.notes)].map(function(v) {
+        return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      }).join(','));
+    }
+    var blob = new Blob(['\uFEFF' + out.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'قاعدة_بيانات_النازحين.csv';
+    a.click();
+  }
+
+  document.getElementById('qSearch').oninput = renderTable;
+  document.getElementById('btnRefresh').onclick = fetchRemote;
+  document.getElementById('btnPrint').onclick = function() { window.print(); };
+  document.getElementById('btnCsv').onclick = exportCsv;
+
+  loadLocal();
+  fetchRemote();
+</script>
+</body>
+</html>
