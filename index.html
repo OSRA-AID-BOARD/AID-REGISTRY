@@ -2188,18 +2188,30 @@
             </div>
           </div>
         </div>
+        <div class="card" style="margin-top:20px;">
+          <div class="card-title">
+            <span class="title-accent">استفسارات وطلبات المواطنين (<span id="admSupCount">0</span>)</span>
+            <button type="button" id="btnToggleSupAdmSec" class="btn blue" aria-expanded="true" aria-controls="supAdmCollapseBody">طي القسم</button>
+          </div>
+          <div id="supAdmCollapseBody" class="aid-collapse-body open">
+            <div id="msgSupAdm" class="msg"></div>
+            <div id="admSupTicketsList" class="sup-tkt-list"></div>
+          </div>
+        </div>
       </div>
     </section>
+  </main>
+
+  <div style="padding:0 16px;">
     <div id="bottomPublicNav" class="bottom-public-nav" aria-label="روابط الصفحات السريعة">
-      <span class="bottom-public-nav-label">صفحات المنظومة:</span>
+      <span class="bottom-public-nav-label">صفحات المنظومة</span>
       <div class="bottom-public-nav-links">
         <button type="button" id="botNavReg" class="pub-nav-pill" data-pub-sec="reg">تسجيل أسرة</button>
         <button type="button" id="botNavVer" class="pub-nav-pill" data-pub-sec="ver">بحث برقم الهوية</button>
         <button type="button" id="botNavSelf" class="pub-nav-pill" data-pub-sec="self">تحديث بياناتي</button>
       </div>
     </div>
-  </main>
-
+  </div>
   <footer class="site-footer">حقوق النشر محفوظة – Ibrahem@2026</footer>
 
 <script>
@@ -3181,7 +3193,7 @@
       }
       var botNav = document.getElementById('bottomPublicNav');
       if (botNav) {
-        var isThreePages = (curSec === 'reg' || curSec === 'ver' || curSec === 'self');
+        var isThreePages = (curSec === 'reg' || curSec === 'ver' || curSec === 'self' || curSec === 'sup');
         if (isThreePages) {
           botNav.classList.add('show');
           var pubIds = ['reg', 'ver', 'self'];
@@ -3295,416 +3307,6 @@
 
       togglePanel('pSb', false);
   
-    var K_SUP_TICKETS = 'nazihin_v2200_support_tickets';
-    var K_SUP_ACTIVE = 'nazihin_v2200_support_active';
-
-    var defaultSupportTickets = [
-      {
-        code: '#3563871',
-        subject: 'استفسار عن حالة التسجيل وتحديث البيانات',
-        requesterName: 'المستفيد',
-        idNum: '',
-        category: 'استفسار عن التسجيل',
-        status: 'open',
-        createdAt: '12 Dec, 2026 at 08:50 AM',
-        messages: [
-          {
-            sender: 'user',
-            author: 'المستفيد',
-            time: '08:50 AM, 12 Dec',
-            text: 'مرحباً بفريق الدعم، أستفسر عن حالة تسجيل الأسرة وتحديث رقم الجوال ومكان النزوح الحالي، وكيف يمكنني متابعة الطلب أو إرفاق توضيح إضافي؟'
-          },
-          {
-            sender: 'agent',
-            author: 'فريق المتابعة والدعم',
-            time: '08:52 AM, 12 Dec',
-            text: 'أهلاً بك، يرجى تزويدنا برقم الهوية أو تفاصيل الاستفسار/الشكوى هنا وسنقوم بمتابعة طلبك والرد عليك في أقرب وقت.'
-          }
-        ]
-      }
-    ];
-
-    var supportTickets = [];
-    var activeSupportCode = '#3563871';
-
-    function loadSupportTickets() {
-      try {
-        var raw = localStorage.getItem(K_SUP_TICKETS);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            supportTickets = parsed;
-          }
-        }
-      } catch (e) {}
-      if (!supportTickets.length) {
-        supportTickets = JSON.parse(JSON.stringify(defaultSupportTickets));
-      }
-      try {
-        var act = localStorage.getItem(K_SUP_ACTIVE);
-        if (act) activeSupportCode = act;
-      } catch (e2) {}
-      var found = false;
-      for (var i = 0; i < supportTickets.length; i++) {
-        if (supportTickets[i].code === activeSupportCode) {
-          found = true;
-          break;
-        }
-      }
-      if (!found && supportTickets.length > 0) {
-        activeSupportCode = supportTickets[0].code;
-      }
-    }
-
-    function saveSupportTickets() {
-      try {
-        localStorage.setItem(K_SUP_TICKETS, JSON.stringify(supportTickets));
-        localStorage.setItem(K_SUP_ACTIVE, activeSupportCode);
-      } catch (e) {}
-    }
-
-    function getActiveSupportTicket() {
-      for (var i = 0; i < supportTickets.length; i++) {
-        if (supportTickets[i].code === activeSupportCode) return supportTickets[i];
-      }
-      return supportTickets[0] || null;
-    }
-
-    function formatShortTicketTime() {
-      var d = new Date();
-      var monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      var hrs = d.getHours();
-      var mins = pad2(d.getMinutes());
-      var ap = hrs >= 12 ? 'PM' : 'AM';
-      var hr12 = hrs % 12;
-      if (hr12 === 0) hr12 = 12;
-      return pad2(hr12) + ':' + mins + ' ' + ap + ', ' + d.getDate() + ' ' + monthsShort[d.getMonth()];
-    }
-
-    function formatFullTicketCreated() {
-      var d = new Date();
-      var monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      var hrs = d.getHours();
-      var mins = pad2(d.getMinutes());
-      var ap = hrs >= 12 ? 'PM' : 'AM';
-      var hr12 = hrs % 12;
-      if (hr12 === 0) hr12 = 12;
-      return d.getDate() + ' ' + monthsShort[d.getMonth()] + ', ' + d.getFullYear() + ' at ' + pad2(hr12) + ':' + mins + ' ' + ap;
-    }
-
-    function renderSupportPortal() {
-      loadSupportTickets();
-      var tkt = getActiveSupportTicket();
-      if (!tkt) return;
-
-      var bcCode = document.getElementById('supBcCurrentCode');
-      var subjEl = document.getElementById('supActiveSubject');
-      var badgeEl = document.getElementById('supActiveCodeBadge');
-      var stBadge = document.getElementById('supActiveStatusBadge');
-      var metaEl = document.getElementById('supActiveCreatedMeta');
-      var closeBtn = document.getElementById('btnSupCloseToggle');
-      var cntBadge = document.getElementById('supTicketsCountBadge');
-
-      if (bcCode) bcCode.textContent = tkt.code;
-      if (subjEl) subjEl.textContent = tkt.subject;
-      if (badgeEl) badgeEl.textContent = tkt.code;
-      if (cntBadge) cntBadge.textContent = String(supportTickets.length);
-
-      var isClosed = (tkt.status === 'closed');
-      if (stBadge) {
-        stBadge.textContent = isClosed ? 'مغلقة' : 'قيد المعالجة';
-        stBadge.className = 'sup-status-badge ' + (isClosed ? 'closed' : 'open');
-      }
-      if (metaEl) {
-        var extraInfo = [];
-        if (tkt.requesterName) extraInfo.push(tkt.requesterName);
-        if (tkt.idNum) extraInfo.push('هوية: ' + tkt.idNum);
-        if (tkt.category) extraInfo.push(tkt.category);
-        metaEl.textContent = 'تم الإنشاء: ' + (tkt.createdAt || '') + (extraInfo.length ? ' • ' + extraInfo.join(' • ') : '');
-      }
-      if (closeBtn) {
-        closeBtn.textContent = isClosed ? 'إعادة فتح التذكرة' : 'إغلاق التذكرة';
-      }
-
-      var threadBox = document.getElementById('supThreadBox');
-      if (threadBox) {
-        threadBox.innerHTML = '';
-        var msgs = Array.isArray(tkt.messages) ? tkt.messages : [];
-        for (var i = 0; i < msgs.length; i++) {
-          var m = msgs[i];
-          var rowDiv = document.createElement('div');
-          var roleCls = (m.sender === 'user') ? 'user' : (m.sender === 'system' ? 'system' : 'agent');
-          rowDiv.className = 'sup-msg-row ' + roleCls;
-
-          var metaDiv = document.createElement('div');
-          metaDiv.className = 'sup-msg-meta';
-          metaDiv.textContent = (m.author || 'مستخدم') + ' • ' + (m.time || '');
-
-          var bubDiv = document.createElement('div');
-          bubDiv.className = 'sup-bubble';
-          bubDiv.textContent = m.text || '';
-
-          rowDiv.appendChild(metaDiv);
-          rowDiv.appendChild(bubDiv);
-          threadBox.appendChild(rowDiv);
-        }
-        threadBox.scrollTop = threadBox.scrollHeight;
-      }
-
-      var listEl = document.getElementById('supTicketsList');
-      if (listEl) {
-        listEl.innerHTML = '';
-        for (var j = 0; j < supportTickets.length; j++) {
-          var item = supportTickets[j];
-          var isAct = (item.code === tkt.code);
-          var rowItem = document.createElement('div');
-          rowItem.className = 'sup-tkt-item';
-          rowItem.style.borderColor = isAct ? 'var(--primary)' : 'var(--border)';
-
-          var leftInfo = document.createElement('div');
-          leftInfo.innerHTML =
-            '<div class="sup-tkt-item-title">' + esc(item.subject) + ' <span style="color:var(--primary);font-family:Tahoma,Arial,sans-serif;" dir="ltr">' + esc(item.code) + '</span></div>' +
-            '<div class="sup-tkt-item-sub">' + esc(item.category || '') + (item.idNum ? ' • هوية: ' + esc(item.idNum) : '') + ' • ' + esc(item.createdAt || '') + '</div>';
-
-          var rightActs = document.createElement('div');
-          rightActs.style.display = 'flex';
-          rightActs.style.gap = '6px';
-          rightActs.style.alignItems = 'center';
-
-          var stSpan = document.createElement('span');
-          stSpan.className = 'sup-status-badge ' + (item.status === 'closed' ? 'closed' : 'open');
-          stSpan.textContent = item.status === 'closed' ? 'مغلقة' : 'قيد المعالجة';
-
-          var openBtn = document.createElement('button');
-          openBtn.type = 'button';
-          openBtn.className = isAct ? 'btn gray' : 'btn blue';
-          openBtn.style.padding = '5px 12px';
-          openBtn.style.fontSize = '0.78rem';
-          openBtn.textContent = isAct ? 'مفتوحة حالياً' : 'فتح المحادثة';
-          openBtn.setAttribute('data-open-sup-code', item.code);
-
-          rightActs.appendChild(stSpan);
-          rightActs.appendChild(openBtn);
-          rowItem.appendChild(leftInfo);
-          rowItem.appendChild(rightActs);
-          listEl.appendChild(rowItem);
-        }
-      }
-    }
-
-    function bindSupportEvents() {
-      var bcHome = document.getElementById('supBcHome');
-      if (bcHome) bcHome.onclick = function() { goSec('reg'); };
-
-      var bcTickets = document.getElementById('supBcTickets');
-      if (bcTickets) {
-        bcTickets.onclick = function() {
-          var box = document.getElementById('supAllTicketsBox');
-          if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        };
-      }
-
-      var searchBtn = document.getElementById('supSearchTktBtn');
-      var searchInp = document.getElementById('supSearchTktInp');
-      function runSupSearch() {
-        var q = searchInp ? searchInp.value.trim().toLowerCase() : '';
-        if (!q) {
-          showMsg('msgSup', 'أدخل رقم التذكرة أو رقم الهوية للبحث.', false);
-          return;
-        }
-        var cleanQ = q.replace(/^#/, '');
-        for (var i = 0; i < supportTickets.length; i++) {
-          var t = supportTickets[i];
-          var cClean = String(t.code || '').toLowerCase().replace(/^#/, '');
-          var idClean = String(t.idNum || '').toLowerCase();
-          if (cClean.indexOf(cleanQ) !== -1 || (idClean && idClean.indexOf(cleanQ) !== -1)) {
-            activeSupportCode = t.code;
-            saveSupportTickets();
-            renderSupportPortal();
-            showMsg('msgSup', 'تم العثور على التذكرة ' + t.code + '.', true);
-            return;
-          }
-        }
-        showMsg('msgSup', 'لم يتم العثور على تذكرة مطابقة لبحثك.', false);
-      }
-      if (searchBtn) searchBtn.onclick = runSupSearch;
-      if (searchInp) {
-        searchInp.onkeydown = function(e) {
-          if (e.key === 'Enter') {
-            if (e.preventDefault) e.preventDefault();
-            runSupSearch();
-          }
-        };
-      }
-
-      var focusReplyBtn = document.getElementById('btnSupFocusReply');
-      if (focusReplyBtn) {
-        focusReplyBtn.onclick = function() {
-          var repTxt = document.getElementById('sup_reply_text');
-          if (repTxt) {
-            repTxt.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(function() { repTxt.focus(); }, 250);
-          }
-        };
-      }
-
-      var newTktToggleBtn = document.getElementById('btnSupNewTicketToggle');
-      if (newTktToggleBtn) {
-        newTktToggleBtn.onclick = function() {
-          var nInp = document.getElementById('sup_new_name');
-          if (nInp) {
-            nInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(function() { nInp.focus(); }, 250);
-          }
-        };
-      }
-
-      var closeToggleBtn = document.getElementById('btnSupCloseToggle');
-      if (closeToggleBtn) {
-        closeToggleBtn.onclick = function() {
-          var tkt = getActiveSupportTicket();
-          if (!tkt) return;
-          tkt.status = (tkt.status === 'closed') ? 'open' : 'closed';
-          tkt.messages.push({
-            sender: 'system',
-            author: 'النظام',
-            time: formatShortTicketTime(),
-            text: tkt.status === 'closed' ? 'تم إغلاق التذكرة.' : 'تم إعادة فتح التذكرة.'
-          });
-          saveSupportTickets();
-          renderSupportPortal();
-          showMsg('msgSup', tkt.status === 'closed' ? 'تم إغلاق التذكرة ' + tkt.code + '.' : 'تم إعادة فتح التذكرة ' + tkt.code + '.', true);
-        };
-      }
-
-      var replyForm = document.getElementById('formSupReply');
-      if (replyForm) {
-        replyForm.onsubmit = function(e) {
-          if (e && e.preventDefault) e.preventDefault();
-          var repInp = document.getElementById('sup_reply_text');
-          var txt = repInp ? repInp.value.trim() : '';
-          if (!txt) return;
-          var tkt = getActiveSupportTicket();
-          if (!tkt) return;
-          if (tkt.status === 'closed') {
-            tkt.status = 'open';
-          }
-          var senderName = tkt.requesterName || 'المستفيد';
-          tkt.messages.push({
-            sender: 'user',
-            author: senderName,
-            time: formatShortTicketTime(),
-            text: txt
-          });
-          repInp.value = '';
-          saveSupportTickets();
-          renderSupportPortal();
-          showMsg('msgSup', 'تم إرسال ردك بنجاح وإضافته إلى التذكرة ' + tkt.code + '.', true);
-          return false;
-        };
-      }
-
-      var newTktForm = document.getElementById('formSupNewTicket');
-      if (newTktForm) {
-        newTktForm.onsubmit = function(e) {
-          if (e && e.preventDefault) e.preventDefault();
-          var rName = (document.getElementById('sup_new_name').value || '').trim();
-          var rId = normNum(document.getElementById('sup_new_id').value);
-          var rType = document.getElementById('sup_new_type').value;
-          var rSubj = (document.getElementById('sup_new_subject').value || '').trim();
-          var rMsg = (document.getElementById('sup_new_msg').value || '').trim();
-
-          if (!rName || !rId || !rSubj || !rMsg) {
-            showMsg('msgSup', 'يرجى تعبئة جميع الحقول المطلوبة لفتح تذكرة جديدة.', false);
-            return false;
-          }
-
-          var randCode = '#' + String(Math.floor(1000000 + Math.random() * 9000000));
-          var nowShort = formatShortTicketTime();
-          var createdStr = formatFullTicketCreated();
-
-          var createdTkt = {
-            code: randCode,
-            subject: rSubj,
-            requesterName: rName,
-            idNum: rId,
-            category: rType,
-            status: 'open',
-            createdAt: createdStr,
-            messages: [
-              {
-                sender: 'user',
-                author: rName,
-                time: nowShort,
-                text: rMsg
-              },
-              {
-                sender: 'agent',
-                author: 'فريق المتابعة والدعم',
-                time: nowShort,
-                text: 'تم استلام تذكرتك رقم ' + randCode + ' بنجاح، وسيتم مراجعة طلبك والرد عليك.'
-              }
-            ]
-          };
-
-          supportTickets.unshift(createdTkt);
-          activeSupportCode = randCode;
-          saveSupportTickets();
-          newTktForm.reset();
-          renderSupportPortal();
-          showMsg('msgSup', 'تم إنشاء التذكرة ' + randCode + ' بنجاح.', true);
-          var thBox = document.getElementById('supThreadBox');
-          if (thBox) thBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          return false;
-        };
-      }
-
-      var helpCard = document.getElementById('supCardBrowseHelp');
-      if (helpCard) {
-        helpCard.onclick = function() {
-          var hb = document.getElementById('supHelpBox');
-          if (!hb) return;
-          hb.style.display = (hb.style.display === 'none' || !hb.style.display) ? 'block' : 'none';
-        };
-      }
-
-      var allTktCard = document.getElementById('supCardViewAll');
-      if (allTktCard) {
-        allTktCard.onclick = function() {
-          var ab = document.getElementById('supAllTicketsBox');
-          if (ab) ab.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        };
-      }
-
-      var tktListBox = document.getElementById('supTicketsList');
-      if (tktListBox) {
-        tktListBox.onclick = function(e) {
-          if (!e || !e.target) return;
-          var codeAttr = e.target.getAttribute('data-open-sup-code');
-          if (!codeAttr) return;
-          activeSupportCode = codeAttr;
-          saveSupportTickets();
-          renderSupportPortal();
-          var topCard = document.querySelector('.sup-header-card');
-          if (topCard) topCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        };
-      }
-
-      var pubNavBtns = document.querySelectorAll('.pub-nav-pill[data-pub-sec]');
-      for (var p = 0; p < pubNavBtns.length; p++) {
-        pubNavBtns[p].onclick = function() {
-          var targetSec = this.getAttribute('data-pub-sec');
-          if (targetSec === 'reg' || targetSec === 'ver' || targetSec === 'self') {
-            goSec(targetSec);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        };
-      }
-    }
-
-    bindSupportEvents();
-    renderSupportPortal();
-
     if (hasSupabase()) {
         showMsg('msgDash', 'تم حفظ إعدادات Supabase وجاري المزامنة...', true);
         var pending = rows.length;
@@ -5085,6 +4687,548 @@
       initPortalApp();
       syncMenuDom();
     });
+
+    var K_SUP_TICKETS = 'nazihin_v2200_support_tickets';
+    var K_SUP_ACTIVE = 'nazihin_v2200_support_active';
+
+    var defaultSupportTickets = [
+      {
+        code: '#3563871',
+        subject: 'استفسار عن حالة التسجيل وتحديث البيانات',
+        requesterName: 'المستفيد',
+        idNum: '',
+        category: 'استفسار عن التسجيل',
+        status: 'open',
+        createdAt: '12 Dec, 2026 at 08:50 AM',
+        messages: [
+          {
+            sender: 'user',
+            author: 'المستفيد',
+            time: '08:50 AM, 12 Dec',
+            text: 'مرحباً بفريق الدعم، أستفسر عن حالة تسجيل الأسرة وتحديث رقم الجوال ومكان النزوح الحالي، وكيف يمكنني متابعة الطلب أو إرفاق توضيح إضافي؟'
+          },
+          {
+            sender: 'agent',
+            author: 'فريق المتابعة والدعم',
+            time: '08:52 AM, 12 Dec',
+            text: 'أهلاً بك، يرجى تزويدنا برقم الهوية أو تفاصيل الاستفسار/الشكوى هنا وسنقوم بمتابعة طلبك والرد عليك في أقرب وقت.'
+          }
+        ]
+      }
+    ];
+
+    var supportTickets = [];
+    var activeSupportCode = '#3563871';
+
+    function loadSupportTickets() {
+      try {
+        var raw = localStorage.getItem(K_SUP_TICKETS);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            supportTickets = parsed;
+          }
+        }
+      } catch (e) {}
+      if (!supportTickets.length) {
+        supportTickets = JSON.parse(JSON.stringify(defaultSupportTickets));
+      }
+      try {
+        var act = localStorage.getItem(K_SUP_ACTIVE);
+        if (act) activeSupportCode = act;
+      } catch (e2) {}
+      var found = false;
+      for (var i = 0; i < supportTickets.length; i++) {
+        if (supportTickets[i].code === activeSupportCode) {
+          found = true;
+          break;
+        }
+      }
+      if (!found && supportTickets.length > 0) {
+        activeSupportCode = supportTickets[0].code;
+      }
+    }
+
+    function saveSupportTickets() {
+      try {
+        localStorage.setItem(K_SUP_TICKETS, JSON.stringify(supportTickets));
+        localStorage.setItem(K_SUP_ACTIVE, activeSupportCode);
+      } catch (e) {}
+    }
+
+    function getActiveSupportTicket() {
+      for (var i = 0; i < supportTickets.length; i++) {
+        if (supportTickets[i].code === activeSupportCode) return supportTickets[i];
+      }
+      return supportTickets[0] || null;
+    }
+
+    function formatShortTicketTime() {
+      var d = new Date();
+      var monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var hrs = d.getHours();
+      var mins = pad2(d.getMinutes());
+      var ap = hrs >= 12 ? 'PM' : 'AM';
+      var hr12 = hrs % 12;
+      if (hr12 === 0) hr12 = 12;
+      return pad2(hr12) + ':' + mins + ' ' + ap + ', ' + d.getDate() + ' ' + monthsShort[d.getMonth()];
+    }
+
+    function formatFullTicketCreated() {
+      var d = new Date();
+      var monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var hrs = d.getHours();
+      var mins = pad2(d.getMinutes());
+      var ap = hrs >= 12 ? 'PM' : 'AM';
+      var hr12 = hrs % 12;
+      if (hr12 === 0) hr12 = 12;
+      return d.getDate() + ' ' + monthsShort[d.getMonth()] + ', ' + d.getFullYear() + ' at ' + pad2(hr12) + ':' + mins + ' ' + ap;
+    }
+
+    function renderSupportPortal() {
+      loadSupportTickets();
+      var tkt = getActiveSupportTicket();
+      if (!tkt) return;
+
+      var bcCode = document.getElementById('supBcCurrentCode');
+      var subjEl = document.getElementById('supActiveSubject');
+      var badgeEl = document.getElementById('supActiveCodeBadge');
+      var stBadge = document.getElementById('supActiveStatusBadge');
+      var metaEl = document.getElementById('supActiveCreatedMeta');
+      var closeBtn = document.getElementById('btnSupCloseToggle');
+      var cntBadge = document.getElementById('supTicketsCountBadge');
+
+      if (bcCode) bcCode.textContent = tkt.code;
+      if (subjEl) subjEl.textContent = tkt.subject;
+      if (badgeEl) badgeEl.textContent = tkt.code;
+      if (cntBadge) cntBadge.textContent = String(supportTickets.length);
+
+      var isClosed = (tkt.status === 'closed');
+      if (stBadge) {
+        stBadge.textContent = isClosed ? 'مغلقة' : 'قيد المعالجة';
+        stBadge.className = 'sup-status-badge ' + (isClosed ? 'closed' : 'open');
+      }
+      if (metaEl) {
+        var extraInfo = [];
+        if (tkt.requesterName) extraInfo.push(tkt.requesterName);
+        if (tkt.idNum) extraInfo.push('هوية: ' + tkt.idNum);
+        if (tkt.category) extraInfo.push(tkt.category);
+        metaEl.textContent = 'تم الإنشاء: ' + (tkt.createdAt || '') + (extraInfo.length ? ' • ' + extraInfo.join(' • ') : '');
+      }
+      if (closeBtn) {
+        closeBtn.textContent = isClosed ? 'إعادة فتح التذكرة' : 'إغلاق التذكرة';
+      }
+
+      var threadBox = document.getElementById('supThreadBox');
+      if (threadBox) {
+        threadBox.innerHTML = '';
+        var msgs = Array.isArray(tkt.messages) ? tkt.messages : [];
+        for (var i = 0; i < msgs.length; i++) {
+          var m = msgs[i];
+          var rowDiv = document.createElement('div');
+          var roleCls = (m.sender === 'user') ? 'user' : (m.sender === 'system' ? 'system' : 'agent');
+          rowDiv.className = 'sup-msg-row ' + roleCls;
+
+          var metaDiv = document.createElement('div');
+          metaDiv.className = 'sup-msg-meta';
+          metaDiv.textContent = (m.author || 'مستخدم') + ' • ' + (m.time || '');
+
+          var bubDiv = document.createElement('div');
+          bubDiv.className = 'sup-bubble';
+          bubDiv.textContent = m.text || '';
+
+          rowDiv.appendChild(metaDiv);
+          rowDiv.appendChild(bubDiv);
+          threadBox.appendChild(rowDiv);
+        }
+        threadBox.scrollTop = threadBox.scrollHeight;
+      }
+
+      var listEl = document.getElementById('supTicketsList');
+      if (listEl) {
+        listEl.innerHTML = '';
+        for (var j = 0; j < supportTickets.length; j++) {
+          var item = supportTickets[j];
+          var isAct = (item.code === tkt.code);
+          var rowItem = document.createElement('div');
+          rowItem.className = 'sup-tkt-item';
+          rowItem.style.borderColor = isAct ? 'var(--primary)' : 'var(--border)';
+
+          var leftInfo = document.createElement('div');
+          leftInfo.innerHTML =
+            '<div class="sup-tkt-item-title">' + esc(item.subject) + ' <span style="color:var(--primary);font-family:Tahoma,Arial,sans-serif;" dir="ltr">' + esc(item.code) + '</span></div>' +
+            '<div class="sup-tkt-item-sub">' + esc(item.category || '') + (item.idNum ? ' • هوية: ' + esc(item.idNum) : '') + ' • ' + esc(item.createdAt || '') + '</div>';
+
+          var rightActs = document.createElement('div');
+          rightActs.style.display = 'flex';
+          rightActs.style.gap = '6px';
+          rightActs.style.alignItems = 'center';
+
+          var stSpan = document.createElement('span');
+          stSpan.className = 'sup-status-badge ' + (item.status === 'closed' ? 'closed' : 'open');
+          stSpan.textContent = item.status === 'closed' ? 'مغلقة' : 'قيد المعالجة';
+
+          var openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = isAct ? 'btn gray' : 'btn blue';
+          openBtn.style.padding = '5px 12px';
+          openBtn.style.fontSize = '0.78rem';
+          openBtn.textContent = isAct ? 'مفتوحة حالياً' : 'فتح المحادثة';
+          openBtn.setAttribute('data-open-sup-code', item.code);
+
+          rightActs.appendChild(stSpan);
+          rightActs.appendChild(openBtn);
+          rowItem.appendChild(leftInfo);
+          rowItem.appendChild(rightActs);
+          listEl.appendChild(rowItem);
+        }
+      }
+    }
+
+    function bindSupportEvents() {
+      var bcHome = document.getElementById('supBcHome');
+      if (bcHome) bcHome.onclick = function() { goSec('reg'); };
+
+      var bcTickets = document.getElementById('supBcTickets');
+      if (bcTickets) {
+        bcTickets.onclick = function() {
+          var box = document.getElementById('supAllTicketsBox');
+          if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+      }
+
+      var searchBtn = document.getElementById('supSearchTktBtn');
+      var searchInp = document.getElementById('supSearchTktInp');
+      function runSupSearch() {
+        var q = searchInp ? searchInp.value.trim().toLowerCase() : '';
+        if (!q) {
+          showMsg('msgSup', 'أدخل رقم التذكرة أو رقم الهوية للبحث.', false);
+          return;
+        }
+        var cleanQ = q.replace(/^#/, '');
+        for (var i = 0; i < supportTickets.length; i++) {
+          var t = supportTickets[i];
+          var cClean = String(t.code || '').toLowerCase().replace(/^#/, '');
+          var idClean = String(t.idNum || '').toLowerCase();
+          if (cClean.indexOf(cleanQ) !== -1 || (idClean && idClean.indexOf(cleanQ) !== -1)) {
+            activeSupportCode = t.code;
+            saveSupportTickets();
+            renderSupportPortal();
+            showMsg('msgSup', 'تم العثور على التذكرة ' + t.code + '.', true);
+            return;
+          }
+        }
+        showMsg('msgSup', 'لم يتم العثور على تذكرة مطابقة لبحثك.', false);
+      }
+      if (searchBtn) searchBtn.onclick = runSupSearch;
+      if (searchInp) {
+        searchInp.onkeydown = function(e) {
+          if (e.key === 'Enter') {
+            if (e.preventDefault) e.preventDefault();
+            runSupSearch();
+          }
+        };
+      }
+
+      var focusReplyBtn = document.getElementById('btnSupFocusReply');
+      if (focusReplyBtn) {
+        focusReplyBtn.onclick = function() {
+          var repTxt = document.getElementById('sup_reply_text');
+          if (repTxt) {
+            repTxt.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(function() { repTxt.focus(); }, 250);
+          }
+        };
+      }
+
+      var newTktToggleBtn = document.getElementById('btnSupNewTicketToggle');
+      if (newTktToggleBtn) {
+        newTktToggleBtn.onclick = function() {
+          var nInp = document.getElementById('sup_new_name');
+          if (nInp) {
+            nInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(function() { nInp.focus(); }, 250);
+          }
+        };
+      }
+
+      var closeToggleBtn = document.getElementById('btnSupCloseToggle');
+      if (closeToggleBtn) {
+        closeToggleBtn.onclick = function() {
+          var tkt = getActiveSupportTicket();
+          if (!tkt) return;
+          tkt.status = (tkt.status === 'closed') ? 'open' : 'closed';
+          tkt.messages.push({
+            sender: 'system',
+            author: 'النظام',
+            time: formatShortTicketTime(),
+            text: tkt.status === 'closed' ? 'تم إغلاق التذكرة.' : 'تم إعادة فتح التذكرة.'
+          });
+          saveSupportTickets();
+          renderSupportPortal();
+          showMsg('msgSup', tkt.status === 'closed' ? 'تم إغلاق التذكرة ' + tkt.code + '.' : 'تم إعادة فتح التذكرة ' + tkt.code + '.', true);
+        };
+      }
+
+      var replyForm = document.getElementById('formSupReply');
+      if (replyForm) {
+        replyForm.onsubmit = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          var repInp = document.getElementById('sup_reply_text');
+          var txt = repInp ? repInp.value.trim() : '';
+          if (!txt) return;
+          var tkt = getActiveSupportTicket();
+          if (!tkt) return;
+          if (tkt.status === 'closed') {
+            tkt.status = 'open';
+          }
+          var senderName = tkt.requesterName || 'المستفيد';
+          tkt.messages.push({
+            sender: 'user',
+            author: senderName,
+            time: formatShortTicketTime(),
+            text: txt
+          });
+          repInp.value = '';
+          saveSupportTickets();
+          renderSupportPortal();
+          showMsg('msgSup', 'تم إرسال ردك بنجاح وإضافته إلى التذكرة ' + tkt.code + '.', true);
+          return false;
+        };
+      }
+
+      var newTktForm = document.getElementById('formSupNewTicket');
+      if (newTktForm) {
+        newTktForm.onsubmit = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          var rName = (document.getElementById('sup_new_name').value || '').trim();
+          var rId = normNum(document.getElementById('sup_new_id').value);
+          var rType = document.getElementById('sup_new_type').value;
+          var rSubj = (document.getElementById('sup_new_subject').value || '').trim();
+          var rMsg = (document.getElementById('sup_new_msg').value || '').trim();
+
+          if (!rName || !rId || !rSubj || !rMsg) {
+            showMsg('msgSup', 'يرجى تعبئة جميع الحقول المطلوبة لفتح تذكرة جديدة.', false);
+            return false;
+          }
+
+          var randCode = '#' + String(Math.floor(1000000 + Math.random() * 9000000));
+          var nowShort = formatShortTicketTime();
+          var createdStr = formatFullTicketCreated();
+
+          var createdTkt = {
+            code: randCode,
+            subject: rSubj,
+            requesterName: rName,
+            idNum: rId,
+            category: rType,
+            status: 'open',
+            createdAt: createdStr,
+            messages: [
+              {
+                sender: 'user',
+                author: rName,
+                time: nowShort,
+                text: rMsg
+              },
+              {
+                sender: 'agent',
+                author: 'فريق المتابعة والدعم',
+                time: nowShort,
+                text: 'تم استلام تذكرتك رقم ' + randCode + ' بنجاح، وسيتم مراجعة طلبك والرد عليك.'
+              }
+            ]
+          };
+
+          supportTickets.unshift(createdTkt);
+          activeSupportCode = randCode;
+          saveSupportTickets();
+          newTktForm.reset();
+          renderSupportPortal();
+          showMsg('msgSup', 'تم إنشاء التذكرة ' + randCode + ' بنجاح.', true);
+          var thBox = document.getElementById('supThreadBox');
+          if (thBox) thBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return false;
+        };
+      }
+
+      var helpCard = document.getElementById('supCardBrowseHelp');
+      if (helpCard) {
+        helpCard.onclick = function() {
+          var hb = document.getElementById('supHelpBox');
+          if (!hb) return;
+          hb.style.display = (hb.style.display === 'none' || !hb.style.display) ? 'block' : 'none';
+        };
+      }
+
+      var allTktCard = document.getElementById('supCardViewAll');
+      if (allTktCard) {
+        allTktCard.onclick = function() {
+          var ab = document.getElementById('supAllTicketsBox');
+          if (ab) ab.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+      }
+
+      var tktListBox = document.getElementById('supTicketsList');
+      if (tktListBox) {
+        tktListBox.onclick = function(e) {
+          if (!e || !e.target) return;
+          var codeAttr = e.target.getAttribute('data-open-sup-code');
+          if (!codeAttr) return;
+          activeSupportCode = codeAttr;
+          saveSupportTickets();
+          renderSupportPortal();
+          var topCard = document.querySelector('.sup-header-card');
+          if (topCard) topCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+      }
+
+      var pubNavBtns = document.querySelectorAll('.pub-nav-pill[data-pub-sec]');
+      for (var p = 0; p < pubNavBtns.length; p++) {
+        pubNavBtns[p].onclick = function() {
+          var targetSec = this.getAttribute('data-pub-sec');
+          if (targetSec === 'reg' || targetSec === 'ver' || targetSec === 'self') {
+            goSec(targetSec);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        };
+      }
+    }
+
+    bindSupportEvents();
+    renderSupportPortal();
+
+
+    function renderAdminSupportTickets() {
+      loadSupportTickets();
+      var listEl = document.getElementById('admSupTicketsList');
+      var cntEl = document.getElementById('admSupCount');
+      if (cntEl) cntEl.textContent = String(supportTickets.length);
+      if (!listEl) return;
+
+      listEl.innerHTML = '';
+      if (!supportTickets.length) {
+        listEl.innerHTML = '<div style="color:var(--text-muted);font-size:0.88rem;font-weight:700;text-align:center;padding:14px;">لا توجد استفسارات أو طلبات واردة حالياً.</div>';
+        return;
+      }
+
+      for (var i = 0; i < supportTickets.length; i++) {
+        var t = supportTickets[i];
+        var lastMsg = (Array.isArray(t.messages) && t.messages.length > 0) ? t.messages[t.messages.length - 1] : null;
+        var card = document.createElement('div');
+        card.className = 'sup-tkt-item';
+        card.style.flexDirection = 'column';
+        card.style.alignItems = 'stretch';
+        card.style.background = '#ffffff';
+
+        var topRow = document.createElement('div');
+        topRow.style.display = 'flex';
+        topRow.style.justifyContent = 'space-between';
+        topRow.style.alignItems = 'center';
+        topRow.style.flexWrap = 'wrap';
+        topRow.style.gap = '8px';
+
+        topRow.innerHTML =
+          '<div>' +
+            '<div class="sup-tkt-item-title">' + esc(t.subject) + ' <span style="color:var(--primary);" dir="ltr">' + esc(t.code) + '</span></div>' +
+            '<div class="sup-tkt-item-sub">المواطن: ' + esc(t.requesterName || 'مواطن') + (t.idNum ? ' • هوية: ' + esc(t.idNum) : '') + ' • ' + esc(t.category || '') + ' • ' + esc(t.createdAt || '') + '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;align-items:center;">' +
+            '<span class="sup-status-badge ' + (t.status === 'closed' ? 'closed' : 'open') + '">' + (t.status === 'closed' ? 'مغلقة' : 'قيد المعالجة') + '</span>' +
+            '<button type="button" class="btn gray" style="padding:5px 10px;font-size:0.78rem;" data-adm-toggle-sup="' + esc(t.code) + '">' + (t.status === 'closed' ? 'إعادة فتح' : 'إغلاق') + '</button>' +
+          '</div>';
+
+        var msgPreview = document.createElement('div');
+        msgPreview.style.marginTop = '8px';
+        msgPreview.style.padding = '10px 12px';
+        msgPreview.style.borderRadius = '10px';
+        msgPreview.style.background = '#f8fafc';
+        msgPreview.style.border = '1px solid var(--border)';
+        msgPreview.style.fontSize = '0.84rem';
+        msgPreview.style.fontWeight = '700';
+        msgPreview.style.color = 'var(--text)';
+        msgPreview.textContent = lastMsg ? ((lastMsg.author || '') + ': ' + (lastMsg.text || '')) : 'لا توجد رسائل';
+
+        var replyBox = document.createElement('div');
+        replyBox.style.display = 'flex';
+        replyBox.style.gap = '8px';
+        replyBox.style.marginTop = '8px';
+        replyBox.innerHTML =
+          '<input type="text" placeholder="اكتب رد الإدارة على هذا الاستفسار..." data-adm-reply-inp="' + esc(t.code) + '" style="flex:1;padding:8px 12px;font-size:0.84rem;background:#fff;">' +
+          '<button type="button" class="btn blue" style="padding:8px 14px;font-size:0.82rem;" data-adm-reply-btn="' + esc(t.code) + '">إرسال الرد</button>';
+
+        card.appendChild(topRow);
+        card.appendChild(msgPreview);
+        card.appendChild(replyBox);
+        listEl.appendChild(card);
+      }
+    }
+
+    var origRenderSupportPortal = renderSupportPortal;
+    renderSupportPortal = function() {
+      origRenderSupportPortal();
+      renderAdminSupportTickets();
+    };
+
+    var admSupList = document.getElementById('admSupTicketsList');
+    if (admSupList) {
+      admSupList.onclick = function(e) {
+        if (!e || !e.target) return;
+        var tCode = e.target.getAttribute('data-adm-reply-btn');
+        if (tCode) {
+          var inp = admSupList.querySelector('input[data-adm-reply-inp="' + tCode + '"]');
+          var txt = inp ? inp.value.trim() : '';
+          if (!txt) return;
+          for (var i = 0; i < supportTickets.length; i++) {
+            if (supportTickets[i].code === tCode) {
+              supportTickets[i].messages.push({
+                sender: 'agent',
+                author: 'الإدارة',
+                time: formatShortTicketTime(),
+                text: txt
+              });
+              if (inp) inp.value = '';
+              saveSupportTickets();
+              renderSupportPortal();
+              showMsg('msgSupAdm', 'تم إرسال رد الإدارة على التذكرة ' + tCode + '.', true);
+              break;
+            }
+          }
+          return;
+        }
+        var togCode = e.target.getAttribute('data-adm-toggle-sup');
+        if (togCode) {
+          for (var j = 0; j < supportTickets.length; j++) {
+            if (supportTickets[j].code === togCode) {
+              supportTickets[j].status = (supportTickets[j].status === 'closed') ? 'open' : 'closed';
+              saveSupportTickets();
+              renderSupportPortal();
+              showMsg('msgSupAdm', 'تم تحديث حالة التذكرة ' + togCode + '.', true);
+              break;
+            }
+          }
+        }
+      };
+    }
+
+    var btnTogSupAdm = document.getElementById('btnToggleSupAdmSec');
+    if (btnTogSupAdm) {
+      btnTogSupAdm.onclick = function() {
+        var b = document.getElementById('supAdmCollapseBody');
+        if (!b) return;
+        var open = b.classList.contains('open');
+        if (open) {
+          b.classList.remove('open');
+          btnTogSupAdm.textContent = 'فتح القسم';
+        } else {
+          b.classList.add('open');
+          btnTogSupAdm.textContent = 'طي القسم';
+          renderAdminSupportTickets();
+        }
+      };
+    }
+
+    renderAdminSupportTickets();
 
     var K_REG_CLOSED = 'nazihin_v2200_reg_closed';
     var K_REG_NOTE = 'nazihin_v2200_reg_note';
