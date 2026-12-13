@@ -1419,60 +1419,6 @@
     font-weight: 600;
   }
 
-  /* Bottom Quick Page Links (3 public pages only: reg, ver, self — NEVER admin) */
-  .bottom-public-nav {
-    display: none;
-    max-width: 780px;
-    margin: 18px auto 6px;
-    padding: 14px 16px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs);
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .bottom-public-nav.show {
-    display: flex;
-  }
-  .bottom-public-nav-label {
-    font-size: 0.82rem;
-    font-weight: 800;
-    color: var(--text-muted);
-  }
-  .bottom-public-nav-links {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    flex: 1;
-    justify-content: flex-end;
-  }
-  .pub-nav-pill {
-    background: var(--surface-muted);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 8px 14px;
-    font-family: inherit;
-    font-size: 0.86rem;
-    font-weight: 800;
-    cursor: pointer;
-    transition: all 0.18s ease;
-  }
-  .pub-nav-pill:hover {
-    border-color: var(--primary-border);
-    background: var(--primary-soft);
-    color: var(--primary);
-  }
-  .pub-nav-pill.is-current {
-    background: linear-gradient(135deg, #1b5e9e 0%, #2563eb 100%);
-    color: #ffffff;
-    border-color: transparent;
-  }
-
   /* Footer Copyright */
   .site-footer {
     text-align: center;
@@ -1757,21 +1703,23 @@
 
         <div id="msgSup" class="msg"></div>
 
-        <!-- View 1: New Citizen Inquiry / Complaint -->
+        <!-- View 1: New Citizen Inquiry / Complaint (Registered Citizens Only) -->
         <div id="supCitizenNewBox" class="card">
           <div class="card-title"><span class="title-accent">إرسال استفسار أو شكوى جديدة</span></div>
-          <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px;">أدخل بياناتك ورقم هويتك بدقة لفتح سجل خاص بك، ويمكنك متابعة رد الإدارة لاحقاً عبر رقم الهوية.</p>
+          <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px;">هذه الخدمة مخصصة للمواطنين المسجلين في المنظومة فقط. أدخل رقم هويتك ليتم جلب بياناتك تلقائياً.</p>
           <form id="formSupNewTicket">
             <div class="grid2">
               <div class="row">
-                <label for="sup_new_name">الاسم الرباعي *</label>
-                <input type="text" id="sup_new_name" required placeholder="مثال: محمد أحمد علي محمود">
+                <label for="sup_new_id">رقم الهوية المسجل *</label>
+                <input type="text" id="sup_new_id" required placeholder="أدخل رقم الهوية للتحقق التلقائي...">
               </div>
               <div class="row">
-                <label for="sup_new_id">رقم الهوية *</label>
-                <input type="text" id="sup_new_id" required placeholder="مثال: 901234567">
+                <label for="sup_new_name">الاسم الرباعي (يظهر تلقائياً للمسجلين) *</label>
+                <input type="text" id="sup_new_name" required readonly style="background:#f1f5f9;color:#0f172a;font-weight:700;" placeholder="سيظهر اسمك تلقائياً عند إدخال رقم الهوية المسجل">
               </div>
             </div>
+            <div id="supCitizenVerifiedCard" style="display:none;margin-bottom:14px;padding:11px 14px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.85rem;font-weight:700;"></div>
+            <div id="supCitizenUnregWarn" style="display:none;margin-bottom:14px;padding:11px 14px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:0.85rem;font-weight:700;">رقم الهوية غير مسجل في المنظومة — خدمة الاستفسارات والشكاوى متاحة للمواطنين المسجلين فقط.</div>
             <div class="grid2">
               <div class="row">
                 <label for="sup_new_type">نوع الطلب *</label>
@@ -2174,15 +2122,6 @@
     </section>
   </main>
 
-  <div style="padding:0 16px;">
-    <div id="bottomPublicNav" class="bottom-public-nav" aria-label="روابط الصفحات السريعة">
-      <span class="bottom-public-nav-label">صفحات المنظومة</span>
-      <div class="bottom-public-nav-links">
-        <button type="button" id="botNavReg" class="pub-nav-pill" data-pub-sec="reg">تسجيل أسرة</button>
-        <button type="button" id="botNavVer" class="pub-nav-pill" data-pub-sec="ver">بحث برقم الهوية</button>
-        <button type="button" id="botNavSelf" class="pub-nav-pill" data-pub-sec="self">تحديث بياناتي</button>
-      </div>
-    </div>
   </div>
   <footer class="site-footer">حقوق النشر محفوظة – Ibrahem@2026</footer>
 
@@ -2215,13 +2154,21 @@
     var titles = { reg: 'تسجيل أسرة', ver: 'بحث برقم الهوية', self: 'تحديث بياناتي', sup: 'استفسارات وشكاوى', adm: 'إدارة', sup_adm: 'إدارة الاستفسارات والشكاوى' };
 
     function syncAdminMenuVisibility() {
-      var showAdmLinks = Boolean(authed || hasAdminSecretHash());
+      var isAdminMode = Boolean(curSec === 'adm' || curSec === 'sup_adm' || authed || hasAdminSecretHash());
+      var showAdmLinks = isAdminMode;
       var dbLink = document.getElementById('nav_db_admin');
       var admLink = document.getElementById('nav_adm');
       var supAdmLink = document.getElementById('nav_sup_adm');
       if (dbLink) dbLink.style.display = showAdmLinks ? 'flex' : 'none';
       if (admLink) admLink.style.display = showAdmLinks ? 'flex' : 'none';
       if (supAdmLink) supAdmLink.style.display = showAdmLinks ? 'flex' : 'none';
+
+      var citizenNavIds = ['nav_reg', 'nav_ver', 'nav_self', 'nav_sup'];
+      var hideCitizenOnAdmin = Boolean(curSec === 'adm' || curSec === 'sup_adm');
+      for (var c = 0; c < citizenNavIds.length; c++) {
+        var cEl = document.getElementById(citizenNavIds[c]);
+        if (cEl) cEl.style.display = hideCitizenOnAdmin ? 'none' : 'flex';
+      }
     }
 
     function syncMenuDom() {
@@ -2374,7 +2321,7 @@
         cnt: Number(item.cnt || item.members || 1) || 1,
         house: item.house || item['منزل'] || item.housing || 'مركز إيواء / مدرسة',
         loc: item.loc || item.location || '',
-        notes: String(item.notes || item['ملاحظات'] || '').replace(/\s*\[REG_(?:PENDING|APPROVED)\]/g, '').trim(),
+        notes: stripTicketTags(item.notes || item['ملاحظات'] || ''),
         regDate: item.regDate || item.reg_date || '',
         regTime: item.regTime || item.reg_time || ''
       };
@@ -2394,6 +2341,7 @@
         if (typeof onDone === 'function') onDone(false, '');
         return;
       }
+      var cleanDbNotes = stripTicketTags(rec.notes || '');
       var payload = {
         id: String(rec.id),
         name: rec.name,
@@ -2402,7 +2350,7 @@
         cnt: rec.cnt,
         house: rec.house,
         loc: rec.loc,
-        notes: rec.notes,
+        notes: cleanDbNotes,
         reg_date: rec.regDate,
         reg_time: rec.regTime
       };
@@ -2525,6 +2473,7 @@
         if (typeof onDone === 'function') onDone(false, '');
         return;
       }
+      var cleanUpdNotes = stripTicketTags(rec.notes || '');
       var payload = {
         name: rec.name,
         id_num: rec.idNum,
@@ -2532,7 +2481,7 @@
         cnt: rec.cnt,
         house: rec.house,
         loc: rec.loc,
-        notes: rec.notes,
+        notes: cleanUpdNotes,
         reg_date: rec.regDate,
         reg_time: rec.regTime
       };
@@ -3174,22 +3123,7 @@
         var srvEl = document.getElementById('srv_' + sk);
         if (srvEl) srvEl.style.display = (curSec === sk) ? 'flex' : 'none';
       }
-      var botNav = document.getElementById('bottomPublicNav');
-      if (botNav) {
-        var isThreePages = (curSec === 'reg' || curSec === 'ver' || curSec === 'self' || curSec === 'sup');
-        if (isThreePages) {
-          botNav.classList.add('show');
-          var pubIds = ['reg', 'ver', 'self'];
-          for (var pb = 0; pb < pubIds.length; pb++) {
-            var pBtn = document.getElementById('botNav' + pubIds[pb].charAt(0).toUpperCase() + pubIds[pb].slice(1));
-            if (pBtn) {
-              pBtn.className = 'pub-nav-pill' + (curSec === pubIds[pb] ? ' is-current' : '');
-            }
-          }
-        } else {
-          botNav.classList.remove('show');
-        }
-      }
+
       if (curSec === 'sup') {
         renderSupportPortal();
       }
@@ -4751,6 +4685,42 @@
       }
     }
 
+    function lookupRegisteredCitizenForSupport() {
+      var idInp = document.getElementById('sup_new_id');
+      var nameInp = document.getElementById('sup_new_name');
+      var cardOk = document.getElementById('supCitizenVerifiedCard');
+      var cardErr = document.getElementById('supCitizenUnregWarn');
+      var btnSub = document.getElementById('btnSupCreateTicket');
+      if (!idInp || !nameInp) return null;
+
+      var cleanId = normNum(idInp.value);
+      if (!cleanId || cleanId.length < 4) {
+        nameInp.value = '';
+        if (cardOk) cardOk.style.display = 'none';
+        if (cardErr) cardErr.style.display = 'none';
+        if (btnSub) btnSub.disabled = false;
+        return null;
+      }
+
+      var fam = findRecordByIdNum(cleanId, null);
+      if (fam) {
+        nameInp.value = fam.name || '';
+        if (cardOk) {
+          cardOk.textContent = '✓ مواطن مسجل: ' + fam.name + (fam.loc ? ' • السكن: ' + fam.loc : '') + (fam.phone ? ' • الجوال: ' + fam.phone : '');
+          cardOk.style.display = 'block';
+        }
+        if (cardErr) cardErr.style.display = 'none';
+        if (btnSub) btnSub.disabled = false;
+        return fam;
+      } else {
+        nameInp.value = '';
+        if (cardOk) cardOk.style.display = 'none';
+        if (cardErr) cardErr.style.display = cleanId.length >= 7 ? 'block' : 'none';
+        if (btnSub) btnSub.disabled = (cleanId.length >= 7);
+        return null;
+      }
+    }
+
     function renderCitizenTicketsForId(idNumberClean) {
       loadSupportTickets();
       var resArea = document.getElementById('supCitizenResultsArea');
@@ -4765,6 +4735,23 @@
         return;
       }
 
+      var regRec = findRecordByIdNum(cleanId, null);
+      if (!regRec && hasSupabase() && !window._sbSupLookupOnce) {
+        window._sbSupLookupOnce = true;
+        showMsg('msgSup', 'جاري التحقق من بيانات الهوية في قاعدة البيانات...', true);
+        pullFromSupabase(function() {
+          renderCitizenTicketsForId(cleanId);
+          window._sbSupLookupOnce = false;
+        });
+        return;
+      }
+
+      if (!regRec) {
+        resArea.style.display = 'none';
+        showMsg('msgSup', 'رقم الهوية المدخل غير مسجل في المنظومة — المتابعة متاحة للمواطنين المسجلين فقط.', false);
+        return;
+      }
+
       currentCitizenLookupId = cleanId;
       var myTickets = [];
       for (var i = 0; i < supportTickets.length; i++) {
@@ -4776,14 +4763,16 @@
       resArea.style.display = 'block';
       listEl.innerHTML = '';
 
+      var ownerName = regRec.name || (myTickets[0] && myTickets[0].requesterName) || 'المواطن';
+      var extraInfo = (regRec.loc ? ' • السكن: ' + regRec.loc : '') + (regRec.phone ? ' • الجوال: ' + regRec.phone : '');
+
       if (!myTickets.length) {
-        sumBar.textContent = 'رقم الهوية: ' + cleanId + ' — لا توجد استفسارات أو شكاوى مسجلة لهذا الرقم حتى الآن.';
+        sumBar.textContent = 'بيانات المسجل: ' + ownerName + ' (هوية: ' + cleanId + extraInfo + ') — لا توجد استفسارات أو شكاوى مسجلة حتى الآن.';
         listEl.innerHTML = '<div style="text-align:center;padding:18px;color:var(--text-muted);font-weight:700;">يمكنك إرسال استفسار أو شكوى جديدة من تبويب «إرسال استفسار أو شكوى جديدة».</div>';
         return;
       }
 
-      var ownerName = myTickets[0].requesterName || 'المواطن';
-      sumBar.textContent = 'سجل المواطن: ' + ownerName + ' (رقم الهوية: ' + cleanId + ') — عدد الاستفسارات/الشكاوى: ' + myTickets.length;
+      sumBar.textContent = 'بيانات المسجل: ' + ownerName + ' (هوية: ' + cleanId + extraInfo + ') — عدد الاستفسارات/الشكاوى: ' + myTickets.length;
 
       for (var j = 0; j < myTickets.length; j++) {
         var t = myTickets[j];
@@ -4941,12 +4930,33 @@
         };
       }
 
+      var supNewIdInp = document.getElementById('sup_new_id');
+      if (supNewIdInp) {
+        supNewIdInp.oninput = function() {
+          lookupRegisteredCitizenForSupport();
+        };
+        supNewIdInp.onblur = function() {
+          var famNow = lookupRegisteredCitizenForSupport();
+          var valNow = normNum(supNewIdInp.value);
+          if (!famNow && valNow.length >= 7 && hasSupabase()) {
+            pullFromSupabase(function() {
+              lookupRegisteredCitizenForSupport();
+            });
+          }
+        };
+      }
+
       var newTktForm = document.getElementById('formSupNewTicket');
       if (newTktForm) {
         newTktForm.onsubmit = function(e) {
           if (e && e.preventDefault) e.preventDefault();
-          var rName = (document.getElementById('sup_new_name').value || '').trim();
           var rId = normNum(document.getElementById('sup_new_id').value);
+          var regCitizen = findRecordByIdNum(rId, null);
+          if (!regCitizen) {
+            showMsg('msgSup', 'عذراً، رقم الهوية غير مسجل في المنظومة. لا يُسمح بإرسال استفسار أو شكوى إلا للمواطنين المسجلين فقط.', false);
+            return false;
+          }
+          var rName = regCitizen.name || (document.getElementById('sup_new_name').value || '').trim();
           var rType = document.getElementById('sup_new_type').value;
           var rSubj = (document.getElementById('sup_new_subject').value || '').trim();
           var rMsg = (document.getElementById('sup_new_msg').value || '').trim();
@@ -4981,7 +4991,7 @@
           loadSupportTickets();
           supportTickets.unshift(createdTkt);
           saveSupportTickets();
-          newTktForm.reset();
+          newTktForm.reset(); var vC = document.getElementById('supCitizenVerifiedCard'); if (vC) vC.style.display = 'none';
 
           if (searchIdInp) searchIdInp.value = rId;
           switchCitizenSupportTab('track');
@@ -5080,16 +5090,7 @@
         btnSupAdmBackMain.onclick = function() { goSec('adm'); };
       }
 
-      var pubNavBtns = document.querySelectorAll('.pub-nav-pill[data-pub-sec]');
-      for (var p = 0; p < pubNavBtns.length; p++) {
-        pubNavBtns[p].onclick = function() {
-          var targetSec = this.getAttribute('data-pub-sec');
-          if (targetSec === 'reg' || targetSec === 'ver' || targetSec === 'self') {
-            goSec(targetSec);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        };
-      }
+
     }
 
     bindSupportEvents();
@@ -5310,4 +5311,4 @@
     }
   </script>
 </body>
-  </html>
+              </html>
