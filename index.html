@@ -1522,6 +1522,14 @@
       <button type="button" id="nav_ver" class="m-btn" data-sec="ver">بحث برقم الهوية</button>
       <button type="button" id="nav_self" class="m-btn" data-sec="self">تحديث بياناتي</button>
       <button type="button" id="nav_sup" class="m-btn" data-sec="sup">استفسارات وشكاوى</button>
+      <button type="button" id="nav_adm" class="m-btn admin-db-link" data-sec="adm" style="display:none;">
+        <span>لوحة الإدارة</span>
+        <span class="m-badge">إدارة</span>
+      </button>
+      <button type="button" id="nav_sup_adm" class="m-btn admin-db-link" data-sec="sup_adm" style="display:none;">
+        <span>إدارة الاستفسارات والشكاوى</span>
+        <span class="m-badge" id="menuSupAdmBadge">0</span>
+      </button>
       <a href="db.html" target="_blank" rel="noopener" id="nav_db_admin" class="m-btn admin-db-link" style="display:none;">
         <span>قاعدة البيانات</span>
         <span class="m-badge">إدارة</span>
@@ -1740,60 +1748,24 @@
 
     <section id="sec_sup" class="sec">
       <div class="form-card-narrow">
-        <div class="sup-breadcrumb">
-          <div class="sup-breadcrumb-trail">
-            <button type="button" id="supBcHome">الرئيسية</button>
-            <span>›</span>
-            <button type="button" id="supBcTickets">التذاكر</button>
-            <span>›</span>
-            <span id="supBcCurrentCode" dir="ltr">#3563871</span>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <input type="text" id="supSearchTktInp" placeholder="بحث برقم التذكرة أو الهوية..." style="padding:5px 10px;font-size:0.8rem;width:175px;background:#fff;">
-            <button type="button" id="supSearchTktBtn" class="btn blue" style="padding:5px 12px;font-size:0.8rem;">بحث</button>
-          </div>
-        </div>
-
-        <div class="sup-header-card">
-          <div class="sup-title-row">
-            <div>
-              <div class="sup-main-title">
-                <span id="supActiveSubject">استفسار / شكوى حول التسجيل والتحديث</span>
-                <span id="supActiveCodeBadge" class="sup-tkt-pill" dir="ltr">#3563871</span>
-                <span id="supActiveStatusBadge" class="sup-status-badge open">قيد المعالجة</span>
-              </div>
-              <div id="supActiveCreatedMeta" class="sup-created-meta">تم الإنشاء بتاريخ 12 Dec, 2026 • عبر المنصة</div>
-            </div>
-            <div class="sup-actions-bar">
-              <button type="button" id="btnSupFocusReply" class="btn blue" style="padding:7px 14px;font-size:0.84rem;">رد (Reply)</button>
-              <button type="button" id="btnSupNewTicketToggle" class="btn green" style="padding:7px 14px;font-size:0.84rem;">+ استفسار / شكوى جديدة</button>
-              <button type="button" id="btnSupCloseToggle" class="btn gray" style="padding:7px 14px;font-size:0.84rem;">إغلاق التذكرة</button>
-            </div>
+        <div class="card" style="padding:18px 20px;margin-bottom:16px;">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" id="btnSupTabNew" class="btn blue" style="flex:1;min-width:160px;">+ إرسال استفسار أو شكوى جديدة</button>
+            <button type="button" id="btnSupTabTrack" class="btn gray" style="flex:1;min-width:160px;">متابعة استفساراتي برقم الهوية</button>
           </div>
         </div>
 
         <div id="msgSup" class="msg"></div>
 
-        <div id="supThreadBox" class="sup-thread-box" aria-live="polite"></div>
-
-        <div class="card" style="padding:18px 20px;margin-bottom:16px;">
-          <div class="card-title" style="margin-bottom:12px;padding-bottom:10px;"><span class="title-accent">إرسال رد على التذكرة الحالية</span></div>
-          <form id="formSupReply">
-            <div class="row">
-              <label for="sup_reply_text">نص الرد أو التوضيح *</label>
-              <textarea id="sup_reply_text" placeholder="اكتب ردك أو توضيحك هنا..." required></textarea>
-            </div>
-            <button type="submit" id="btnSupSendReply" class="btn blue">إرسال الرد</button>
-          </form>
-        </div>
-
-        <div id="supNewTicketPanel" class="card" style="padding:18px 20px;margin-bottom:16px;">
-          <div class="card-title" style="margin-bottom:12px;padding-bottom:10px;"><span class="title-accent">فتح تذكرة استفسار أو شكوى جديدة</span></div>
+        <!-- View 1: New Citizen Inquiry / Complaint -->
+        <div id="supCitizenNewBox" class="card">
+          <div class="card-title"><span class="title-accent">إرسال استفسار أو شكوى جديدة</span></div>
+          <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px;">أدخل بياناتك ورقم هويتك بدقة لفتح سجل خاص بك، ويمكنك متابعة رد الإدارة لاحقاً عبر رقم الهوية.</p>
           <form id="formSupNewTicket">
             <div class="grid2">
               <div class="row">
-                <label for="sup_new_name">الاسم الكامل *</label>
-                <input type="text" id="sup_new_name" required placeholder="مثال: إبراهيم المبحوح">
+                <label for="sup_new_name">الاسم الرباعي *</label>
+                <input type="text" id="sup_new_name" required placeholder="مثال: محمد أحمد علي محمود">
               </div>
               <div class="row">
                 <label for="sup_new_id">رقم الهوية *</label>
@@ -1802,50 +1774,40 @@
             </div>
             <div class="grid2">
               <div class="row">
-                <label for="sup_new_type">التصنيف *</label>
+                <label for="sup_new_type">نوع الطلب *</label>
                 <select id="sup_new_type">
                   <option value="استفسار عن التسجيل">استفسار عن التسجيل</option>
                   <option value="شكوى بخصوص البيانات أو التحديث">شكوى بخصوص البيانات أو التحديث</option>
                   <option value="استفسار عن المساعدات">استفسار عن المساعدات</option>
-                  <option value="مراجعة يدوية / أخرى">مراجعة يدوية / أخرى</option>
+                  <option value="أخرى">أخرى</option>
                 </select>
               </div>
               <div class="row">
                 <label for="sup_new_subject">عنوان الاستفسار أو الشكوى *</label>
-                <input type="text" id="sup_new_subject" required placeholder="مثال: متابعة حالة تحديث بيانات الأسرة">
+                <input type="text" id="sup_new_subject" required placeholder="مثال: استفسار عن حالة تحديث البيانات">
               </div>
             </div>
             <div class="row">
               <label for="sup_new_msg">تفاصيل الاستفسار أو الشكوى *</label>
-              <textarea id="sup_new_msg" required placeholder="اشرح استفسارك أو شكواك بوضوح..."></textarea>
+              <textarea id="sup_new_msg" required placeholder="اكتب تفاصيل استفسارك أو شكواك هنا بوضوح..."></textarea>
             </div>
-            <button type="submit" id="btnSupCreateTicket" class="btn green full">إنشاء التذكرة وبدء المحادثة</button>
+            <button type="submit" id="btnSupCreateTicket" class="btn green full">إرسال الاستفسار / الشكوى</button>
           </form>
         </div>
 
-        <div class="sup-quick-grid">
-          <button type="button" id="supCardBrowseHelp" class="sup-quick-card">
-            <strong>الأسئلة الشائعة والتعليمات</strong>
-            <span>تعرف على خطوات التسجيل والتحقق وتحديث البيانات</span>
-          </button>
-          <button type="button" id="supCardViewAll" class="sup-quick-card">
-            <strong>عرض جميع التذاكر (<span id="supTicketsCountBadge">1</span>)</strong>
-            <span>متابعة تذاكرك السابقة والانتقال بين المحادثات</span>
-          </button>
-        </div>
+        <!-- View 2: Citizen Lookup by ID Number ONLY (Isolated per Citizen ID) -->
+        <div id="supCitizenTrackBox" class="card" style="display:none;">
+          <div class="card-title"><span class="title-accent">متابعة استفساراتي وشكاوى برقم الهوية</span></div>
+          <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px;">أدخل رقم هويتك لعرض السجل الخاص باستفساراتك وشكاويك وردود الإدارة عليها.</p>
+          <div class="vbar" style="margin-bottom:16px;">
+            <input type="text" id="supSearchIdInp" placeholder="أدخل رقم الهوية الخاص بك...">
+            <button type="button" id="supSearchIdBtn" class="btn blue">عرض استفساراتي</button>
+          </div>
 
-        <div id="supHelpBox" class="card" style="display:none;padding:16px 18px;margin-bottom:16px;">
-          <div class="card-title" style="margin-bottom:10px;padding-bottom:8px;"><span class="title-accent">إرشادات سريعة للمستفيدين</span></div>
-          <p style="font-size:0.86rem;color:var(--text-secondary);line-height:1.7;">
-            • <strong>التسجيل:</strong> أدخل بيانات رب الأسرة ورقم الهوية والجوال ومكان النزوح الحالي بدقة.<br>
-            • <strong>البحث والتحقق:</strong> استعلم برقم الهوية لعرض حالة التسجيل وحفظ صورة الإيصال.<br>
-            • <strong>تحديث البيانات:</strong> حدّث بياناتك برقم الهوية ورقم الجوال المسجل واحتفظ برقم التذكرة.
-          </p>
-        </div>
-
-        <div id="supAllTicketsBox" class="card" style="padding:16px 18px;margin-bottom:16px;">
-          <div class="card-title" style="margin-bottom:10px;padding-bottom:8px;"><span class="title-accent">سجل تذاكر الاستفسارات والشكاوى</span></div>
-          <div id="supTicketsList" class="sup-tkt-list"></div>
+          <div id="supCitizenResultsArea" style="display:none;">
+            <div id="supCitizenSummaryBar" style="background:var(--primary-soft);border:1px solid var(--primary-border);color:var(--primary-hover);padding:10px 14px;border-radius:10px;font-size:0.86rem;font-weight:800;margin-bottom:14px;"></div>
+            <div id="supCitizenTicketsList" style="display:flex;flex-direction:column;gap:14px;"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -2188,16 +2150,26 @@
             </div>
           </div>
         </div>
-        <div class="card" style="margin-top:20px;">
-          <div class="card-title">
-            <span class="title-accent">استفسارات وطلبات المواطنين (<span id="admSupCount">0</span>)</span>
-            <button type="button" id="btnToggleSupAdmSec" class="btn blue" aria-expanded="true" aria-controls="supAdmCollapseBody">طي القسم</button>
-          </div>
-          <div id="supAdmCollapseBody" class="aid-collapse-body open">
-            <div id="msgSupAdm" class="msg"></div>
-            <div id="admSupTicketsList" class="sup-tkt-list"></div>
+      </div>
+    </section>
+    <section id="sec_sup_adm" class="sec">
+      <div class="card">
+        <div class="card-title">
+          <span class="title-accent">إدارة استفسارات وشكاوى المواطنين (<span id="admSupCount">0</span>)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btnSupAdmBackMain" class="btn gray">العودة للوحة الإدارة</button>
           </div>
         </div>
+        <div id="msgSupAdm" class="msg"></div>
+        <div class="toolbar">
+          <input type="search" id="qAdmSupSearch" class="search" placeholder="بحث بالاسم، رقم الهوية، رقم التذكرة، أو الموضوع...">
+          <select id="fAdmSupStatus" style="max-width:190px;background:#fff;">
+            <option value="">كل الحالات</option>
+            <option value="open">قيد المعالجة</option>
+            <option value="closed">مغلقة</option>
+          </select>
+        </div>
+        <div id="admSupTicketsList" style="display:flex;flex-direction:column;gap:14px;"></div>
       </div>
     </section>
   </main>
@@ -2240,13 +2212,16 @@
     var curSec = 'reg';
     var lastVerified = null;
 
-    var titles = { reg: 'تسجيل أسرة', ver: 'بحث برقم الهوية', self: 'تحديث بياناتي', sup: 'استفسارات وشكاوى', adm: 'إدارة' };
+    var titles = { reg: 'تسجيل أسرة', ver: 'بحث برقم الهوية', self: 'تحديث بياناتي', sup: 'استفسارات وشكاوى', adm: 'إدارة', sup_adm: 'إدارة الاستفسارات والشكاوى' };
 
     function syncAdminMenuVisibility() {
+      var showAdmLinks = Boolean(authed || hasAdminSecretHash());
       var dbLink = document.getElementById('nav_db_admin');
-      if (dbLink) {
-        dbLink.style.display = (authed && curSec === 'adm') ? 'flex' : 'none';
-      }
+      var admLink = document.getElementById('nav_adm');
+      var supAdmLink = document.getElementById('nav_sup_adm');
+      if (dbLink) dbLink.style.display = showAdmLinks ? 'flex' : 'none';
+      if (admLink) admLink.style.display = showAdmLinks ? 'flex' : 'none';
+      if (supAdmLink) supAdmLink.style.display = showAdmLinks ? 'flex' : 'none';
     }
 
     function syncMenuDom() {
@@ -3162,18 +3137,26 @@
         heroSubEl.style.display = 'block';
         heroSubEl.textContent = 'إدارة';
         heroDescEl.style.display = 'none';
+      } else if (secName === 'sup_adm') {
+        heroTitleEl.textContent = 'منظومة حصر وتسجيل النازحين';
+        heroSubEl.style.display = 'block';
+        heroSubEl.textContent = 'إدارة استفسارات وشكاوى المواطنين';
+        heroDescEl.style.display = 'none';
       }
     }
 
     var K_CUR_SEC = 'nazihin_v2200_cur_sec';
 
     function goSec(s) {
-      if (s === 'adm' && !hasAdminSecretHash() && !authed) {
+      if ((s === 'adm' || s === 'sup_adm') && !hasAdminSecretHash() && !authed) {
         s = 'reg';
+      }
+      if (s === 'sup_adm' && !authed) {
+        s = 'adm';
       }
       curSec = s;
       try { sessionStorage.setItem(K_CUR_SEC, curSec); } catch (eSec) {}
-      var arr = ['reg', 'ver', 'self', 'sup', 'adm'];
+      var arr = ['reg', 'ver', 'self', 'sup', 'adm', 'sup_adm'];
       for (var i = 0; i < arr.length; i++) {
         var k = arr[i];
         var secEl = document.getElementById('sec_' + k);
@@ -3183,7 +3166,7 @@
       }
       var srvStrip = document.getElementById('serviceStrip');
       if (srvStrip) {
-        srvStrip.style.display = (curSec === 'adm') ? 'none' : 'grid';
+        srvStrip.style.display = (curSec === 'adm' || curSec === 'sup_adm') ? 'none' : 'grid';
       }
       var srvKeys = ['reg', 'ver', 'self', 'sup'];
       for (var sv = 0; sv < srvKeys.length; sv++) {
@@ -3209,6 +3192,9 @@
       }
       if (curSec === 'sup') {
         renderSupportPortal();
+      }
+      if (curSec === 'sup_adm') {
+        renderAdminSupportTickets();
       }
       document.getElementById('currentSectionLabel').textContent = titles[curSec] || '';
       syncHeroForSection(curSec);
@@ -3244,7 +3230,7 @@
       if (hasAdminSecretHash()) return 'adm';
       try {
         var savedSec = sessionStorage.getItem(K_CUR_SEC);
-        if (savedSec && (savedSec === 'reg' || savedSec === 'ver' || savedSec === 'self' || savedSec === 'sup' || (savedSec === 'adm' && authed))) {
+        if (savedSec && (savedSec === 'reg' || savedSec === 'ver' || savedSec === 'self' || savedSec === 'sup' || ((savedSec === 'adm' || savedSec === 'sup_adm') && authed))) {
           return savedSec;
         }
       } catch (eInitSec) {}
@@ -4688,79 +4674,38 @@
       syncMenuDom();
     });
 
-    var K_SUP_TICKETS = 'nazihin_v2200_support_tickets';
-    var K_SUP_ACTIVE = 'nazihin_v2200_support_active';
-
-    var defaultSupportTickets = [
-      {
-        code: '#3563871',
-        subject: 'استفسار عن حالة التسجيل وتحديث البيانات',
-        requesterName: 'المستفيد',
-        idNum: '',
-        category: 'استفسار عن التسجيل',
-        status: 'open',
-        createdAt: '12 Dec, 2026 at 08:50 AM',
-        messages: [
-          {
-            sender: 'user',
-            author: 'المستفيد',
-            time: '08:50 AM, 12 Dec',
-            text: 'مرحباً بفريق الدعم، أستفسر عن حالة تسجيل الأسرة وتحديث رقم الجوال ومكان النزوح الحالي، وكيف يمكنني متابعة الطلب أو إرفاق توضيح إضافي؟'
-          },
-          {
-            sender: 'agent',
-            author: 'فريق المتابعة والدعم',
-            time: '08:52 AM, 12 Dec',
-            text: 'أهلاً بك، يرجى تزويدنا برقم الهوية أو تفاصيل الاستفسار/الشكوى هنا وسنقوم بمتابعة طلبك والرد عليك في أقرب وقت.'
-          }
-        ]
-      }
-    ];
-
+    var K_SUP_TICKETS = 'nazihin_v2200_support_tickets_v2';
     var supportTickets = [];
-    var activeSupportCode = '#3563871';
+    var currentCitizenLookupId = '';
 
     function loadSupportTickets() {
       try {
         var raw = localStorage.getItem(K_SUP_TICKETS);
         if (raw) {
           var parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             supportTickets = parsed;
+            return;
           }
         }
       } catch (e) {}
-      if (!supportTickets.length) {
-        supportTickets = JSON.parse(JSON.stringify(defaultSupportTickets));
-      }
-      try {
-        var act = localStorage.getItem(K_SUP_ACTIVE);
-        if (act) activeSupportCode = act;
-      } catch (e2) {}
-      var found = false;
-      for (var i = 0; i < supportTickets.length; i++) {
-        if (supportTickets[i].code === activeSupportCode) {
-          found = true;
-          break;
-        }
-      }
-      if (!found && supportTickets.length > 0) {
-        activeSupportCode = supportTickets[0].code;
-      }
+      supportTickets = [];
     }
 
     function saveSupportTickets() {
       try {
         localStorage.setItem(K_SUP_TICKETS, JSON.stringify(supportTickets));
-        localStorage.setItem(K_SUP_ACTIVE, activeSupportCode);
       } catch (e) {}
+      updateMenuSupBadge();
     }
 
-    function getActiveSupportTicket() {
+    function updateMenuSupBadge() {
+      var openCnt = 0;
       for (var i = 0; i < supportTickets.length; i++) {
-        if (supportTickets[i].code === activeSupportCode) return supportTickets[i];
+        if (supportTickets[i].status !== 'closed') openCnt++;
       }
-      return supportTickets[0] || null;
+      var mb = document.getElementById('menuSupAdmBadge');
+      if (mb) mb.textContent = String(openCnt);
     }
 
     function formatShortTicketTime() {
@@ -4785,215 +4730,214 @@
       return d.getDate() + ' ' + monthsShort[d.getMonth()] + ', ' + d.getFullYear() + ' at ' + pad2(hr12) + ':' + mins + ' ' + ap;
     }
 
+    function switchCitizenSupportTab(tabName) {
+      var newBox = document.getElementById('supCitizenNewBox');
+      var trackBox = document.getElementById('supCitizenTrackBox');
+      var btnNew = document.getElementById('btnSupTabNew');
+      var btnTrack = document.getElementById('btnSupTabTrack');
+      var msgEl = document.getElementById('msgSup');
+      if (msgEl) msgEl.className = 'msg';
+
+      if (tabName === 'track') {
+        if (newBox) newBox.style.display = 'none';
+        if (trackBox) trackBox.style.display = 'block';
+        if (btnNew) btnNew.className = 'btn gray';
+        if (btnTrack) btnTrack.className = 'btn blue';
+      } else {
+        if (newBox) newBox.style.display = 'block';
+        if (trackBox) trackBox.style.display = 'none';
+        if (btnNew) btnNew.className = 'btn blue';
+        if (btnTrack) btnTrack.className = 'btn gray';
+      }
+    }
+
+    function renderCitizenTicketsForId(idNumberClean) {
+      loadSupportTickets();
+      var resArea = document.getElementById('supCitizenResultsArea');
+      var sumBar = document.getElementById('supCitizenSummaryBar');
+      var listEl = document.getElementById('supCitizenTicketsList');
+      if (!resArea || !sumBar || !listEl) return;
+
+      var cleanId = normNum(idNumberClean);
+      if (!cleanId) {
+        resArea.style.display = 'none';
+        showMsg('msgSup', 'يرجى إدخال رقم الهوية أولاً لعرض استفساراتك.', false);
+        return;
+      }
+
+      currentCitizenLookupId = cleanId;
+      var myTickets = [];
+      for (var i = 0; i < supportTickets.length; i++) {
+        if (normNum(supportTickets[i].idNum) === cleanId) {
+          myTickets.push(supportTickets[i]);
+        }
+      }
+
+      resArea.style.display = 'block';
+      listEl.innerHTML = '';
+
+      if (!myTickets.length) {
+        sumBar.textContent = 'رقم الهوية: ' + cleanId + ' — لا توجد استفسارات أو شكاوى مسجلة لهذا الرقم حتى الآن.';
+        listEl.innerHTML = '<div style="text-align:center;padding:18px;color:var(--text-muted);font-weight:700;">يمكنك إرسال استفسار أو شكوى جديدة من تبويب «إرسال استفسار أو شكوى جديدة».</div>';
+        return;
+      }
+
+      var ownerName = myTickets[0].requesterName || 'المواطن';
+      sumBar.textContent = 'سجل المواطن: ' + ownerName + ' (رقم الهوية: ' + cleanId + ') — عدد الاستفسارات/الشكاوى: ' + myTickets.length;
+
+      for (var j = 0; j < myTickets.length; j++) {
+        var t = myTickets[j];
+        var card = document.createElement('div');
+        card.style.border = '1.5px solid var(--border)';
+        card.style.borderRadius = '14px';
+        card.style.padding = '16px';
+        card.style.background = '#ffffff';
+        card.style.boxShadow = 'var(--shadow-xs)';
+
+        var headerHtml =
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:12px;">' +
+            '<div>' +
+              '<div style="font-size:1rem;font-weight:800;color:var(--text);">' + esc(t.subject) + ' <span style="color:var(--primary);font-family:Tahoma,Arial,sans-serif;" dir="ltr">' + esc(t.code) + '</span></div>' +
+              '<div style="font-size:0.8rem;color:var(--text-muted);font-weight:700;">' + esc(t.category || '') + ' • ' + esc(t.createdAt || '') + '</div>' +
+            '</div>' +
+            '<span class="sup-status-badge ' + (t.status === 'closed' ? 'closed' : 'open') + '">' + (t.status === 'closed' ? 'مغلقة' : 'قيد المعالجة') + '</span>' +
+          '</div>';
+
+        var msgsHtml = '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">';
+        var msgs = Array.isArray(t.messages) ? t.messages : [];
+        for (var mIdx = 0; mIdx < msgs.length; mIdx++) {
+          var m = msgs[mIdx];
+          var isCitizen = (m.sender === 'user');
+          var bg = isCitizen ? '#eff6ff' : '#f1f5f9';
+          var bd = isCitizen ? '#bfdbfe' : '#e2e8f0';
+          var roleLbl = isCitizen ? (m.author || ownerName) : ('رد الإدارة (' + (m.author || 'الإدارة') + ')');
+          msgsHtml +=
+            '<div style="background:' + bg + ';border:1px solid ' + bd + ';border-radius:10px;padding:10px 12px;">' +
+              '<div style="font-size:0.76rem;font-weight:800;color:var(--primary-hover);margin-bottom:3px;">' + esc(roleLbl) + ' • <span dir="ltr">' + esc(m.time || '') + '</span></div>' +
+              '<div style="font-size:0.88rem;font-weight:600;color:var(--text);white-space:pre-wrap;">' + esc(m.text || '') + '</div>' +
+            '</div>';
+        }
+        msgsHtml += '</div>';
+
+        var replyHtml = '';
+        if (t.status !== 'closed') {
+          replyHtml =
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<input type="text" placeholder="أضف رداً أو توضيحاً إضافياً..." data-cit-reply-inp="' + esc(t.code) + '" style="flex:1;min-width:190px;padding:9px 12px;font-size:0.86rem;background:#f8fafc;">' +
+              '<button type="button" class="btn blue" style="padding:9px 16px;font-size:0.84rem;" data-cit-reply-btn="' + esc(t.code) + '">إرسال رد</button>' +
+            '</div>';
+        }
+
+        card.innerHTML = headerHtml + msgsHtml + replyHtml;
+        listEl.appendChild(card);
+      }
+    }
+
     function renderSupportPortal() {
       loadSupportTickets();
-      var tkt = getActiveSupportTicket();
-      if (!tkt) return;
-
-      var bcCode = document.getElementById('supBcCurrentCode');
-      var subjEl = document.getElementById('supActiveSubject');
-      var badgeEl = document.getElementById('supActiveCodeBadge');
-      var stBadge = document.getElementById('supActiveStatusBadge');
-      var metaEl = document.getElementById('supActiveCreatedMeta');
-      var closeBtn = document.getElementById('btnSupCloseToggle');
-      var cntBadge = document.getElementById('supTicketsCountBadge');
-
-      if (bcCode) bcCode.textContent = tkt.code;
-      if (subjEl) subjEl.textContent = tkt.subject;
-      if (badgeEl) badgeEl.textContent = tkt.code;
-      if (cntBadge) cntBadge.textContent = String(supportTickets.length);
-
-      var isClosed = (tkt.status === 'closed');
-      if (stBadge) {
-        stBadge.textContent = isClosed ? 'مغلقة' : 'قيد المعالجة';
-        stBadge.className = 'sup-status-badge ' + (isClosed ? 'closed' : 'open');
+      updateMenuSupBadge();
+      if (currentCitizenLookupId) {
+        renderCitizenTicketsForId(currentCitizenLookupId);
       }
-      if (metaEl) {
-        var extraInfo = [];
-        if (tkt.requesterName) extraInfo.push(tkt.requesterName);
-        if (tkt.idNum) extraInfo.push('هوية: ' + tkt.idNum);
-        if (tkt.category) extraInfo.push(tkt.category);
-        metaEl.textContent = 'تم الإنشاء: ' + (tkt.createdAt || '') + (extraInfo.length ? ' • ' + extraInfo.join(' • ') : '');
-      }
-      if (closeBtn) {
-        closeBtn.textContent = isClosed ? 'إعادة فتح التذكرة' : 'إغلاق التذكرة';
+    }
+
+    function renderAdminSupportTickets() {
+      loadSupportTickets();
+      updateMenuSupBadge();
+      var listEl = document.getElementById('admSupTicketsList');
+      var cntEl = document.getElementById('admSupCount');
+      var qInp = document.getElementById('qAdmSupSearch');
+      var stSel = document.getElementById('fAdmSupStatus');
+      if (cntEl) cntEl.textContent = String(supportTickets.length);
+      if (!listEl) return;
+
+      var q = qInp ? qInp.value.trim().toLowerCase() : '';
+      var stFilter = stSel ? stSel.value.trim() : '';
+
+      var filtered = [];
+      for (var i = 0; i < supportTickets.length; i++) {
+        var t = supportTickets[i];
+        if (stFilter && t.status !== stFilter) continue;
+        var hay = (t.code + ' ' + t.subject + ' ' + t.requesterName + ' ' + t.idNum + ' ' + t.category).toLowerCase();
+        if (!q || hay.indexOf(q) !== -1) filtered.push(t);
       }
 
-      var threadBox = document.getElementById('supThreadBox');
-      if (threadBox) {
-        threadBox.innerHTML = '';
-        var msgs = Array.isArray(tkt.messages) ? tkt.messages : [];
-        for (var i = 0; i < msgs.length; i++) {
-          var m = msgs[i];
-          var rowDiv = document.createElement('div');
-          var roleCls = (m.sender === 'user') ? 'user' : (m.sender === 'system' ? 'system' : 'agent');
-          rowDiv.className = 'sup-msg-row ' + roleCls;
+      listEl.innerHTML = '';
+      if (!filtered.length) {
+        listEl.innerHTML = '<div style="color:var(--text-muted);font-size:0.9rem;font-weight:700;text-align:center;padding:22px;">لا توجد استفسارات أو شكاوى مطابقة.</div>';
+        return;
+      }
 
-          var metaDiv = document.createElement('div');
-          metaDiv.className = 'sup-msg-meta';
-          metaDiv.textContent = (m.author || 'مستخدم') + ' • ' + (m.time || '');
+      for (var j = 0; j < filtered.length; j++) {
+        var item = filtered[j];
+        var card = document.createElement('div');
+        card.style.border = '1.5px solid var(--border)';
+        card.style.borderRadius = '14px';
+        card.style.padding = '16px 18px';
+        card.style.background = '#ffffff';
+        card.style.boxShadow = 'var(--shadow-xs)';
 
-          var bubDiv = document.createElement('div');
-          bubDiv.className = 'sup-bubble';
-          bubDiv.textContent = m.text || '';
+        var topHtml =
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:10px;">' +
+            '<div>' +
+              '<div style="font-size:1rem;font-weight:800;color:var(--text);">' + esc(item.subject) + ' <span style="color:var(--primary);font-family:Tahoma,Arial,sans-serif;" dir="ltr">' + esc(item.code) + '</span></div>' +
+              '<div style="font-size:0.82rem;color:var(--text-secondary);font-weight:700;">المواطن: <b>' + esc(item.requesterName || 'مواطن') + '</b> • رقم الهوية: <b>' + esc(item.idNum || '-') + '</b> • ' + esc(item.category || '') + ' • ' + esc(item.createdAt || '') + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;align-items:center;">' +
+              '<span class="sup-status-badge ' + (item.status === 'closed' ? 'closed' : 'open') + '">' + (item.status === 'closed' ? 'مغلقة' : 'قيد المعالجة') + '</span>' +
+              '<button type="button" class="btn gray" style="padding:5px 10px;font-size:0.78rem;" data-adm-toggle-sup="' + esc(item.code) + '">' + (item.status === 'closed' ? 'إعادة فتح' : 'إغلاق') + '</button>' +
+              '<button type="button" class="btn red" style="padding:5px 10px;font-size:0.78rem;" data-adm-del-sup="' + esc(item.code) + '">حذف</button>' +
+            '</div>' +
+          '</div>';
 
-          rowDiv.appendChild(metaDiv);
-          rowDiv.appendChild(bubDiv);
-          threadBox.appendChild(rowDiv);
+        var threadHtml = '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">';
+        var msgs = Array.isArray(item.messages) ? item.messages : [];
+        for (var m = 0; m < msgs.length; m++) {
+          var msgObj = msgs[m];
+          var isCit = (msgObj.sender === 'user');
+          threadHtml +=
+            '<div style="background:' + (isCit ? '#f8fafc' : '#ecfdf5') + ';border:1px solid ' + (isCit ? '#e2e8f0' : '#a7f3d0') + ';border-radius:10px;padding:9px 12px;">' +
+              '<div style="font-size:0.76rem;font-weight:800;color:' + (isCit ? '#1e40af' : '#047857') + ';margin-bottom:2px;">' + esc(msgObj.author || '') + ' • <span dir="ltr">' + esc(msgObj.time || '') + '</span></div>' +
+              '<div style="font-size:0.86rem;font-weight:600;color:var(--text);white-space:pre-wrap;">' + esc(msgObj.text || '') + '</div>' +
+            '</div>';
         }
-        threadBox.scrollTop = threadBox.scrollHeight;
-      }
+        threadHtml += '</div>';
 
-      var listEl = document.getElementById('supTicketsList');
-      if (listEl) {
-        listEl.innerHTML = '';
-        for (var j = 0; j < supportTickets.length; j++) {
-          var item = supportTickets[j];
-          var isAct = (item.code === tkt.code);
-          var rowItem = document.createElement('div');
-          rowItem.className = 'sup-tkt-item';
-          rowItem.style.borderColor = isAct ? 'var(--primary)' : 'var(--border)';
+        var replyHtml =
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<input type="text" placeholder="اكتب رد الإدارة على هذا المواطن..." data-adm-reply-inp="' + esc(item.code) + '" style="flex:1;min-width:200px;padding:9px 12px;font-size:0.86rem;background:#f8fafc;">' +
+            '<button type="button" class="btn blue" style="padding:9px 16px;font-size:0.84rem;" data-adm-reply-btn="' + esc(item.code) + '">إرسال الرد</button>' +
+          '</div>';
 
-          var leftInfo = document.createElement('div');
-          leftInfo.innerHTML =
-            '<div class="sup-tkt-item-title">' + esc(item.subject) + ' <span style="color:var(--primary);font-family:Tahoma,Arial,sans-serif;" dir="ltr">' + esc(item.code) + '</span></div>' +
-            '<div class="sup-tkt-item-sub">' + esc(item.category || '') + (item.idNum ? ' • هوية: ' + esc(item.idNum) : '') + ' • ' + esc(item.createdAt || '') + '</div>';
-
-          var rightActs = document.createElement('div');
-          rightActs.style.display = 'flex';
-          rightActs.style.gap = '6px';
-          rightActs.style.alignItems = 'center';
-
-          var stSpan = document.createElement('span');
-          stSpan.className = 'sup-status-badge ' + (item.status === 'closed' ? 'closed' : 'open');
-          stSpan.textContent = item.status === 'closed' ? 'مغلقة' : 'قيد المعالجة';
-
-          var openBtn = document.createElement('button');
-          openBtn.type = 'button';
-          openBtn.className = isAct ? 'btn gray' : 'btn blue';
-          openBtn.style.padding = '5px 12px';
-          openBtn.style.fontSize = '0.78rem';
-          openBtn.textContent = isAct ? 'مفتوحة حالياً' : 'فتح المحادثة';
-          openBtn.setAttribute('data-open-sup-code', item.code);
-
-          rightActs.appendChild(stSpan);
-          rightActs.appendChild(openBtn);
-          rowItem.appendChild(leftInfo);
-          rowItem.appendChild(rightActs);
-          listEl.appendChild(rowItem);
-        }
+        card.innerHTML = topHtml + threadHtml + replyHtml;
+        listEl.appendChild(card);
       }
     }
 
     function bindSupportEvents() {
-      var bcHome = document.getElementById('supBcHome');
-      if (bcHome) bcHome.onclick = function() { goSec('reg'); };
+      var btnTabNew = document.getElementById('btnSupTabNew');
+      if (btnTabNew) btnTabNew.onclick = function() { switchCitizenSupportTab('new'); };
 
-      var bcTickets = document.getElementById('supBcTickets');
-      if (bcTickets) {
-        bcTickets.onclick = function() {
-          var box = document.getElementById('supAllTicketsBox');
-          if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      var btnTabTrack = document.getElementById('btnSupTabTrack');
+      if (btnTabTrack) btnTabTrack.onclick = function() { switchCitizenSupportTab('track'); };
+
+      var searchIdBtn = document.getElementById('supSearchIdBtn');
+      var searchIdInp = document.getElementById('supSearchIdInp');
+      if (searchIdBtn) {
+        searchIdBtn.onclick = function() {
+          var idVal = searchIdInp ? normNum(searchIdInp.value) : '';
+          document.getElementById('msgSup').className = 'msg';
+          renderCitizenTicketsForId(idVal);
         };
       }
-
-      var searchBtn = document.getElementById('supSearchTktBtn');
-      var searchInp = document.getElementById('supSearchTktInp');
-      function runSupSearch() {
-        var q = searchInp ? searchInp.value.trim().toLowerCase() : '';
-        if (!q) {
-          showMsg('msgSup', 'أدخل رقم التذكرة أو رقم الهوية للبحث.', false);
-          return;
-        }
-        var cleanQ = q.replace(/^#/, '');
-        for (var i = 0; i < supportTickets.length; i++) {
-          var t = supportTickets[i];
-          var cClean = String(t.code || '').toLowerCase().replace(/^#/, '');
-          var idClean = String(t.idNum || '').toLowerCase();
-          if (cClean.indexOf(cleanQ) !== -1 || (idClean && idClean.indexOf(cleanQ) !== -1)) {
-            activeSupportCode = t.code;
-            saveSupportTickets();
-            renderSupportPortal();
-            showMsg('msgSup', 'تم العثور على التذكرة ' + t.code + '.', true);
-            return;
-          }
-        }
-        showMsg('msgSup', 'لم يتم العثور على تذكرة مطابقة لبحثك.', false);
-      }
-      if (searchBtn) searchBtn.onclick = runSupSearch;
-      if (searchInp) {
-        searchInp.onkeydown = function(e) {
+      if (searchIdInp) {
+        searchIdInp.onkeydown = function(e) {
           if (e.key === 'Enter') {
             if (e.preventDefault) e.preventDefault();
-            runSupSearch();
+            var idVal = normNum(searchIdInp.value);
+            document.getElementById('msgSup').className = 'msg';
+            renderCitizenTicketsForId(idVal);
           }
-        };
-      }
-
-      var focusReplyBtn = document.getElementById('btnSupFocusReply');
-      if (focusReplyBtn) {
-        focusReplyBtn.onclick = function() {
-          var repTxt = document.getElementById('sup_reply_text');
-          if (repTxt) {
-            repTxt.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(function() { repTxt.focus(); }, 250);
-          }
-        };
-      }
-
-      var newTktToggleBtn = document.getElementById('btnSupNewTicketToggle');
-      if (newTktToggleBtn) {
-        newTktToggleBtn.onclick = function() {
-          var nInp = document.getElementById('sup_new_name');
-          if (nInp) {
-            nInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(function() { nInp.focus(); }, 250);
-          }
-        };
-      }
-
-      var closeToggleBtn = document.getElementById('btnSupCloseToggle');
-      if (closeToggleBtn) {
-        closeToggleBtn.onclick = function() {
-          var tkt = getActiveSupportTicket();
-          if (!tkt) return;
-          tkt.status = (tkt.status === 'closed') ? 'open' : 'closed';
-          tkt.messages.push({
-            sender: 'system',
-            author: 'النظام',
-            time: formatShortTicketTime(),
-            text: tkt.status === 'closed' ? 'تم إغلاق التذكرة.' : 'تم إعادة فتح التذكرة.'
-          });
-          saveSupportTickets();
-          renderSupportPortal();
-          showMsg('msgSup', tkt.status === 'closed' ? 'تم إغلاق التذكرة ' + tkt.code + '.' : 'تم إعادة فتح التذكرة ' + tkt.code + '.', true);
-        };
-      }
-
-      var replyForm = document.getElementById('formSupReply');
-      if (replyForm) {
-        replyForm.onsubmit = function(e) {
-          if (e && e.preventDefault) e.preventDefault();
-          var repInp = document.getElementById('sup_reply_text');
-          var txt = repInp ? repInp.value.trim() : '';
-          if (!txt) return;
-          var tkt = getActiveSupportTicket();
-          if (!tkt) return;
-          if (tkt.status === 'closed') {
-            tkt.status = 'open';
-          }
-          var senderName = tkt.requesterName || 'المستفيد';
-          tkt.messages.push({
-            sender: 'user',
-            author: senderName,
-            time: formatShortTicketTime(),
-            text: txt
-          });
-          repInp.value = '';
-          saveSupportTickets();
-          renderSupportPortal();
-          showMsg('msgSup', 'تم إرسال ردك بنجاح وإضافته إلى التذكرة ' + tkt.code + '.', true);
-          return false;
         };
       }
 
@@ -5008,7 +4952,7 @@
           var rMsg = (document.getElementById('sup_new_msg').value || '').trim();
 
           if (!rName || !rId || !rSubj || !rMsg) {
-            showMsg('msgSup', 'يرجى تعبئة جميع الحقول المطلوبة لفتح تذكرة جديدة.', false);
+            showMsg('msgSup', 'يرجى تعبئة جميع الحقول المطلوبة.', false);
             return false;
           }
 
@@ -5030,57 +4974,110 @@
                 author: rName,
                 time: nowShort,
                 text: rMsg
-              },
-              {
-                sender: 'agent',
-                author: 'فريق المتابعة والدعم',
-                time: nowShort,
-                text: 'تم استلام تذكرتك رقم ' + randCode + ' بنجاح، وسيتم مراجعة طلبك والرد عليك.'
               }
             ]
           };
 
+          loadSupportTickets();
           supportTickets.unshift(createdTkt);
-          activeSupportCode = randCode;
           saveSupportTickets();
           newTktForm.reset();
-          renderSupportPortal();
-          showMsg('msgSup', 'تم إنشاء التذكرة ' + randCode + ' بنجاح.', true);
-          var thBox = document.getElementById('supThreadBox');
-          if (thBox) thBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+          if (searchIdInp) searchIdInp.value = rId;
+          switchCitizenSupportTab('track');
+          renderCitizenTicketsForId(rId);
+          showMsg('msgSup', 'تم إرسال استفسارك بنجاح برقم تذكرة ' + randCode + '، وحُفظ في سجلك الخاص برقم الهوية ' + rId + '.', true);
           return false;
         };
       }
 
-      var helpCard = document.getElementById('supCardBrowseHelp');
-      if (helpCard) {
-        helpCard.onclick = function() {
-          var hb = document.getElementById('supHelpBox');
-          if (!hb) return;
-          hb.style.display = (hb.style.display === 'none' || !hb.style.display) ? 'block' : 'none';
-        };
-      }
-
-      var allTktCard = document.getElementById('supCardViewAll');
-      if (allTktCard) {
-        allTktCard.onclick = function() {
-          var ab = document.getElementById('supAllTicketsBox');
-          if (ab) ab.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        };
-      }
-
-      var tktListBox = document.getElementById('supTicketsList');
-      if (tktListBox) {
-        tktListBox.onclick = function(e) {
+      var citList = document.getElementById('supCitizenTicketsList');
+      if (citList) {
+        citList.onclick = function(e) {
           if (!e || !e.target) return;
-          var codeAttr = e.target.getAttribute('data-open-sup-code');
-          if (!codeAttr) return;
-          activeSupportCode = codeAttr;
-          saveSupportTickets();
-          renderSupportPortal();
-          var topCard = document.querySelector('.sup-header-card');
-          if (topCard) topCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          var cCode = e.target.getAttribute('data-cit-reply-btn');
+          if (!cCode) return;
+          var inp = citList.querySelector('input[data-cit-reply-inp="' + cCode + '"]');
+          var txt = inp ? inp.value.trim() : '';
+          if (!txt) return;
+          for (var i = 0; i < supportTickets.length; i++) {
+            if (supportTickets[i].code === cCode) {
+              supportTickets[i].messages.push({
+                sender: 'user',
+                author: supportTickets[i].requesterName || 'المواطن',
+                time: formatShortTicketTime(),
+                text: txt
+              });
+              saveSupportTickets();
+              renderCitizenTicketsForId(currentCitizenLookupId);
+              showMsg('msgSup', 'تم إرسال ردك الإضافي بنجاح.', true);
+              break;
+            }
+          }
         };
+      }
+
+      var admSupList = document.getElementById('admSupTicketsList');
+      if (admSupList) {
+        admSupList.onclick = function(e) {
+          if (!e || !e.target) return;
+          var tCode = e.target.getAttribute('data-adm-reply-btn');
+          if (tCode) {
+            var inp = admSupList.querySelector('input[data-adm-reply-inp="' + tCode + '"]');
+            var txt = inp ? inp.value.trim() : '';
+            if (!txt) return;
+            for (var i = 0; i < supportTickets.length; i++) {
+              if (supportTickets[i].code === tCode) {
+                supportTickets[i].messages.push({
+                  sender: 'agent',
+                  author: 'الإدارة',
+                  time: formatShortTicketTime(),
+                  text: txt
+                });
+                saveSupportTickets();
+                renderAdminSupportTickets();
+                showMsg('msgSupAdm', 'تم إرسال رد الإدارة على التذكرة ' + tCode + '.', true);
+                break;
+              }
+            }
+            return;
+          }
+          var togCode = e.target.getAttribute('data-adm-toggle-sup');
+          if (togCode) {
+            for (var j = 0; j < supportTickets.length; j++) {
+              if (supportTickets[j].code === togCode) {
+                supportTickets[j].status = (supportTickets[j].status === 'closed') ? 'open' : 'closed';
+                saveSupportTickets();
+                renderAdminSupportTickets();
+                showMsg('msgSupAdm', 'تم تحديث حالة التذكرة ' + togCode + '.', true);
+                break;
+              }
+            }
+            return;
+          }
+          var delCode = e.target.getAttribute('data-adm-del-sup');
+          if (delCode) {
+            var next = [];
+            for (var k = 0; k < supportTickets.length; k++) {
+              if (supportTickets[k].code !== delCode) next.push(supportTickets[k]);
+            }
+            supportTickets = next;
+            saveSupportTickets();
+            renderAdminSupportTickets();
+            showMsg('msgSupAdm', 'تم حذف التذكرة ' + delCode + '.', true);
+          }
+        };
+      }
+
+      var qAdmSup = document.getElementById('qAdmSupSearch');
+      if (qAdmSup) qAdmSup.oninput = renderAdminSupportTickets;
+
+      var fAdmSup = document.getElementById('fAdmSupStatus');
+      if (fAdmSup) fAdmSup.onchange = renderAdminSupportTickets;
+
+      var btnSupAdmBackMain = document.getElementById('btnSupAdmBackMain');
+      if (btnSupAdmBackMain) {
+        btnSupAdmBackMain.onclick = function() { goSec('adm'); };
       }
 
       var pubNavBtns = document.querySelectorAll('.pub-nav-pill[data-pub-sec]');
@@ -5097,139 +5094,7 @@
 
     bindSupportEvents();
     renderSupportPortal();
-
-
-    function renderAdminSupportTickets() {
-      loadSupportTickets();
-      var listEl = document.getElementById('admSupTicketsList');
-      var cntEl = document.getElementById('admSupCount');
-      if (cntEl) cntEl.textContent = String(supportTickets.length);
-      if (!listEl) return;
-
-      listEl.innerHTML = '';
-      if (!supportTickets.length) {
-        listEl.innerHTML = '<div style="color:var(--text-muted);font-size:0.88rem;font-weight:700;text-align:center;padding:14px;">لا توجد استفسارات أو طلبات واردة حالياً.</div>';
-        return;
-      }
-
-      for (var i = 0; i < supportTickets.length; i++) {
-        var t = supportTickets[i];
-        var lastMsg = (Array.isArray(t.messages) && t.messages.length > 0) ? t.messages[t.messages.length - 1] : null;
-        var card = document.createElement('div');
-        card.className = 'sup-tkt-item';
-        card.style.flexDirection = 'column';
-        card.style.alignItems = 'stretch';
-        card.style.background = '#ffffff';
-
-        var topRow = document.createElement('div');
-        topRow.style.display = 'flex';
-        topRow.style.justifyContent = 'space-between';
-        topRow.style.alignItems = 'center';
-        topRow.style.flexWrap = 'wrap';
-        topRow.style.gap = '8px';
-
-        topRow.innerHTML =
-          '<div>' +
-            '<div class="sup-tkt-item-title">' + esc(t.subject) + ' <span style="color:var(--primary);" dir="ltr">' + esc(t.code) + '</span></div>' +
-            '<div class="sup-tkt-item-sub">المواطن: ' + esc(t.requesterName || 'مواطن') + (t.idNum ? ' • هوية: ' + esc(t.idNum) : '') + ' • ' + esc(t.category || '') + ' • ' + esc(t.createdAt || '') + '</div>' +
-          '</div>' +
-          '<div style="display:flex;gap:6px;align-items:center;">' +
-            '<span class="sup-status-badge ' + (t.status === 'closed' ? 'closed' : 'open') + '">' + (t.status === 'closed' ? 'مغلقة' : 'قيد المعالجة') + '</span>' +
-            '<button type="button" class="btn gray" style="padding:5px 10px;font-size:0.78rem;" data-adm-toggle-sup="' + esc(t.code) + '">' + (t.status === 'closed' ? 'إعادة فتح' : 'إغلاق') + '</button>' +
-          '</div>';
-
-        var msgPreview = document.createElement('div');
-        msgPreview.style.marginTop = '8px';
-        msgPreview.style.padding = '10px 12px';
-        msgPreview.style.borderRadius = '10px';
-        msgPreview.style.background = '#f8fafc';
-        msgPreview.style.border = '1px solid var(--border)';
-        msgPreview.style.fontSize = '0.84rem';
-        msgPreview.style.fontWeight = '700';
-        msgPreview.style.color = 'var(--text)';
-        msgPreview.textContent = lastMsg ? ((lastMsg.author || '') + ': ' + (lastMsg.text || '')) : 'لا توجد رسائل';
-
-        var replyBox = document.createElement('div');
-        replyBox.style.display = 'flex';
-        replyBox.style.gap = '8px';
-        replyBox.style.marginTop = '8px';
-        replyBox.innerHTML =
-          '<input type="text" placeholder="اكتب رد الإدارة على هذا الاستفسار..." data-adm-reply-inp="' + esc(t.code) + '" style="flex:1;padding:8px 12px;font-size:0.84rem;background:#fff;">' +
-          '<button type="button" class="btn blue" style="padding:8px 14px;font-size:0.82rem;" data-adm-reply-btn="' + esc(t.code) + '">إرسال الرد</button>';
-
-        card.appendChild(topRow);
-        card.appendChild(msgPreview);
-        card.appendChild(replyBox);
-        listEl.appendChild(card);
-      }
-    }
-
-    var origRenderSupportPortal = renderSupportPortal;
-    renderSupportPortal = function() {
-      origRenderSupportPortal();
-      renderAdminSupportTickets();
-    };
-
-    var admSupList = document.getElementById('admSupTicketsList');
-    if (admSupList) {
-      admSupList.onclick = function(e) {
-        if (!e || !e.target) return;
-        var tCode = e.target.getAttribute('data-adm-reply-btn');
-        if (tCode) {
-          var inp = admSupList.querySelector('input[data-adm-reply-inp="' + tCode + '"]');
-          var txt = inp ? inp.value.trim() : '';
-          if (!txt) return;
-          for (var i = 0; i < supportTickets.length; i++) {
-            if (supportTickets[i].code === tCode) {
-              supportTickets[i].messages.push({
-                sender: 'agent',
-                author: 'الإدارة',
-                time: formatShortTicketTime(),
-                text: txt
-              });
-              if (inp) inp.value = '';
-              saveSupportTickets();
-              renderSupportPortal();
-              showMsg('msgSupAdm', 'تم إرسال رد الإدارة على التذكرة ' + tCode + '.', true);
-              break;
-            }
-          }
-          return;
-        }
-        var togCode = e.target.getAttribute('data-adm-toggle-sup');
-        if (togCode) {
-          for (var j = 0; j < supportTickets.length; j++) {
-            if (supportTickets[j].code === togCode) {
-              supportTickets[j].status = (supportTickets[j].status === 'closed') ? 'open' : 'closed';
-              saveSupportTickets();
-              renderSupportPortal();
-              showMsg('msgSupAdm', 'تم تحديث حالة التذكرة ' + togCode + '.', true);
-              break;
-            }
-          }
-        }
-      };
-    }
-
-    var btnTogSupAdm = document.getElementById('btnToggleSupAdmSec');
-    if (btnTogSupAdm) {
-      btnTogSupAdm.onclick = function() {
-        var b = document.getElementById('supAdmCollapseBody');
-        if (!b) return;
-        var open = b.classList.contains('open');
-        if (open) {
-          b.classList.remove('open');
-          btnTogSupAdm.textContent = 'فتح القسم';
-        } else {
-          b.classList.add('open');
-          btnTogSupAdm.textContent = 'طي القسم';
-          renderAdminSupportTickets();
-        }
-      };
-    }
-
     renderAdminSupportTickets();
-
     var K_REG_CLOSED = 'nazihin_v2200_reg_closed';
     var K_REG_NOTE = 'nazihin_v2200_reg_note';
     var K_NEWS_ITEMS = 'nazihin_v2200_news_items';
