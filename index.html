@@ -1306,7 +1306,7 @@
         <div id="msgReg" class="msg"></div>
         <div id="regClosedNotice" class="reg-closed-box">
           <span class="reg-closed-badge">التسجيل متوقف مؤقتاً</span>
-          <h3>تم إيقاف استقبال طلبات التسجيل الجديدة من قِبل الإدارة</h3>
+          <h3>تم إيقاف استقبال طلبات التسجيل الجديدة مؤقتاً</h3>
           <p id="regClosedNoteText">تم الانتهاء من التسجيل مؤقتاً، يرجى متابعة آخر الأخبار أو استخدام خدمة البحث برقم الهوية وتحديث البيانات.</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <button type="button" id="btnClosedGoVer" class="btn blue">بحث برقم الهوية</button>
@@ -1456,12 +1456,7 @@
       <script>
         (function(){
           try {
-            var hasHash = (window.location.hash === '#adm-9081');
             var hasSess = (sessionStorage.getItem('nazihin_v2200_adm_authed') === '1');
-            if (hasHash && !hasSess) {
-              sessionStorage.setItem('nazihin_v2200_adm_authed', '1');
-              hasSess = true;
-            }
             if (hasSess) {
               var styleTag = document.createElement('style');
               styleTag.id = 'admFastAuthStyle';
@@ -2706,17 +2701,11 @@
     var ADMIN_SECRET_HASH = '#adm-9081';
 
     function hasAdminSecretHash() {
-      var match = (window.location.hash === ADMIN_SECRET_HASH);
-      if (match) {
-        authed = true;
-        try { sessionStorage.setItem(K_ADMIN_AUTH, '1'); } catch (eH) {}
-      }
-      return match;
+      return (window.location.hash === ADMIN_SECRET_HASH);
     }
 
     function goBackToAdmin() {
       togglePanel('pUpd', false);
-      authed = true;
       if (window.location.hash !== ADMIN_SECRET_HASH) {
         window.location.hash = ADMIN_SECRET_HASH;
       }
@@ -2753,11 +2742,14 @@
       }
     }
 
+    var K_CUR_SEC = 'nazihin_v2200_cur_sec';
+
     function goSec(s) {
       if (s === 'adm' && !hasAdminSecretHash() && !authed) {
         s = 'reg';
       }
       curSec = s;
+      try { sessionStorage.setItem(K_CUR_SEC, curSec); } catch (eSec) {}
       var arr = ['reg', 'ver', 'self', 'adm'];
       for (var i = 0; i < arr.length; i++) {
         var k = arr[i];
@@ -2806,11 +2798,21 @@
       }
     }
 
+    function getInitialSection() {
+      if (hasAdminSecretHash()) return 'adm';
+      try {
+        var savedSec = sessionStorage.getItem(K_CUR_SEC);
+        if (savedSec && (savedSec === 'reg' || savedSec === 'ver' || savedSec === 'self' || (savedSec === 'adm' && authed))) {
+          return savedSec;
+        }
+      } catch (eInitSec) {}
+      return 'reg';
+    }
+
     function syncSectionWithHash() {
       if (hasAdminSecretHash()) {
         goSec('adm');
-      } else if (curSec === 'adm') {
-        authed = false;
+      } else if (curSec === 'adm' && !authed) {
         goSec('reg');
       }
     }
@@ -2962,7 +2964,14 @@
         submitBtn.textContent = 'جاري الحفظ...';
       }
 
-      showMsg(targetMsgId, 'جاري حفظ البيانات في قاعدة البيانات...', true);
+      showMsg(targetMsgId, 'جاري حفظ البيانات...', true);
+      if (mode === 'reg') {
+        var rMsgTop = document.getElementById('msgReg');
+        if (rMsgTop) {
+          var rCardTop = rMsgTop.closest('.card') || rMsgTop;
+          rCardTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
 
       pushToSupabase(newRec, function(ok, errDetail) {
         if (submitBtn) {
@@ -3003,7 +3012,12 @@
         } else {
           document.getElementById('formReg').reset();
           document.getElementById('r_cnt').value = '1';
-          showMsg('msgReg', 'تم إرسال طلب تسجيل الأسرة بنجاح، وسيظهر «مسجل ومؤكد» فور اعتماد الطلب من صفحة الإدارة.', true);
+          showMsg('msgReg', 'تم حفظ بيانات الأسرة بنجاح، يمكنك متابعة حالة طلبك عبر صفحة «بحث برقم الهوية».', true);
+          var regMsgEl = document.getElementById('msgReg');
+          if (regMsgEl) {
+            var regCardEl = regMsgEl.closest('.card') || regMsgEl;
+            regCardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
           if (authed) drawTable();
         }
       });
@@ -3312,7 +3326,7 @@
 
       updateRecordInSupabase(targetRec, function(ok, errMsg) {
         if (ok) {
-          showMsg('msgDash', 'تم تأكيد تسجيل الأسرة «' + targetRec.name + '» بنجاح وأصبح يظهر «مسجل ومؤكد» عند البحث برقم الهوية.', true);
+          showMsg('msgDash', 'تم تأكيد تسجيل الأسرة «' + targetRec.name + '» بنجاح.', true);
           pullFromSupabase();
         } else if (hasSupabase()) {
           showMsg('msgDash', 'تم التأكيد محلياً، وتعذر تحديث قاعدة البيانات (' + errMsg + ').', false);
@@ -3604,19 +3618,20 @@
         var isApprovedReg = (getRegApprovalStatus(hit) === 'approved');
         var statusBadgeHtml = isApprovedReg
           ? '<span class="receipt-badge">مسجل ومؤكد</span>'
-          : '<span class="reg-badge-pending">قيد التأكيد من الإدارة</span>';
+          : '<span class="reg-badge-pending">بانتظار التأكيد (غير مؤكد بعد)</span>';
         var receiptTitleTxt = isApprovedReg
           ? 'بطاقة تأكيد تسجيل أسرة'
-          : 'بطاقة تسجيل أسرة (بانتظار موافقة الإدارة)';
+          : 'بطاقة حالة تسجيل أسرة';
         var pendingNoticeHtml = isApprovedReg
           ? ''
-          : '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:0.84rem;font-weight:700;">تم استلام تسجيلك بنجاح، وهو بانتظار موافقة الإدارة ليصبح «مسجل ومؤكد».</div>';
+          : '<div style="margin-top:10px;margin-bottom:8px;padding:10px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:0.84rem;font-weight:700;">حالة الطلب: مسجل مبدئياً ولم يتم تأكيده بعد، يرجى المراجعة لاحقاً للتحقق من تأكيد الطلب.</div>';
 
         res.className = 'vres ok';
         res.innerHTML =
           '<div class="receipt-card">' +
             '<div class="receipt-header"><h4>' + receiptTitleTxt + '</h4>' + statusBadgeHtml + '</div>' +
             pendingNoticeHtml +
+            '<div class="vrow"><span>حالة الطلب:</span><b style="color:' + (isApprovedReg ? '#047857' : '#b45309') + ';">' + (isApprovedReg ? 'تم التأكيد' : 'لم يتم التأكيد بعد') + '</b></div>' +
             '<div class="vrow"><span>الاسم الرباعي:</span><b>' + esc(hit.name) + '</b></div>' +
             '<div class="vrow"><span>رقم الهوية:</span><span>' + esc(hit.idNum) + '</span></div>' +
             '<div class="vrow"><span>رقم الجوال:</span><span>' + esc(hit.phone) + '</span></div>' +
@@ -4219,7 +4234,7 @@
       loadDb();
       updateStats();
       drawAidTable();
-      goSec(hasAdminSecretHash() ? 'adm' : 'reg');
+      goSec(getInitialSection());
       bindEvents();
     }
     if (document.readyState === 'loading') {
@@ -4447,4 +4462,4 @@
     }
   </script>
 </body>
-      </html>
+          </html>
