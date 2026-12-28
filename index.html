@@ -831,6 +831,83 @@
     border-top: 1px solid var(--border);
     background: #fff;
   }
+
+  /* Admin-only mode: hide citizen registration/service strip when logged in */
+  body.admin-session #heroBanner,
+  body.admin-session #serviceStrip,
+  body.admin-session #newsTickerWrap {
+    display: none !important;
+  }
+
+  /* Support Ticket Cards & Reply Box */
+  .sup-ticket-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-right: 4px solid var(--primary);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow-xs);
+  }
+  .sup-ticket-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .sup-ticket-num {
+    font-weight: 900;
+    color: var(--primary-hover);
+    font-size: 0.96rem;
+  }
+  .sup-status-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    background: var(--gold-soft);
+    color: #92670d;
+    border: 1px solid var(--gold-border);
+  }
+  .sup-status-badge.answered {
+    background: var(--green-soft);
+    color: var(--green);
+    border-color: var(--green-border);
+  }
+  .sup-reply-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    font-size: 0.86rem;
+  }
+  .sup-reply-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .sup-reply-form input {
+    flex: 1;
+    min-width: 180px;
+    background: #fff;
+  }
+
+  /* Auto-fill preview pill in Aid form */
+  .aid-preview-banner {
+    display: none;
+    background: var(--green-soft);
+    border: 1px solid var(--green-border);
+    color: #065f46;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  .aid-preview-banner.show { display: block; }
 </style>
 </head>
 <body>
@@ -1201,14 +1278,19 @@
         <div id="wsPaneAid" class="ws-pane">
           <div class="card" style="padding:16px;">
             <div id="msgAid" class="msg"></div>
+            <div id="aidPreviewBanner" class="aid-preview-banner"></div>
             <form id="formAid" style="margin-bottom:16px;background:var(--surface-muted);padding:14px;border-radius:14px;border:1px solid var(--border);">
               <div class="grid2">
-                <div class="row"><label>رقم هوية المستفيد *</label><input type="text" id="a_id_num" required></div>
+                <div class="row"><label>رقم هوية المستفيد *</label><input type="text" id="a_id_num" required placeholder="اكتب رقم الهوية لجلب البيانات تلقائياً"></div>
                 <div class="row"><label>اسم المستفيد *</label><input type="text" id="a_name" required></div>
               </div>
               <div class="grid2">
+                <div class="row"><label>عدد الأفراد / السكن</label><input type="text" id="a_meta" readonly style="background:var(--surface-subtle);" placeholder="يُعبأ تلقائياً"></div>
+                <div class="row"><label>الملاحظات / الاحتياج المسجل</label><input type="text" id="a_need" readonly style="background:var(--surface-subtle);" placeholder="يُعبأ تلقائياً"></div>
+              </div>
+              <div class="grid2">
                 <div class="row"><label>نوع المساعدة *</label><select id="a_type"><option value="طرد غذائي">طرد غذائي</option><option value="طرد صحي">طرد صحي</option><option value="كود مالي">كود مالي</option><option value="حرامات">حرامات</option><option value="شوادر">شوادر</option></select></div>
-                <div class="row"><label>الكمية / القيمة *</label><input type="text" id="a_qty" required></div>
+                <div class="row"><label>الكمية / القيمة *</label><input type="text" id="a_qty" required placeholder="مثال: طرد واحد أو 200 شيكل"></div>
               </div>
               <button type="submit" class="btn green full">تسجيل تسليم المساعدة</button>
             </form>
@@ -1291,10 +1373,11 @@
     ['reg','ver','self','sup'].forEach(function(k){
       var sr = document.getElementById('srv_' + k); if(sr) sr.style.display = (k === s) ? 'flex' : 'none';
     });
+    document.body.classList.toggle('admin-session', authed && (s === 'adm' || s === 'sup_adm'));
     if (s === 'adm') {
       document.getElementById('loginBox').style.display = authed ? 'none' : 'block';
       document.getElementById('dashBox').style.display = authed ? 'block' : 'none';
-      if (authed) { drawTable(); drawAidTable(); pullSb(); }
+      if (authed) { drawTable(); drawAidTable(); updateSupBadge(); pullSb(); }
     }
     if (s === 'sup_adm') drawSupAdmin();
     setMenu(false);
@@ -1508,11 +1591,51 @@
   }
   function delAid(id) { aidRows = aidRows.filter(function(a){ return String(a.id) !== String(id); }); saveAid(); drawAidTable(); }
 
+  function updateSupBadge() {
+    var pending = supportTickets.filter(function(t){ return t.status !== 'تم الرد'; }).length;
+    var el = document.getElementById('menuSupAdmBadge');
+    if (el) el.textContent = String(pending || supportTickets.length || 0);
+  }
+
+  function replyTicket(id) {
+    var inp = document.getElementById('replyInp_' + id);
+    if (!inp) return;
+    var txt = inp.value.trim();
+    if (!txt) return;
+    supportTickets = supportTickets.map(function(t){
+      if (String(t.id) === String(id)) {
+        t.reply = txt;
+        t.status = 'تم الرد';
+        t.repliedAt = new Date().toLocaleDateString('en-GB');
+      }
+      return t;
+    });
+    saveSup();
+    updateSupBadge();
+    drawSupAdmin();
+  }
+
   function drawSupAdmin() {
+    updateSupBadge();
     var box = document.getElementById('admSupTicketsList');
     if (!supportTickets.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;">لا توجد استفسارات حالياً.</div>'; return; }
-    box.innerHTML = supportTickets.map(function(t){
-      return '<div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;"><b>#'+esc(t.ticketNo)+' • '+esc(t.citizenName)+' ('+esc(t.citizenId)+')</b><div style="font-weight:700;margin:4px 0;">'+esc(t.subject)+'</div><div style="font-size:0.86rem;color:var(--text-secondary);">'+esc(t.message)+'</div></div>';
+    box.innerHTML = supportTickets.map(function(t, idx){
+      var badgeCls = t.status === 'تم الرد' ? 'sup-status-badge answered' : 'sup-status-badge';
+      var statusTxt = t.status || 'قيد المراجعة';
+      return '<div class="sup-ticket-card">' +
+        '<div class="sup-ticket-head">' +
+          '<span class="sup-ticket-num">#' + esc(t.ticketNo || (100000 + idx)) + ' • ' + esc(t.citizenName || 'مواطن') + ' (' + esc(t.citizenId || '-') + ')</span>' +
+          '<span class="' + badgeCls + '">' + esc(statusTxt) + '</span>' +
+        '</div>' +
+        '<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">' + esc(t.reqType || 'استفسار') + ' • ' + esc(t.createdAt || '') + '</div>' +
+        '<div style="font-weight:800;margin-bottom:4px;">' + esc(t.subject) + '</div>' +
+        '<div style="font-size:0.88rem;color:var(--text-secondary);">' + esc(t.message) + '</div>' +
+        (t.reply ? '<div class="sup-reply-box"><b>رد الإدارة:</b> ' + esc(t.reply) + '</div>' : '') +
+        '<div class="sup-reply-form">' +
+          '<input type="text" id="replyInp_' + esc(t.id) + '" placeholder="اكتب رد الإدارة هنا..." value="' + esc(t.reply || '') + '">' +
+          '<button type="button" class="btn green" onclick="replyTicket('' + esc(t.id) + '')">إرسال الرد</button>' +
+        '</div>' +
+      '</div>';
     }).join('');
   }
 
@@ -1578,20 +1701,68 @@
   };
   document.getElementById('btnSupTabNew').onclick = function(){ this.className='btn'; document.getElementById('btnSupTabTrack').className='btn gray'; document.getElementById('supCitizenNewBox').style.display='block'; document.getElementById('supCitizenTrackBox').style.display='none'; };
   document.getElementById('btnSupTabTrack').onclick = function(){ this.className='btn'; document.getElementById('btnSupTabNew').className='btn gray'; document.getElementById('supCitizenNewBox').style.display='none'; document.getElementById('supCitizenTrackBox').style.display='block'; };
-  document.getElementById('sup_new_id').oninput = function(){ var h = rows.find(function(r){ return normNum(r.idNum)===normNum(this.value); }.bind(this)); document.getElementById('sup_new_name').value = h ? h.name : ''; };
+  document.getElementById('a_id_num').oninput = function(){
+    var q = normNum(this.value);
+    var banner = document.getElementById('aidPreviewBanner');
+    var h = rows.find(function(r){ return normNum(r.idNum) === q; });
+    if (h) {
+      document.getElementById('a_name').value = h.name || '';
+      document.getElementById('a_meta').value = (h.cnt || 1) + ' أفراد • ' + (h.house || '') + ' • ' + (h.loc || '');
+      document.getElementById('a_need').value = h.notes || 'لا توجد ملاحظات مسجلة';
+      var prevAids = aidRows.filter(function(a){ return normNum(a.idNum) === q; }).length;
+      banner.textContent = 'تم العثور على الأسرة: ' + h.name + ' (عدد مرات الاستلام السابقة: ' + prevAids + ')';
+      banner.className = 'aid-preview-banner show';
+    } else {
+      document.getElementById('a_meta').value = '';
+      document.getElementById('a_need').value = '';
+      banner.className = 'aid-preview-banner';
+    }
+  };
+
+  document.getElementById('sup_new_id').oninput = function(){
+    var h = rows.find(function(r){ return normNum(r.idNum)===normNum(this.value); }.bind(this));
+    document.getElementById('sup_new_name').value = h ? h.name : '';
+  };
   document.getElementById('formSupNewTicket').onsubmit = function(e){
     e.preventDefault();
-    var t = { id:'sup_'+Date.now(), ticketNo:String(Math.floor(100000+Math.random()*900000)), citizenId:normNum(document.getElementById('sup_new_id').value), citizenName:document.getElementById('sup_new_name').value, subject:document.getElementById('sup_new_subject').value.trim(), message:document.getElementById('sup_new_msg').value.trim() };
-    supportTickets.unshift(t); saveSup(); showMsg('msgSup','تم إرسال الاستفسار رقم #'+t.ticketNo,true); this.reset();
+    var idVal = normNum(document.getElementById('sup_new_id').value);
+    var hit = rows.find(function(r){ return normNum(r.idNum) === idVal; });
+    var nameVal = document.getElementById('sup_new_name').value.trim() || (hit ? hit.name : 'مواطن');
+    var seqNo = String(100000 + supportTickets.length + Math.floor(Math.random() * 899));
+    var t = {
+      id: 'sup_' + Date.now(),
+      ticketNo: seqNo,
+      citizenId: idVal,
+      citizenName: nameVal,
+      reqType: document.getElementById('sup_new_type').value,
+      subject: document.getElementById('sup_new_subject').value.trim(),
+      message: document.getElementById('sup_new_msg').value.trim(),
+      status: 'قيد المراجعة',
+      reply: '',
+      createdAt: new Date().toLocaleDateString('en-GB')
+    };
+    supportTickets.unshift(t);
+    saveSup();
+    updateSupBadge();
+    showMsg('msgSup', 'تم إرسال الاستفسار وترقيمه برقم #' + t.ticketNo, true);
+    this.reset();
+    document.getElementById('supSearchIdInp').value = idVal;
+    document.getElementById('supSearchIdBtn').click();
   };
   document.getElementById('supSearchIdBtn').onclick = function(){
     var q = normNum(document.getElementById('supSearchIdInp').value);
     var list = supportTickets.filter(function(t){ return normNum(t.citizenId)===q; });
-    document.getElementById('supCitizenTicketsList').innerHTML = list.length ? list.map(function(t){ return '<div style="background:var(--surface-muted);border:1px solid var(--border);border-radius:12px;padding:12px;"><b>#'+esc(t.ticketNo)+' • '+esc(t.subject)+'</b><div>'+esc(t.message)+'</div></div>'; }).join('') : 'لا توجد تذاكر بهذا الرقم.';
+    document.getElementById('supCitizenTicketsList').innerHTML = list.length ? list.map(function(t){
+      return '<div class="sup-ticket-card">' +
+        '<div class="sup-ticket-head"><span class="sup-ticket-num">#'+esc(t.ticketNo)+' • '+esc(t.subject)+'</span><span class="sup-status-badge '+(t.status==='تم الرد'?'answered':'')+'">'+esc(t.status||'قيد المراجعة')+'</span></div>' +
+        '<div style="font-size:0.86rem;color:var(--text-secondary);">'+esc(t.message)+'</div>' +
+        (t.reply ? '<div class="sup-reply-box"><b>رد الإدارة:</b> '+esc(t.reply)+'</div>' : '') +
+      '</div>';
+    }).join('') : 'لا توجد تذاكر بهذا الرقم.';
   };
   document.getElementById('btnSupAdmBackMain').onclick = function(){ goSec('adm'); };
 
-  loadAll(); initNews(); updateClock(); setInterval(updateClock, 15000); pullSb();
+  loadAll(); updateSupBadge(); initNews(); updateClock(); setInterval(updateClock, 15000); pullSb();
   if (location.hash === ADMIN_HASH) goSec('adm');
 </script>
 </body>
