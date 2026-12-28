@@ -1576,7 +1576,21 @@
       tb.appendChild(tr);
     });
   }
-  function delRow(id) { rows = rows.filter(function(r){ return String(r.id) !== String(id); }); saveRows(); drawTable(); }
+  function deleteSb(table, id, cb) {
+    fetch(sbUrl.replace(/\/+$/,'') + '/rest/v1/' + encodeURIComponent(table) + '?id=eq.' + encodeURIComponent(String(id)), {
+      method: 'DELETE',
+      headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey }
+    }).then(function(r){ if(cb) cb(r.ok); }).catch(function(){ if(cb) cb(false); });
+  }
+  function delRow(id) {
+    rows = rows.filter(function(r){ return String(r.id) !== String(id); });
+    saveRows();
+    drawTable();
+    deleteSb(sbTable, id, function(ok){
+      if (ok) showMsg('msgDash', 'تم حذف الأسرة نهائياً من قاعدة البيانات.', true);
+      else showMsg('msgDash', 'تم الحذف محلياً، لكن تعذّر الحذف من Supabase.', false);
+    });
+  }
 
   function drawAidTable() {
     document.getElementById('stAidCount').textContent = aidRows.length;
@@ -1591,7 +1605,14 @@
       tb.appendChild(tr);
     });
   }
-  function delAid(id) { aidRows = aidRows.filter(function(a){ return String(a.id) !== String(id); }); saveAid(); drawAidTable(); }
+  function delAid(id) {
+    aidRows = aidRows.filter(function(a){ return String(a.id) !== String(id); });
+    saveAid();
+    drawAidTable();
+    deleteSb(sbAidTable, id, function(ok){
+      if (ok) showMsg('msgAid', 'تم حذف سجل المساعدة نهائياً من قاعدة البيانات.', true);
+    });
+  }
 
   function updateSupBadge() {
     var pending = supportTickets.filter(function(t){ return t.status !== 'تم الرد'; }).length;
