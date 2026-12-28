@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -6,233 +7,362 @@
 <title>قاعدة بيانات الأسر المسجلة — منظومة حصر النازحين</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #f4f6f9;
-    --surface: #ffffff;
-    --surface-muted: #f8fafc;
-    --border: #e2e8f0;
-    --text: #0f172a;
-    --text-secondary: #475569;
-    --primary: #1b5e9e;
-    --primary-soft: #eff6ff;
-    --primary-border: #bfdbfe;
-    --green: #15803d;
-    --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          cairo: ['Cairo', 'Tahoma', 'Arial', 'sans-serif'],
+        },
+        colors: {
+          maroon: {
+            deep: '#6e0f2e',
+            DEFAULT: '#8a1538',
+            border: '#7d1332',
+            soft: '#f3d1d9',
+          },
+          blush: {
+            bg: '#fbf3f5',
+            card: '#fdf5f7',
+            tint: '#f7eef0',
+          },
+          gold: {
+            DEFAULT: '#c9a24b',
+            dark: '#a88332',
+          }
+        }
+      }
+    }
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+</script>
+<style>
+  * { box-sizing: border-box; }
   body {
     font-family: 'Cairo', Tahoma, Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.6;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+    background-color: #fbf3f5;
+    background-image:
+      linear-gradient(135deg, rgba(138, 21, 56, 0.03) 1px, transparent 1px),
+      linear-gradient(45deg, rgba(201, 162, 75, 0.04) 1px, transparent 1px);
+    background-size: 36px 36px;
+    color: #1f2937;
+    -webkit-font-smoothing: antialiased;
   }
-  .topbar {
-    background: #ffffff;
-    border-bottom: 1px solid var(--border);
-    padding: 14px 20px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+
+  .top-gradient-bar {
+    position: relative;
+    overflow: hidden;
   }
-  .topbar-inner {
-    max-width: 1180px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
+  .top-gradient-bar::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #6e0f2e 0%, #8a1538 55%, #c9a24b 100%);
   }
-  .topbar h1 {
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: var(--text);
+
+  /* القائمة الجانبية المطابقة تماماً للصورة المرفقة */
+  .side-drawer {
+    background-color: #fdf5f7;
+    border-right: 6px solid #7d1332;
+    transform: translateX(100%);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .topbar small {
-    display: block;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--primary);
+  .side-drawer.open {
+    transform: translateX(0);
   }
-  .main {
-    max-width: 1180px;
+  .drawer-backdrop {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer-pill-active {
+    background: linear-gradient(90deg, rgba(138, 21, 56, 0.14) 0%, rgba(138, 21, 56, 0.05) 100%);
+    border: 1px solid rgba(125, 19, 50, 0.32);
+    color: #6e0f2e;
+  }
+
+  .q-input {
     width: 100%;
-    margin: 0 auto;
-    padding: 22px 16px 36px;
-    flex: 1 0 auto;
-  }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 22px;
-    box-shadow: var(--shadow-sm);
-  }
-  .toolbar {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-    background: var(--surface-muted);
-    padding: 12px;
+    padding: 0.65rem 1rem;
     border-radius: 12px;
-    border: 1px solid var(--border);
+    border: 1.5px solid #ead8dd;
+    background-color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #111827;
+    transition: all 0.2s ease;
   }
-  .toolbar input {
-    flex: 1;
-    min-width: 220px;
-    padding: 10px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    font-family: inherit;
-    font-size: 0.92rem;
-    background: #ffffff;
+  .q-input:focus {
+    outline: none;
+    border-color: #8a1538;
+    box-shadow: 0 0 0 3px rgba(138, 21, 56, 0.1);
   }
-  .stats {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-  .pill {
-    background: var(--primary-soft);
-    border: 1px solid var(--primary-border);
-    color: var(--primary);
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 0.84rem;
-    font-weight: 800;
-  }
-  .btn {
-    padding: 9px 16px;
-    border: none;
-    border-radius: 10px;
-    font-family: inherit;
-    font-size: 0.88rem;
-    font-weight: 700;
-    cursor: pointer;
-    color: #fff;
-    background: linear-gradient(135deg, #1b5e9e 0%, #2563eb 100%);
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .btn.green { background: linear-gradient(135deg, #15803d 0%, #16a34a 100%); }
-  .btn.dark { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); }
-  .twrap {
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.88rem;
-  }
-  th, td {
-    padding: 11px 12px;
-    text-align: right;
-    border-bottom: 1px solid var(--border);
-    vertical-align: middle;
-  }
-  th {
-    background: #f8fafc;
-    color: var(--text-secondary);
-    font-weight: 800;
-    white-space: nowrap;
-  }
-  tbody tr:nth-child(even) { background: #fafbfd; }
+
   .print-header {
     display: none;
     text-align: center;
     margin-bottom: 16px;
     padding-bottom: 12px;
-    border-bottom: 2px solid #1b5e9e;
+    border-bottom: 2px solid #8a1538;
   }
-  .print-header h2 { font-size: 1.25rem; font-weight: 800; color: #0f172a; }
-  .print-header p { font-size: 0.85rem; color: #475569; font-weight: 700; margin-top: 4px; }
-  .site-footer {
-    text-align: center;
-    padding: 16px;
-    font-size: 0.84rem;
-    font-weight: 700;
-    color: var(--text-secondary);
-    border-top: 1px solid var(--border);
-    background: #ffffff;
-  }
+
   @media print {
-    body { background: #ffffff !important; }
-    .topbar, .toolbar, .no-print, .site-footer { display: none !important; }
+    body { background: #ffffff !important; background-image: none !important; }
+    .no-print, .topbar, .toolbar, .site-footer, .side-drawer, .drawer-backdrop { display: none !important; }
     .print-header { display: block !important; }
-    .main { padding: 0 !important; max-width: 100% !important; }
-    .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    .main-container { padding: 0 !important; max-width: 100% !important; }
+    .table-card { border: none !important; box-shadow: none !important; padding: 0 !important; }
     .twrap { border: 1px solid #cbd5e1 !important; overflow: visible !important; }
     table { font-size: 0.8rem !important; }
-    th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    th { background: #f7eef0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
-<header class="topbar no-print">
-  <div class="topbar-inner">
-    <div>
-      <h1>قاعدة بيانات الأسر المسجلة</h1>
-      <small>عرض وطباعة وتصدير الكشف الرسمي المعتمد</small>
+  <!-- الشريط العلوي -->
+  <header class="topbar no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-rose-100 shadow-[0_1px_6px_rgba(110,15,46,0.04)]">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="btnOpenMenu" type="button" aria-label="فتح القائمة"
+          class="w-10 h-10 rounded-xl border border-rose-200/80 bg-blush-card text-maroon-deep hover:bg-maroon-soft/40 transition flex items-center justify-center shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-stone-900 leading-tight">قاعدة بيانات الأسر المسجلة</h1>
+          <small class="block text-[11px] font-bold text-maroon leading-none mt-0.5">منظومة حصر النازحين — عرض وطباعة وتصدير الكشف الرسمي</small>
+        </div>
+      </div>
+
+      <a href="index.html"
+        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-blush-card text-xs font-extrabold text-maroon-deep hover:bg-maroon hover:text-white transition">
+        <span>العودة للبوابة الرئيسية</span>
+      </a>
     </div>
-    <div class="stats">
-      <span class="pill">عدد الأسر: <strong id="cntFam">0</strong></span>
-      <span class="pill">إجمالي الأفراد: <strong id="cntMem">0</strong></span>
-      <button type="button" id="btnRefresh" class="btn">تحديث البيانات</button>
-      <button type="button" id="btnPrint" class="btn dark">طباعة الكشف</button>
-      <button type="button" id="btnCsv" class="btn green">تصدير CSV</button>
-    </div>
-  </div>
-</header>
+  </header>
 
-<main class="main">
-  <div class="print-header">
-    <h2>كشف بيانات الأسر المسجلة — منظومة حصر النازحين</h2>
-    <p id="printMeta"></p>
-  </div>
+  <!-- خلفية القائمة الجانبية -->
+  <div id="drawerBackdrop" class="drawer-backdrop no-print fixed inset-0 bg-stone-950/35 backdrop-blur-[2px] z-50"></div>
 
-  <div class="card">
-    <div class="toolbar no-print">
-      <input type="search" id="qSearch" placeholder="بحث بالاسم، رقم الهوية، رقم الجوال، المكان، أو الملاحظات...">
-      <span id="syncStatus" style="font-size:0.82rem;font-weight:700;color:#475569;">جاري تحميل البيانات...</span>
+  <!-- القائمة الجانبية (مطابقة تماماً لستايل مساحتي في volly.qocevents.com) -->
+  <aside id="sideDrawer" class="side-drawer no-print fixed top-0 right-0 bottom-0 w-72 max-w-[85vw] z-50 shadow-2xl flex flex-col">
+    <!-- رأس القائمة -->
+    <div class="px-5 pt-6 pb-4 flex items-center justify-between">
+      <span class="text-sm font-extrabold text-stone-500 tracking-wide">مساحتي</span>
+      <button id="btnCloseMenu" type="button" aria-label="إغلاق القائمة"
+        class="w-8 h-8 rounded-full bg-white/80 border border-rose-200 text-maroon-deep hover:bg-white flex items-center justify-center text-xs font-black transition">
+        ✕
+      </button>
     </div>
 
-    <div class="twrap">
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>الاسم الرباعي</th>
-            <th>رقم الهوية</th>
-            <th>رقم الجوال</th>
-            <th>عدد الأفراد</th>
-            <th>نوع السكن</th>
-            <th>مكان النزوح</th>
-            <th>تاريخ التسجيل</th>
-            <th>ملاحظات</th>
-          </tr>
-        </thead>
-        <tbody id="tbBody"></tbody>
-      </table>
-    </div>
-    <div id="emptyState" style="display:none;text-align:center;padding:28px;color:#64748b;font-weight:700;">لا توجد سجلات مطابقة.</div>
-  </div>
-</main>
+    <!-- روابط التنقل بأسلوب الحبوب الدائرية -->
+    <nav class="px-4 flex-1 flex flex-col gap-2.5">
+      <a href="db.html"
+        class="drawer-pill-active w-full px-4 py-3 rounded-2xl text-sm font-extrabold flex items-center gap-3 transition">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>قاعدة البيانات</span>
+      </a>
 
-<footer class="site-footer no-print">حقوق النشر محفوظة – Ibrahem@2026</footer>
+      <a href="index.html"
+        class="w-full px-4 py-3 rounded-2xl text-sm font-bold text-stone-700 border border-transparent hover:border-rose-200 hover:bg-white/70 flex items-center gap-3 transition">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>البوابة الرئيسية</span>
+      </a>
+
+      <button type="button" id="drawerBtnRefresh"
+        class="w-full text-right px-4 py-3 rounded-2xl text-sm font-bold text-stone-700 border border-transparent hover:border-rose-200 hover:bg-white/70 flex items-center gap-3 transition">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+        <span>تحديث البيانات</span>
+      </button>
+
+      <button type="button" id="drawerBtnPrint"
+        class="w-full text-right px-4 py-3 rounded-2xl text-sm font-bold text-stone-700 border border-transparent hover:border-rose-200 hover:bg-white/70 flex items-center gap-3 transition">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        <span>طباعة الكشف الرسمي</span>
+      </button>
+    </nav>
+
+    <!-- تذييل القائمة: بطاقة مسؤول قاعدة البيانات مع زر الرجوع/الخروج -->
+    <div class="p-4 mt-auto border-t border-rose-200/70 bg-white/55 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-full bg-maroon-deep text-white font-black text-xs flex items-center justify-center shrink-0 shadow-sm">
+          إ م
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-stone-900 truncate">إدارة المنظومة</div>
+          <div class="text-[11px] font-semibold text-stone-500 truncate">مسؤول قاعدة البيانات</div>
+        </div>
+      </div>
+      <a href="index.html" title="العودة / خروج" aria-label="العودة"
+        class="w-9 h-9 rounded-xl border border-rose-200 bg-white text-maroon-deep hover:bg-maroon hover:text-white transition flex items-center justify-center shrink-0">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="main-container max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
+
+    <!-- ترويسة الطباعة -->
+    <div class="print-header">
+      <h2 class="text-xl font-black text-stone-900">كشف بيانات الأسر المسجلة — منظومة حصر النازحين</h2>
+      <p id="printMeta" class="text-xs font-bold text-stone-600 mt-1"></p>
+    </div>
+
+    <!-- بطاقات الإحصائيات + أزرار الإجراءات -->
+    <section class="no-print grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <!-- KPI: عدد الأسر -->
+      <div class="lg:col-span-3 bg-white rounded-2xl border border-rose-100 shadow-[0_3px_14px_rgba(110,15,46,0.04)] p-4 flex items-center justify-between top-gradient-bar">
+        <div class="pt-1">
+          <p class="text-xs font-bold text-stone-500">عدد الأسر المسجلة</p>
+          <p id="cntFam" class="text-2xl font-black text-maroon-deep mt-0.5">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-blush-tint border border-rose-200/70 text-maroon flex items-center justify-center">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI: إجمالي الأفراد -->
+      <div class="lg:col-span-3 bg-white rounded-2xl border border-rose-100 shadow-[0_3px_14px_rgba(110,15,46,0.04)] p-4 flex items-center justify-between top-gradient-bar">
+        <div class="pt-1">
+          <p class="text-xs font-bold text-stone-500">إجمالي الأفراد</p>
+          <p id="cntMem" class="text-2xl font-black text-maroon-deep mt-0.5">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200/80 text-gold-dark flex items-center justify-center">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- أزرار الإجراءات السريعة -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-rose-100 shadow-[0_3px_14px_rgba(110,15,46,0.04)] p-4 flex flex-wrap items-center justify-center lg:justify-end gap-2.5">
+        <button type="button" id="btnRefresh"
+          class="px-5 py-2.5 rounded-full bg-maroon hover:bg-maroon-deep text-white font-extrabold text-xs sm:text-sm shadow-sm transition inline-flex items-center gap-2">
+          <span>↻</span>
+          <span>تحديث البيانات</span>
+        </button>
+        <button type="button" id="btnPrint"
+          class="px-5 py-2.5 rounded-full bg-gold hover:bg-gold-dark text-white font-extrabold text-xs sm:text-sm shadow-sm transition inline-flex items-center gap-2">
+          <span>طباعة الكشف</span>
+        </button>
+        <button type="button" id="btnCsv"
+          class="px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm shadow-sm transition inline-flex items-center gap-2">
+          <span>تصدير CSV</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- بطاقة جدول البيانات -->
+    <section class="table-card bg-white rounded-[20px] border border-rose-100 shadow-[0_4px_20px_rgba(110,15,46,0.045)] p-4 sm:p-5">
+      <!-- شريط البحث وحالة المزامنة -->
+      <div class="toolbar no-print flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between mb-4 p-3 rounded-2xl bg-blush-tint/80 border border-rose-100">
+        <div class="relative flex-1">
+          <input type="search" id="qSearch" class="q-input pr-10" placeholder="بحث بالاسم، رقم الهوية، رقم الجوال، المكان، أو الملاحظات...">
+          <svg class="w-4 h-4 text-maroon/60 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </div>
+        <span id="syncStatus" class="inline-flex items-center justify-center px-3.5 py-2 rounded-full bg-white border border-rose-200/80 text-xs font-extrabold text-maroon-deep whitespace-nowrap">
+          جاري تحميل البيانات...
+        </span>
+      </div>
+
+      <!-- الجدول المتجاوب -->
+      <div class="twrap overflow-x-auto rounded-2xl border border-rose-100">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr class="bg-blush-tint text-maroon-deep border-b border-rose-200/80">
+              <th class="px-3.5 py-3 text-right font-extrabold whitespace-nowrap">#</th>
+              <th class="px-3.5 py-3 text-right font-extrabold whitespace-nowrap">الاسم الرباعي</th>
+              <th class="px-3.5 py-3 text-right font-extrabold whitespace-nowrap">رقم الهوية</th>
+              <th class="px-3.5 py-3 text-right font-extrabold whitespace-nowrap">رقم الجوال</th>
+              <th class="px-3.5 py-3 text-right font-extrabold whitespace-nowrap">عدد الأفراد</th>
+              <th class="px-3.5 py-3 text-right font-extrabold whitespace-nowrap">نوع السكن</th>
+              <th class="px-3.5 py-3 text-right font-extrabold whitespace-nowrap">مكان النزوح</th>
+              <th class="px-3.5 py-3 text-right font-extrabold whitespace-nowrap">تاريخ التسجيل</th>
+              <th class="px-3.5 py-3 text-right font-extrabold whitespace-nowrap">ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody id="tbBody" class="divide-y divide-rose-100/70"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="hidden text-center py-10 text-stone-500 font-bold text-sm">
+        لا توجد سجلات مطابقة.
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer no-print text-center py-4 px-4 border-t border-rose-100 bg-white/85 text-xs font-bold text-stone-500">
+    حقوق النشر محفوظة – Ibrahem@2026
+  </footer>
 
 <script>
+  // التحكم بالقائمة الجانبية
+  var sideDrawer = document.getElementById('sideDrawer');
+  var drawerBackdrop = document.getElementById('drawerBackdrop');
+  function setDrawerOpen(open) {
+    if (open) {
+      sideDrawer.classList.add('open');
+      drawerBackdrop.classList.add('open');
+    } else {
+      sideDrawer.classList.remove('open');
+      drawerBackdrop.classList.remove('open');
+    }
+  }
+  document.getElementById('btnOpenMenu').onclick = function() { setDrawerOpen(true); };
+  document.getElementById('btnCloseMenu').onclick = function() { setDrawerOpen(false); };
+  drawerBackdrop.onclick = function() { setDrawerOpen(false); };
+  document.getElementById('drawerBtnRefresh').onclick = function() {
+    setDrawerOpen(false);
+    fetchRemote();
+  };
+  document.getElementById('drawerBtnPrint').onclick = function() {
+    setDrawerOpen(false);
+    setTimeout(function() { window.print(); }, 180);
+  };
+
+  // منطق البيانات و Supabase (محفوظ بالكامل)
   var K_DATA = 'nazihin_v2200_rows';
   var K_SB_URL = 'nazihin_v2200_sb_url';
   var K_SB_KEY = 'nazihin_v2200_sb_key';
@@ -312,26 +442,27 @@
     }
 
     if (!filtered.length) {
-      emp.style.display = 'block';
+      emp.classList.remove('hidden');
       return;
     }
-    emp.style.display = 'none';
+    emp.classList.add('hidden');
 
     for (var j = 0; j < filtered.length; j++) {
       var x = filtered[j];
       var dtCell = [x.regDate, x.regTime].filter(Boolean).join(' ') || '-';
       var cleanNote = cleanNotesText(x.notes);
       var tr = document.createElement('tr');
+      tr.className = (j % 2 === 1 ? 'bg-blush-bg/45 ' : 'bg-white ') + 'hover:bg-blush-tint/60 transition';
       tr.innerHTML =
-        '<td>' + (j + 1) + '</td>' +
-        '<td><b>' + esc(x.name) + '</b></td>' +
-        '<td>' + esc(x.idNum) + '</td>' +
-        '<td>' + esc(x.phone || '-') + '</td>' +
-        '<td>' + Number(x.cnt) + '</td>' +
-        '<td>' + esc(x.house) + '</td>' +
-        '<td>' + esc(x.loc || '-') + '</td>' +
-        '<td dir="ltr" style="font-family:Tahoma,Arial,sans-serif;font-size:0.82rem;">' + esc(dtCell) + '</td>' +
-        '<td>' + esc(cleanNote || '-') + '</td>';
+        '<td class="px-3.5 py-3 text-stone-500 font-bold">' + (j + 1) + '</td>' +
+        '<td class="px-3.5 py-3"><b class="text-stone-900 font-extrabold">' + esc(x.name) + '</b></td>' +
+        '<td class="px-3.5 py-3 font-semibold text-stone-700" dir="ltr">' + esc(x.idNum) + '</td>' +
+        '<td class="px-3.5 py-3 font-semibold text-stone-700" dir="ltr">' + esc(x.phone || '-') + '</td>' +
+        '<td class="px-3.5 py-3"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blush-tint border border-rose-200 text-maroon-deep text-xs font-extrabold">' + Number(x.cnt) + '</span></td>' +
+        '<td class="px-3.5 py-3 font-semibold text-stone-700">' + esc(x.house) + '</td>' +
+        '<td class="px-3.5 py-3 font-semibold text-stone-700">' + esc(x.loc || '-') + '</td>' +
+        '<td class="px-3.5 py-3 font-semibold text-stone-600 text-xs" dir="ltr" style="font-family:Tahoma,Arial,sans-serif;">' + esc(dtCell) + '</td>' +
+        '<td class="px-3.5 py-3 text-stone-600 font-medium">' + esc(cleanNote || '-') + '</td>';
       tb.appendChild(tr);
     }
   }
@@ -419,3 +550,4 @@
 </script>
 </body>
 </html>
+```
