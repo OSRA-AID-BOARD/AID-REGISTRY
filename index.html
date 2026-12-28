@@ -1633,7 +1633,7 @@
         (t.reply ? '<div class="sup-reply-box"><b>رد الإدارة:</b> ' + esc(t.reply) + '</div>' : '') +
         '<div class="sup-reply-form">' +
           '<input type="text" id="replyInp_' + esc(t.id) + '" placeholder="اكتب رد الإدارة هنا..." value="' + esc(t.reply || '') + '">' +
-          '<button type="button" class="btn green" onclick="replyTicket('' + esc(t.id) + '')">إرسال الرد</button>' +
+          '<button type="button" class="btn green" onclick="replyTicket(\'' + esc(t.id) + '\')">إرسال الرد</button>' +
         '</div>' +
       '</div>';
     }).join('');
