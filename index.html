@@ -1238,6 +1238,8 @@
           </div>
           <div class="db-action-group">
             <button type="button" id="btnOpenAdd" class="btn">+ إضافة أسرة</button>
+            <input type="file" id="importCsvInput" accept=".csv,.txt" style="display:none;">
+            <button type="button" id="btnImportCsv" class="btn amber">استيراد CSV</button>
             <button type="button" id="btnExportCsv" class="btn green">تصدير CSV</button>
           </div>
         </div>
@@ -1698,6 +1700,70 @@
     var out = ['الاسم,رقم الهوية,الجوال,الأفراد,السكن,المكان,ملاحظات'];
     rows.forEach(function(r){ out.push([r.name,r.idNum,r.phone,r.cnt,r.house,r.loc,r.notes].map(function(v){ return '"'+String(v||'').replace(/"/g,'""')+'"'; }).join(',')); });
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF'+out.join('\n')],{type:'text/csv;charset=utf-8;'})); a.download='كشف_النازحين.csv'; a.click();
+  };
+  document.getElementById('btnImportCsv').onclick = function() {
+    document.getElementById('importCsvInput').click();
+  };
+
+  document.getElementById('importCsvInput').onchange = function(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var text = ev.target.result;
+      var lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(function(l) { return l.trim() !== ''; });
+      if (lines.length < 2) {
+        showMsg('msgDash', 'الملف فارغ أو لا يحتوي على صفوف بيانات.', false);
+        return;
+      }
+
+      var addedCount = 0;
+      var skippedCount = 0;
+      var now = new Date();
+      var regDate = now.toLocaleDateString('en-GB');
+      var regTime = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+      for (var i = 1; i < lines.length; i++) {
+        var cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || lines[i].split(',');
+        cols = cols.map(function(c) { return String(c || '').replace(/^"|"$/g, '').replace(/""/g, '"').trim(); });
+
+        var name = cols[0] || '';
+        var idNum = normNum(cols[1] || '');
+        var phone = normNum(cols[2] || '');
+        var cnt = Number(cols[3] || 1) || 1;
+        var house = cols[4] || 'مركز إيواء / مدرسة';
+        var loc = cols[5] || '';
+        var notes = cols[6] || '';
+
+        if (!name || !idNum) { skippedCount++; continue; }
+        if (rows.some(function(r) { return normNum(r.idNum) === idNum; })) {
+          skippedCount++;
+          continue;
+        }
+
+        var rec = {
+          id: String(Date.now() + i),
+          name: name,
+          idNum: idNum,
+          phone: phone,
+          cnt: cnt,
+          house: house,
+          loc: loc,
+          notes: notes,
+          regDate: regDate,
+          regTime: regTime
+        };
+        rows.unshift(rec);
+        pushSb(rec, function() {});
+        addedCount++;
+      }
+
+      saveRows();
+      drawTable();
+      showMsg('msgDash', 'تم استيراد ' + addedCount + ' أسرة بنجاح (تم تجاهل ' + skippedCount + ' مكرر أو غير مكتمل).', true);
+      e.target.value = '';
+    };
+    reader.readAsText(file, 'UTF-8');
   };
   document.getElementById('btnSupTabNew').onclick = function(){ this.className='btn'; document.getElementById('btnSupTabTrack').className='btn gray'; document.getElementById('supCitizenNewBox').style.display='block'; document.getElementById('supCitizenTrackBox').style.display='none'; };
   document.getElementById('btnSupTabTrack').onclick = function(){ this.className='btn'; document.getElementById('btnSupTabNew').className='btn gray'; document.getElementById('supCitizenNewBox').style.display='none'; document.getElementById('supCitizenTrackBox').style.display='block'; };
