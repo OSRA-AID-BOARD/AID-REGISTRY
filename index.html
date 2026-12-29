@@ -1717,6 +1717,93 @@ tbody tr:hover { background: var(--brand-50); }
   .card { box-shadow: none !important; border: none !important; padding: 0 !important; }
   .receipt-card { box-shadow: none !important; border: 2px solid #821336 !important; }
 }
+
+/* ============================================================================
+   UPGRADE v4: REGISTRATION GUIDE, FAQ, DATE FILTERS & REPORTS
+   ============================================================================ */
+.reg-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+@media (max-width: 720px) { .reg-guide-grid { grid-template-columns: repeat(2, 1fr); } }
+.reg-guide-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--gold-500);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-size: 0.78rem;
+}
+.reg-guide-card strong {
+  display: flex; align-items: center; gap: 6px;
+  color: var(--brand-800); font-weight: 800; margin-bottom: 4px; font-size: 0.82rem;
+}
+.reg-guide-num {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--brand-800); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 900; flex-shrink: 0;
+}
+.reg-guide-card p { color: var(--text-muted); line-height: 1.45; margin: 0; }
+
+.faq-wrap {
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.faq-wrap h4 {
+  font-size: 0.92rem; font-weight: 900; color: var(--brand-800); margin-bottom: 10px;
+}
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.faq-item summary {
+  padding: 10px 14px;
+  font-size: 0.84rem; font-weight: 800; color: var(--text);
+  cursor: pointer; list-style: none;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: '+'; font-weight: 900; color: var(--brand-800); font-size: 1rem; }
+.faq-item[open] summary::after { content: '−'; }
+.faq-item p {
+  padding: 0 14px 12px;
+  font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;
+}
+
+.date-filter-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.date-filter-bar input[type="date"] {
+  width: auto; padding: 6px 10px; font-size: 0.8rem; background: #fff;
+}
+.report-kpi-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
+}
+@media (max-width: 780px) { .report-kpi-row { grid-template-columns: repeat(2, 1fr); } }
+.report-kpi {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-right: 4px solid var(--brand-800);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.report-kpi.gold { border-right-color: var(--gold-500); }
+.report-kpi.ok { border-right-color: var(--ok); }
+.report-kpi span { display: block; font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
+.report-kpi strong { display: block; font-size: 1.35rem; color: var(--brand-800); font-weight: 900; }
+
 </style>
 </head>
 <body>
@@ -1941,6 +2028,26 @@ tbody tr:hover { background: var(--brand-50); }
 
         <div id="msgReg" class="msg" role="alert"></div>
 
+        <!-- Quick Visual Guide for Easy Registration -->
+        <div class="reg-guide-grid" aria-label="دليل التسجيل السريع">
+          <div class="reg-guide-card">
+            <strong><span class="reg-guide-num">1</span> البيانات الأساسية</strong>
+            <p>أدخل الاسم الرباعي ورقم الهوية (9 أرقام) ورقم الجوال الفعّال.</p>
+          </div>
+          <div class="reg-guide-card">
+            <strong><span class="reg-guide-num">2</span> السكن والمكان</strong>
+            <p>حدد عدد الأفراد، نوع السكن الحالي، ومكان النزوح بدقة.</p>
+          </div>
+          <div class="reg-guide-card">
+            <strong><span class="reg-guide-num">3</span> المراجعة والإقرار</strong>
+            <p>تأكد من صحة جميع الحقول قبل الضغط على تأكيد وحفظ التسجيل.</p>
+          </div>
+          <div class="reg-guide-card">
+            <strong><span class="reg-guide-num">4</span> الإيصال الموثّق</strong>
+            <p>احفظ أو اطبع الإيصال الإلكتروني الذي يحمل الرقم المرجعي والباركود.</p>
+          </div>
+        </div>
+
         <!-- Shown ONLY when admin pauses registration -->
         <div id="regClosedNotice" class="reg-closed-box">
           <div class="reg-closed-icon">
@@ -2046,6 +2153,22 @@ tbody tr:hover { background: var(--brand-50); }
             </div>
           </div>
         </form>
+
+        <div class="faq-wrap">
+          <h4>أسئلة شائعة حول التسجيل</h4>
+          <details class="faq-item">
+            <summary>هل يتم حفظ بياناتي تلقائياً إذا انقطع الاتصال؟</summary>
+            <p>نعم، تحفظ البوابة مسودة التسجيل تلقائياً على جهازك، ويمكنك استعادتها بنقرة واحدة عند العودة للصفحة.</p>
+          </details>
+          <details class="faq-item">
+            <summary>أخطأت في رقم الجوال أو عدد الأفراد، كيف أعدّل؟</summary>
+            <p>يمكنك تعديل بياناتك في أي وقت من قسم «تحديث بياناتي» باستخدام رقم الهوية ورقم الجوال المسجل مسبقاً.</p>
+          </details>
+          <details class="faq-item">
+            <summary>كيف أتأكد أن أسرتي مسجلة بنجاح؟</summary>
+            <p>افتح قسم «الاستعلام والتحقق» وأدخل رقم الهوية لعرض بطاقة التأكيد وتحميل الإيصال الإلكتروني.</p>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -2337,6 +2460,7 @@ tbody tr:hover { background: var(--brand-50); }
             <button type="button" class="ws-tab active" data-ws="families">سجل الأسر <span class="ws-cnt tabular" id="wsTabFamCnt">0</span></button>
             <button type="button" class="ws-tab" data-ws="aid">سجل المساعدات <span class="ws-cnt tabular" id="wsTabAidCnt">0</span></button>
             <button type="button" class="ws-tab" data-ws="portal">الإعلانات الرسمية والبوابة <span class="ws-cnt tabular" id="wsTabAnnCnt">0</span></button>
+            <button type="button" class="ws-tab" data-ws="reports">التقارير والتواريخ</button>
             <button type="button" class="ws-tab" data-ws="settings">الأمان والإعدادات</button>
           </div>
           <div id="wsFamilyActions" style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -2515,6 +2639,48 @@ tbody tr:hover { background: var(--brand-50); }
               </div>
             </form>
             <div id="annAdminList" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+        </div>
+
+        <!-- TAB: REPORTS & DATE ANALYTICS -->
+        <div id="wsPane_reports" class="ws-pane">
+          <div class="card" style="padding:20px;">
+            <div class="card-header">
+              <div class="card-title">مركز التقارير والتصفية الزمنية</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" id="btnPrintReport" class="btn gold sm">طباعة التقرير</button>
+                <button type="button" id="btnExportReportCsv" class="btn green sm">تصدير التقرير CSV</button>
+              </div>
+            </div>
+
+            <div class="date-filter-bar">
+              <span style="font-size:0.82rem;font-weight:800;color:var(--brand-800);">الفترة الزمنية:</span>
+              <button type="button" class="chip active" data-rep-range="all">الكل</button>
+              <button type="button" class="chip" data-rep-range="today">اليوم</button>
+              <button type="button" class="chip" data-rep-range="7">آخر 7 أيام</button>
+              <button type="button" class="chip" data-rep-range="30">آخر 30 يوماً</button>
+              <label style="margin:0;font-size:0.78rem;">من: <input type="date" id="repFromDate"></label>
+              <label style="margin:0;font-size:0.78rem;">إلى: <input type="date" id="repToDate"></label>
+              <button type="button" id="btnApplyRepDate" class="btn sm outline">تطبيق</button>
+            </div>
+
+            <div class="report-kpi-row">
+              <div class="report-kpi"><span>الأسر ضمن الفترة</span><strong class="tabular" id="repFamCnt">0</strong></div>
+              <div class="report-kpi gold"><span>إجمالي الأفراد</span><strong class="tabular" id="repMemCnt">0</strong></div>
+              <div class="report-kpi ok"><span>عمليات المساعدات</span><strong class="tabular" id="repAidCnt">0</strong></div>
+              <div class="report-kpi"><span>متوسط حجم الأسرة</span><strong class="tabular" id="repAvgCnt">0</strong></div>
+            </div>
+
+            <div class="grid2" style="margin-top:6px;">
+              <div class="chart-card">
+                <h3>ملخص الأسر حسب التاريخ (أحدث 10 أيام)</h3>
+                <div id="repDailyList"></div>
+              </div>
+              <div class="chart-card">
+                <h3>توزيع المساعدات حسب النوع</h3>
+                <div id="repAidTypeList"></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -4533,6 +4699,131 @@ tbody tr:hover { background: var(--brand-50); }
     if (e.key === '/' && authed && curSec === 'adm' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
       e.preventDefault(); $('qSearch').focus();
     }
+  });
+
+
+  /* ==========================================================================
+     REPORTS & DATE FILTERING (v4)
+     ========================================================================== */
+  function parseAnyDate(str) {
+    if (!str) return null;
+    var s = String(str).trim().split(' ')[0];
+    // Handle dd/mm/yyyy
+    var m1 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (m1) return new Date(Number(m1[3]), Number(m1[2]) - 1, Number(m1[1]));
+    // Handle yyyy-mm-dd
+    var m2 = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (m2) return new Date(Number(m2[1]), Number(m2[2]) - 1, Number(m2[3]));
+    var d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function dateKey(d) {
+    if (!d) return 'غير محدد';
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function getReportFiltered() {
+    var fromVal = $('repFromDate') ? $('repFromDate').value : '';
+    var toVal = $('repToDate') ? $('repToDate').value : '';
+    var fromD = fromVal ? new Date(fromVal + 'T00:00:00') : null;
+    var toD = toVal ? new Date(toVal + 'T23:59:59') : null;
+
+    var fList = rows.filter(function(r) {
+      if (!fromD && !toD) return true;
+      var d = parseAnyDate(r.regDate);
+      if (!d) return false;
+      if (fromD && d < fromD) return false;
+      if (toD && d > toD) return false;
+      return true;
+    });
+    var aList = aidRows.filter(function(a) {
+      if (!fromD && !toD) return true;
+      var d = parseAnyDate(a.aidDate);
+      if (!d) return false;
+      if (fromD && d < fromD) return false;
+      if (toD && d > toD) return false;
+      return true;
+    });
+    return { fList: fList, aList: aList };
+  }
+
+  function renderReports() {
+    if (!$('repFamCnt')) return;
+    var res = getReportFiltered();
+    var fList = res.fList, aList = res.aList;
+    var mem = fList.reduce(function(s, r) { return s + (Number(r.cnt) || 1); }, 0);
+    $('repFamCnt').textContent = String(fList.length);
+    $('repMemCnt').textContent = String(mem);
+    $('repAidCnt').textContent = String(aList.length);
+    $('repAvgCnt').textContent = fList.length ? (mem / fList.length).toFixed(1) : '0';
+
+    var dayMap = {};
+    fList.forEach(function(r) {
+      var k = dateKey(parseAnyDate(r.regDate));
+      dayMap[k] = (dayMap[k] || 0) + 1;
+    });
+    var days = Object.keys(dayMap).sort().reverse().slice(0, 10);
+    var maxD = days.length ? Math.max.apply(null, days.map(function(k) { return dayMap[k]; })) : 1;
+    $('repDailyList').innerHTML = days.length ? days.map(function(k) {
+      var pct = Math.round((dayMap[k] / maxD) * 100);
+      return '<div class="bar-row"><div class="bar-meta"><span dir="ltr">' + esc(k) + '</span><span class="tabular">' + dayMap[k] + ' أسرة</span></div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div></div>';
+    }).join('') : '<div style="text-align:center;color:var(--text-muted);padding:14px;font-size:0.82rem;">لا توجد بيانات ضمن الفترة المحددة.</div>';
+
+    var aidMap = {};
+    aList.forEach(function(a) {
+      var t = a.aidType || 'أخرى';
+      aidMap[t] = (aidMap[t] || 0) + 1;
+    });
+    var types = Object.keys(aidMap).sort(function(a, b) { return aidMap[b] - aidMap[a]; });
+    var maxA = types.length ? aidMap[types[0]] : 1;
+    $('repAidTypeList').innerHTML = types.length ? types.map(function(t) {
+      var pct = Math.round((aidMap[t] / maxA) * 100);
+      return '<div class="bar-row"><div class="bar-meta"><span>' + esc(t) + '</span><span class="tabular">' + aidMap[t] + ' عملية</span></div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div></div>';
+    }).join('') : '<div style="text-align:center;color:var(--text-muted);padding:14px;font-size:0.82rem;">لا توجد مساعدات ضمن الفترة المحددة.</div>';
+  }
+
+  document.querySelectorAll('[data-rep-range]').forEach(function(ch) {
+    ch.onclick = function() {
+      document.querySelectorAll('[data-rep-range]').forEach(function(c) { c.classList.toggle('active', c === ch); });
+      var r = ch.getAttribute('data-rep-range');
+      var now = new Date();
+      if (r === 'all') {
+        $('repFromDate').value = '';
+        $('repToDate').value = '';
+      } else if (r === 'today') {
+        var tk = dateKey(now);
+        $('repFromDate').value = tk;
+        $('repToDate').value = tk;
+      } else {
+        var d = new Date(now.getTime() - (Number(r) - 1) * 86400000);
+        $('repFromDate').value = dateKey(d);
+        $('repToDate').value = dateKey(now);
+      }
+      renderReports();
+    };
+  });
+  if ($('btnApplyRepDate')) $('btnApplyRepDate').onclick = renderReports;
+  if ($('btnPrintReport')) $('btnPrintReport').onclick = function() { window.print(); };
+  if ($('btnExportReportCsv')) $('btnExportReportCsv').onclick = function() {
+    var fList = getReportFiltered().fList;
+    if (!fList.length) { toast('لا توجد سجلات ضمن الفترة المحددة', 'warn'); return; }
+    var out = ['الاسم الرباعي,رقم الهوية,رقم الجوال,عدد الأفراد,نوع السكن,مكان النزوح,تاريخ التسجيل,ملاحظات'];
+    fList.forEach(function(r) {
+      out.push([r.name, r.idNum, r.phone, r.cnt, r.house, r.loc, [r.regDate, r.regTime].filter(Boolean).join(' '), cleanNotes(r.notes)].map(function(v) {
+        return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      }).join(','));
+    });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\uFEFF' + out.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'تقرير_الأسر_' + dateKey(new Date()) + '.csv';
+    a.click();
+    toast('تم تصدير التقرير بنجاح', 'ok');
+  };
+
+  // Trigger renderReports when switching to reports tab
+  document.querySelectorAll('.ws-tab[data-ws="reports"]').forEach(function(t) {
+    t.addEventListener('click', renderReports);
   });
 
   // Init Route
