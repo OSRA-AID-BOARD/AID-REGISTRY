@@ -706,6 +706,8 @@ tbody tr:hover { background: var(--brand-50); }
             <select id="locFilter" class="select-inline" aria-label="تصفية حسب المنطقة">
               <option value="all">جميع المناطق</option>
             </select>
+            <input type="date" id="dateFrom" class="select-inline" style="min-width:138px;" title="من تاريخ" aria-label="من تاريخ">
+            <input type="date" id="dateTo" class="select-inline" style="min-width:138px;" title="إلى تاريخ" aria-label="إلى تاريخ">
             <select id="sortBy" class="select-inline" aria-label="ترتيب النتائج">
               <option value="newest">الأحدث تسجيلاً</option>
               <option value="name">الاسم (أ-ي)</option>
@@ -997,14 +999,35 @@ tbody tr:hover { background: var(--brand-50); }
     }
   }
 
+  function parseDbDate(str) {
+    if (!str) return null;
+    var s = String(str).trim().split(' ')[0];
+    var m1 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (m1) return new Date(Number(m1[3]), Number(m1[2]) - 1, Number(m1[1]));
+    var m2 = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (m2) return new Date(Number(m2[1]), Number(m2[2]) - 1, Number(m2[3]));
+    var d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
   function getFiltered() {
     var q = ($('qSearch').value || '').trim().toLowerCase();
     var loc = $('locFilter').value;
     var sort = $('sortBy').value;
+    var dfVal = $('dateFrom') ? $('dateFrom').value : '';
+    var dtVal = $('dateTo') ? $('dateTo').value : '';
+    var fromD = dfVal ? new Date(dfVal + 'T00:00:00') : null;
+    var toD = dtVal ? new Date(dtVal + 'T23:59:59') : null;
 
     var list = records.filter(function(r) {
       if (houseFilter !== 'all' && r.house !== houseFilter) return false;
       if (loc !== 'all' && (r.loc || '').indexOf(loc) === -1) return false;
+      if (fromD || toD) {
+        var rd = parseDbDate(r.regDate);
+        if (!rd) return false;
+        if (fromD && rd < fromD) return false;
+        if (toD && rd > toD) return false;
+      }
       if (!q) return true;
       return (r.name + ' ' + r.idNum + ' ' + r.phone + ' ' + r.house + ' ' + r.loc + ' ' + r.notes).toLowerCase().indexOf(q) !== -1;
     });
@@ -1227,6 +1250,8 @@ tbody tr:hover { background: var(--brand-50); }
   // Toolbar
   $('qSearch').oninput = function() { curPage = 1; renderTable(); };
   $('locFilter').onchange = function() { curPage = 1; renderTable(); };
+  if ($('dateFrom')) $('dateFrom').onchange = function() { curPage = 1; renderTable(); };
+  if ($('dateTo')) $('dateTo').onchange = function() { curPage = 1; renderTable(); };
   $('sortBy').onchange = function() { curPage = 1; renderTable(); };
   $('pageSize').onchange = function() { curPage = 1; renderTable(); };
   $('btnPrevPage').onclick = function() { if (curPage > 1) { curPage--; renderTable(); } };
